@@ -1,0 +1,31 @@
+# Two containers, shared by both dies. Drive them through tools/charz.py, or directly:
+#   docker compose run --rm eda   python3 -m charzlib.tests.fet_signoff
+#   docker compose run --rm spice ngspice -b dies/matrix/sim/<deck>.sp
+# The PDK is a plain host folder (PDK_ROOT in .env) mounted read-only at /pdk.
+x-common: &common
+  working_dir: /work
+  volumes:
+    - .:/work
+    - ${PDK_ROOT:?set PDK_ROOT in .env (see .env.example)}:/pdk:ro
+  environment:
+    PDK_ROOT: /pdk
+    PDK: gf180mcuD
+    PYTHONPATH: /work
+
+services:
+  # LibreLane image: klayout 0.30.9 (+ python module), magic, netgen, yosys, openroad,
+  # iverilog, verilator. Foundry DRC/LVS decks, layout generation, digital hardening.
+  eda:
+    <<: *common
+    build:
+      context: tools/docker
+      dockerfile: Dockerfile.eda
+    image: charz-eda
+
+  # ngspice + python3/numpy for device and switch simulation against the PDK models.
+  spice:
+    <<: *common
+    build:
+      context: tools/docker
+      dockerfile: Dockerfile.spice
+    image: charz-spice

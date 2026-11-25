@@ -1,0 +1,20 @@
+# charz-eda: the official LibreLane image plus a pmap shim. Same recipe as
+# wafer_space_docker_based_starter_kit/docker/Dockerfile.harden, so the tools match the
+# ones bldc_driver signed off with (klayout 0.30.9, magic 8.3.660, netgen 1.5.320).
+# LibreLane publishes no `latest`; bump the pin here and only here.
+ARG LIBRELANE_IMAGE=ghcr.io/librelane/librelane:3.1.0.dev2
+FROM ${LIBRELANE_IMAGE}
+
+# The PDK's KLayout decks shell out to `pmap` to log memory; the image has no procps, and
+# without it the decks die with "undefined method 'strip' for nil".
+RUN set -eux; mkdir -p /opt/pmap-shim; \
+    printf '%s\n' '#!/bin/sh' \
+      'pid=""; for a in "$@"; do case "$a" in -*) : ;; *) pid="$a" ;; esac; done' \
+      'kb=0' \
+      'if [ -n "$pid" ] && [ -r "/proc/$pid/status" ]; then' \
+      '  while read -r key val _; do [ "$key" = VmSize: ] && kb="$val"; done < "/proc/$pid/status"' \
+      'fi' \
+      'echo "${pid:-0}:   pmap-shim"' 'echo " total ${kb}K"' > /opt/pmap-shim/pmap; \
+    chmod 0755 /opt/pmap-shim/pmap
+ENV PATH="/opt/pmap-shim:${PATH}"
+WORKDIR /work

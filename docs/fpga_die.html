@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GF803 FPGA die — tester concept</title>
+<style>
+:root{
+  --raw-green:#068770; --raw-magenta:#d93aa7;
+  --shade-2:#105649; --shade-3:#12302b; --shade-4:#0c1311;
+  --mono-1:#36d9bb; --mono-2:#42ae9a; --ds-2:#dc7647; --ds-3:#bee36d; --ds-4:#3ea9da;
+  --split-1:#fef0fa; --split-2:#fbbea2; --split-3:#768ae5; --square-1:#c5acfb;
+  --n-300:#d4d4d4; --n-500:#6b6b6b; --n-600:#484848; --n-700:#303030; --n-800:#1a1a1a;
+
+  --bg-main:var(--n-800); --bg-surface:var(--shade-3); --bg-inset:var(--shade-4);
+  --text-high:var(--split-1); --text-main:var(--n-300); --text-muted:var(--mono-2);
+  --brand:var(--raw-green); --accent:var(--raw-magenta);
+  --c-a:var(--mono-1); --c-a2:var(--ds-3); --c-b:var(--ds-4); --c-c:var(--ds-2); --c-d:var(--raw-magenta);
+  --c-ctl:var(--square-1); --c-vp:var(--split-3); --c-cb:var(--split-2); --c-pwr:var(--n-500);
+  --mono:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-main);color:var(--text-main);font:15px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 60px}
+header{border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:22px}
+h1{color:var(--text-high);font-size:28px;margin:0 0 4px;letter-spacing:.3px}
+h1 span{color:var(--accent)}
+h2{color:var(--text-high);font-size:19px;margin:44px 0 6px;border-left:4px solid var(--brand);padding-left:10px;scroll-margin-top:12px}
+h3{color:var(--text-high);font-size:16px;margin:22px 0 6px}
+.sub{color:var(--text-muted);margin:0}
+p.note{color:var(--text-muted);font-size:13.5px;margin:4px 0 14px}
+a{color:var(--mono-1)}
+code{font-family:var(--mono);font-size:.9em;color:var(--mono-1)}
+.chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--shade-2);color:var(--text-main);background:var(--bg-inset)}
+.chip.hot{border-color:var(--accent);color:var(--split-1)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin-bottom:8px}
+nav.toc a{color:var(--text-muted);text-decoration:none} nav.toc a:hover{color:var(--mono-1)}
+.grid2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:10px;padding:16px;margin-bottom:14px}
+.panel .cap{font-size:13px;color:var(--text-muted);margin:0 0 8px}
+.panel .cap b{color:var(--text-high)}
+svg{width:100%;height:auto;display:block}
+.scroll{overflow-x:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--bg-surface);border-radius:10px;padding:14px 16px;border-top:4px solid var(--brand)}
+.card h3{margin:0 0 6px;color:var(--text-high);font-size:16px}
+.card p{margin:0;font-size:14px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.card.ca{border-color:var(--c-a)} .card.cb{border-color:var(--c-b)} .card.cc{border-color:var(--c-c)} .card.cd{border-color:var(--c-d)} .card.ce{border-color:var(--c-a2)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--shade-2);vertical-align:top}
+th{color:var(--text-high);font-weight:600}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+td.new{color:var(--c-a2)} td.chg{color:#f08bd0}
+ul.legend{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+ol.steps{padding-left:20px} ol.steps li{margin:3px 0}
+
+/* ---- board drawings ---- */
+.pcb{fill:#1c3127;stroke:#0d1a14;stroke-width:6}
+.hole{fill:var(--bg-main);stroke:#5b6b5f;stroke-width:3}
+.b-std{fill:#fff;fill-opacity:.05;stroke:var(--n-300);stroke-width:2.5}
+.b-same{fill:#fff;fill-opacity:.03;stroke:var(--n-500);stroke-width:2.5}
+.b-chg{fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:4}
+.b-new{fill:var(--c-a2);fill-opacity:.15;stroke:var(--c-a2);stroke-width:4}
+.bt{fill:var(--text-high);font:600 22px system-ui,Arial,sans-serif}
+.bt.s{font-size:17px;font-weight:500;fill:var(--text-main)}
+.guard{fill:var(--c-a2);fill-opacity:.04;stroke:var(--c-a2);stroke-width:3;stroke-dasharray:12 8}
+.bt.gl{fill:var(--c-a2)}
+.atr{fill:none;stroke:var(--c-b);stroke-width:3.5}
+.bt.at{fill:var(--c-b)}
+.dimln{stroke:var(--text-muted);stroke-width:2} .bt.dimt{fill:var(--text-muted)}
+.sw.same{background:transparent;border:2px solid var(--n-500)} .sw.chg{background:var(--accent)} .sw.new{background:var(--c-a2)} .sw.an{background:var(--c-b)}
+
+/* ---- die drawing ---- */
+svg.die{max-width:600px;margin:0 auto}
+.diebg{fill:#0f1a18;stroke:var(--n-600);stroke-width:8}
+.seal{fill:none;stroke:#2b3d39;stroke-width:14;stroke-dasharray:30 14}
+.core{fill:#111d1a;stroke:var(--shade-2);stroke-width:6}
+.hdr{fill:var(--c-b);fill-opacity:.1;stroke:var(--c-b);stroke-width:5}
+.busln{stroke:var(--c-b);stroke-width:9}
+.spine{fill:var(--c-ctl);fill-opacity:.14;stroke:var(--c-ctl);stroke-width:5}
+.dl{fill:var(--text-high);font:700 84px system-ui,Arial,sans-serif}
+.dls{fill:var(--text-muted);font:500 60px system-ui,Arial,sans-serif}
+.lane{fill-opacity:.34;stroke-width:4}
+.l-ref{fill:var(--n-300);stroke:var(--n-300)} .l-n{fill:var(--c-a);stroke:var(--c-a)} .l-p{fill:var(--c-b);stroke:var(--c-b)}
+.l-iso{fill:var(--c-ctl);stroke:var(--c-ctl)} .l-r{fill:var(--c-c);stroke:var(--c-c)} .l-c{fill:var(--c-cb);stroke:var(--c-cb)}
+.l-d{fill:var(--c-a2);stroke:var(--c-a2)} .l-mm{fill:var(--c-vp);stroke:var(--c-vp)} .l-ro{fill:var(--c-d);stroke:var(--c-d)}
+.l-sac{fill:#e0564f;stroke:#e0564f}
+.site{fill:#fff;opacity:.35} .stdcell{fill:#111;opacity:.8}
+.tag{fill:var(--bg-inset);opacity:.82}
+.eng{fill:#0b1210;stroke:var(--text-high);stroke-width:4}
+.el{fill:var(--text-high);font:700 64px var(--mono)}
+.ll{fill:var(--text-high);font:600 64px system-ui,Arial,sans-serif}
+.pad{stroke:#000;stroke-width:4} .pad.swp{stroke:#fff;stroke-width:10;stroke-dasharray:18 10} .pad:hover{stroke:#fff;stroke-width:12}
+.k-pwr{fill:var(--c-pwr)} .k-ctl{fill:var(--c-ctl)} .k-an{fill:var(--c-b)} .k-lane{fill:var(--c-a)}
+.k-loop{fill:var(--c-c)} .k-ro{fill:var(--c-d)} .k-spare{fill:var(--n-600)}
+.sw.k-pwr{background:var(--c-pwr)} .sw.k-ctl{background:var(--c-ctl)} .sw.k-an{background:var(--c-b)} .sw.k-lane{background:var(--c-a)}
+.sw.k-loop{background:var(--c-c)} .sw.k-ro{background:var(--c-d)} .sw.k-spare{background:var(--n-600)}
+.sw.l-ref{background:var(--n-300)} .sw.l-n{background:var(--c-a)} .sw.l-p{background:var(--c-b)} .sw.l-iso{background:var(--c-ctl)}
+.sw.l-r{background:var(--c-c)} .sw.l-c{background:var(--c-cb)} .sw.l-d{background:var(--c-a2)} .sw.l-mm{background:var(--c-vp)}
+.sw.l-ro{background:var(--c-d)} .sw.l-sac{background:#e0564f}
+
+/* ---- block diagrams ---- */
+.t{fill:var(--text-main);font:14px var(--mono)}
+.t.h{fill:var(--text-high);font-weight:700} .t.dim{fill:var(--text-muted);font-size:12.5px}
+.t.bl{fill:var(--c-b)} .t.lime{fill:var(--c-a2)} .t.mag{fill:#f08bd0}
+.sbox{fill:var(--bg-surface);stroke:var(--n-500);stroke-width:1.5}
+.sbox.mag{stroke:var(--accent);stroke-width:2.5} .sbox.lime{stroke:var(--c-a2);stroke-width:2.5} .sbox.bl{stroke:var(--c-b);stroke-width:2.5}
+.sbox.dash{fill:none;stroke-dasharray:6 5}
+.w{fill:none;stroke:var(--text-main);stroke-width:1.8}
+.w.bl{stroke:var(--c-b);stroke-width:3} .w.lime{stroke:var(--c-a2)} .w.dash{stroke-dasharray:6 5}
+.arrh{fill:var(--text-main)}
+footer{margin-top:48px;color:var(--n-500);font-size:12.5px;border-top:1px solid var(--shade-2);padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>GF803 <span>FPGA die</span> — tester concept</h1>
+<p class="sub">A second GF180MCU characterization die that measures itself, read out by a cheap iCE40 tester and driven by an LLM agent.</p>
+<div class="chips">
+  <span class="chip hot">concept · 2026-11-21</span>
+  <span class="chip">nothing built or ordered</span>
+  <span class="chip">full slot (1 × 1) · mezzanine COB</span>
+  <span class="chip">room temperature</span>
+  <span class="chip">slot already paid for · deliverable is the design</span>
+  <span class="chip">source: <code>dies/fpga/PLAN.md</code></span>
+  <span class="chip">die 1, the bench chip: <a href="index.html">index.html</a></span>
+</div>
+</header>
+
+<nav class="toc">
+  <a href="#idea">Idea</a><a href="#board">The board</a><a href="#path">Signal path</a><a href="#die">The die</a>
+  <a href="#engine">Lane engine</a><a href="#deembed">Characterizing the box</a><a href="#bom">Tester changes</a>
+  <a href="#gateware">Gateware</a><a href="#agent">Agent loop</a><a href="#phases">Phases</a><a href="#risks">Risks</a>
+</nav>
+
+<h2 id="idea">The idea in four cards</h2>
+<div class="cards">
+  <div class="card ca"><h3>The die measures itself</h3><p>The standard tester's pins only see logic levels. So every lane on the die turns a current into a frequency, and the FPGA just counts.</p></div>
+  <div class="card cd"><h3>Pins are lanes, not terminals</h3><p>Pins carry configuration and 32 frequency outputs, not DUT terminals. DUT count is set by area: roughly <b>16,000–49,000 sites</b> on a full slot.</p></div>
+  <div class="card ce"><h3>Tester v2 = standard + analog island</h3><p>The same board and floor plan, plus a 28 mm analog strip: bias DAC, a mini-SMU for calibration, a TCXO and a temperature sensor. About $20–25 more in parts.</p></div>
+  <div class="card cb"><h3>An agent runs the experiments</h3><p>The gateware is a fixed instrument with hard limits. The agent writes experiments as data, reads fits and decides what to measure next. It is developed first against a digital twin.</p></div>
+</div>
+
+<h2 id="board">The board: standard tester vs. v2</h2>
+<p class="note">Both drawn at the same scale (0.1 mm units). The standard board's block positions are read from <code>lga_tests/breakouts/mezz70-ice40-tester/renders/top.png</code>. v2 keeps that floor plan exactly and adds a strip on the left, the side of the COB away from the FPGA, so the analog parts sit far from digital noise.</p>
+
+<div class="panel">
+  <p class="cap"><b>Standard</b> · <code>mezz70-ice40-tester</code> · 96 × 62 mm, 2 layers, ≈ $77 first board. Tests any mezzanine COB digitally: vectors, scan, protocols, logic analyser, rail current.</p>
+  <div style="width:77.6%"><svg viewBox="-4 -60 968 684" role="img" aria-label="Standard mezz70-ice40-tester, 96 by 62 mm">
+<rect x="0" y="0" width="960" height="620" rx="12" class="pcb"/>
+<circle cx="35" cy="35" r="15" class="hole"/>
+<circle cx="925" cy="35" r="15" class="hole"/>
+<circle cx="35" cy="585" r="15" class="hole"/>
+<circle cx="925" cy="585" r="15" class="hole"/>
+<rect x="492" y="0" width="155" height="58" rx="5" class="b-std"/>
+<text x="569.5" y="37.0" class="bt" text-anchor="middle">Pmod</text>
+<rect x="100" y="218" width="140" height="161" rx="5" class="b-std"/>
+<text x="170.0" y="298.5" class="bt" text-anchor="middle">mezzanine</text>
+<text x="170.0" y="324.5" class="bt s" text-anchor="middle">COB on J1</text>
+<rect x="294" y="95" width="32" height="345" rx="5" class="b-std"/>
+<text transform="translate(318.0,267.5) rotate(-90)" class="bt s" text-anchor="middle">56 × 100 Ω</text>
+<rect x="379" y="179" width="242" height="241" rx="5" class="b-std"/>
+<text x="500.0" y="307.5" class="bt" text-anchor="middle">iCE40HX4K</text>
+<rect x="635" y="256" width="34" height="40" rx="5" class="b-std"/>
+<rect x="704" y="173" width="132" height="133" rx="5" class="b-std"/>
+<text x="770.0" y="247.5" class="bt" text-anchor="middle">FT2232H</text>
+<rect x="878" y="195" width="82" height="88" rx="5" class="b-std"/>
+<text x="919.0" y="247.0" class="bt" text-anchor="middle">USB-C</text>
+<rect x="546" y="429" width="87" height="115" rx="5" class="b-std"/>
+<text x="589.5" y="494.5" class="bt" text-anchor="middle">flash</text>
+<rect x="648" y="419" width="137" height="95" rx="5" class="b-std"/>
+<text x="716.5" y="474.5" class="bt" text-anchor="middle">1.2 V</text>
+<rect x="798" y="419" width="133" height="95" rx="5" class="b-std"/>
+<text x="864.5" y="474.5" class="bt" text-anchor="middle">3.3 V</text>
+<rect x="633" y="526" width="184" height="75" rx="5" class="b-std"/>
+<text x="725.0" y="571.5" class="bt" text-anchor="middle">LEDs, button</text>
+<rect x="57" y="446" width="124" height="145" rx="5" class="b-std"/>
+<text x="119.0" y="518.5" class="bt" text-anchor="middle">core</text>
+<text x="119.0" y="544.5" class="bt s" text-anchor="middle">rail</text>
+<rect x="181" y="446" width="125" height="145" rx="5" class="b-std"/>
+<text x="243.5" y="518.5" class="bt" text-anchor="middle">I/O</text>
+<text x="243.5" y="544.5" class="bt s" text-anchor="middle">rail</text>
+<rect x="334" y="548" width="78" height="26" rx="5" class="b-std"/>
+<text x="652" y="246" class="bt s" text-anchor="middle">12 MHz</text>
+<text x="373" y="540" class="bt s" text-anchor="middle">test pts</text>
+<line x1="0" y1="-30" x2="960" y2="-30" class="dimln"/><line x1="0" y1="-42" x2="0" y2="-18" class="dimln"/><line x1="960" y1="-42" x2="960" y2="-18" class="dimln"/><text x="480" y="-40" class="bt s dimt" text-anchor="middle">96 mm</text>
+</svg></div>
+</div>
+<div class="panel">
+  <p class="cap"><b>v2 for the charz die</b> · ≈ 124 × 62 mm, 2 or 4 layers (4 recommended for the analog island), ≈ $100–110 first board.</p>
+  <svg viewBox="-4 -60 1248 684" role="img" aria-label="Tester v2 for the charz die, about 124 by 62 mm">
+<rect x="0" y="0" width="1240" height="620" rx="12" class="pcb"/>
+<circle cx="35" cy="35" r="15" class="hole"/>
+<circle cx="1205" cy="35" r="15" class="hole"/>
+<circle cx="35" cy="585" r="15" class="hole"/>
+<circle cx="1205" cy="585" r="15" class="hole"/>
+<rect x="18" y="62" width="250" height="420" rx="10" class="guard"/>
+<text x="143" y="88" class="bt s gl" text-anchor="middle">analog island</text>
+<rect x="36" y="104" width="214" height="66" rx="5" class="b-new"/>
+<text x="143.0" y="137.0" class="bt" text-anchor="middle">DAC + REF</text>
+<text x="143.0" y="163.0" class="bt s" text-anchor="middle">MCP4728, 4 ch</text>
+<rect x="36" y="180" width="104" height="70" rx="5" class="b-new"/>
+<text x="88.0" y="215.0" class="bt" text-anchor="middle">AVDD</text>
+<text x="88.0" y="241.0" class="bt s" text-anchor="middle">4.5 V LDO</text>
+<rect x="146" y="180" width="104" height="70" rx="5" class="b-new"/>
+<text x="198.0" y="215.0" class="bt" text-anchor="middle">VS buf</text>
+<text x="198.0" y="241.0" class="bt s" text-anchor="middle">+ INA226</text>
+<rect x="36" y="260" width="214" height="206" rx="5" class="b-new"/>
+<text x="143" y="300" class="bt" text-anchor="middle">mini-SMU</text>
+<text x="143" y="336" class="bt s" text-anchor="middle">force amp (fA bias)</text>
+<text x="143" y="366" class="bt s" text-anchor="middle">TIA 1k / 100k / 10M</text>
+<text x="143" y="396" class="bt s" text-anchor="middle">ADS1220 24-bit</text>
+<text x="143" y="426" class="bt s" text-anchor="middle">guard: FORCE/SENSE</text>
+<rect x="60" y="492" width="116" height="70" rx="5" class="b-new"/>
+<text x="118.0" y="527.0" class="bt" text-anchor="middle">CAL</text>
+<text x="118.0" y="553.0" class="bt s" text-anchor="middle">bench DMM</text>
+<path d="M380 226 H268" class="atr"/>
+<text x="276" y="221" class="bt s at" style="font-size:13px">AVDD</text>
+<path d="M380 250 H268" class="atr"/>
+<text x="276" y="245" class="bt s at" style="font-size:13px">VG</text>
+<path d="M380 274 H268" class="atr"/>
+<text x="276" y="269" class="bt s at" style="font-size:13px">VD</text>
+<path d="M380 298 H268" class="atr"/>
+<text x="276" y="293" class="bt s at" style="font-size:13px">VS</text>
+<path d="M380 322 H268" class="atr"/>
+<text x="276" y="317" class="bt s at" style="font-size:13px">FORCE</text>
+<path d="M380 346 H268" class="atr"/>
+<text x="276" y="341" class="bt s at" style="font-size:13px">SENSE</text>
+<text x="324" y="386" class="bt s at" text-anchor="middle">6 analog</text>
+<text x="324" y="408" class="bt s at" text-anchor="middle">contacts</text>
+<rect x="772" y="0" width="155" height="58" rx="5" class="b-same"/>
+<text x="849.5" y="37.0" class="bt" text-anchor="middle">Pmod</text>
+<rect x="380" y="218" width="140" height="161" rx="5" class="b-chg"/>
+<text x="450.0" y="298.5" class="bt" text-anchor="middle">charz COB</text>
+<text x="450.0" y="324.5" class="bt s" text-anchor="middle">1×1 die</text>
+<rect x="574" y="95" width="32" height="345" rx="5" class="b-chg"/>
+<text transform="translate(598.0,267.5) rotate(-90)" class="bt s" text-anchor="middle">50 × 100 Ω</text>
+<rect x="659" y="179" width="242" height="241" rx="5" class="b-chg"/>
+<text x="780.0" y="299.5" class="bt" text-anchor="middle">iCE40HX4K</text>
+<text x="780.0" y="325.5" class="bt s" text-anchor="middle">built as 8K</text>
+<rect x="915" y="256" width="34" height="40" rx="5" class="b-chg"/>
+<rect x="984" y="173" width="132" height="133" rx="5" class="b-same"/>
+<text x="1050.0" y="247.5" class="bt" text-anchor="middle">FT2232H</text>
+<rect x="1158" y="195" width="82" height="88" rx="5" class="b-same"/>
+<text x="1199.0" y="247.0" class="bt" text-anchor="middle">USB-C</text>
+<rect x="826" y="429" width="87" height="115" rx="5" class="b-same"/>
+<text x="869.5" y="494.5" class="bt" text-anchor="middle">flash</text>
+<rect x="928" y="419" width="137" height="95" rx="5" class="b-same"/>
+<text x="996.5" y="474.5" class="bt" text-anchor="middle">1.2 V</text>
+<rect x="1078" y="419" width="133" height="95" rx="5" class="b-same"/>
+<text x="1144.5" y="474.5" class="bt" text-anchor="middle">3.3 V</text>
+<rect x="913" y="526" width="184" height="75" rx="5" class="b-same"/>
+<text x="1005.0" y="571.5" class="bt" text-anchor="middle">LEDs, button</text>
+<rect x="337" y="446" width="124" height="145" rx="5" class="b-same"/>
+<text x="399.0" y="518.5" class="bt" text-anchor="middle">core</text>
+<text x="399.0" y="544.5" class="bt s" text-anchor="middle">rail</text>
+<rect x="461" y="446" width="125" height="145" rx="5" class="b-same"/>
+<text x="523.5" y="518.5" class="bt" text-anchor="middle">I/O</text>
+<text x="523.5" y="544.5" class="bt s" text-anchor="middle">rail</text>
+<rect x="614" y="548" width="78" height="26" rx="5" class="b-same"/>
+<text x="932" y="246" class="bt s" text-anchor="middle">TCXO</text>
+<text x="653" y="540" class="bt s" text-anchor="middle">test pts</text>
+<rect x="400" y="394" width="44" height="34" rx="5" class="b-new"/>
+<text x="452" y="418" class="bt s">TMP117</text>
+<line x1="0" y1="-30" x2="280" y2="-30" class="dimln"/><line x1="0" y1="-42" x2="0" y2="-18" class="dimln"/><line x1="280" y1="-42" x2="280" y2="-18" class="dimln"/><text x="140.0" y="-40" class="bt s dimt" text-anchor="middle">+28 mm</text><line x1="280" y1="-30" x2="1240" y2="-30" class="dimln"/><line x1="1240" y1="-42" x2="1240" y2="-18" class="dimln"/><text x="760" y="-40" class="bt s dimt" text-anchor="middle">the standard board, unchanged layout (96 mm)</text>
+</svg>
+  <ul class="legend">
+    <li><span class="sw same"></span>unchanged from the standard board</li>
+    <li><span class="sw chg"></span>same place, changed part or role</li>
+    <li><span class="sw new"></span>new</li>
+    <li><span class="sw an"></span>the six analog contacts, routed to the island instead of the FPGA</li>
+  </ul>
+</div>
+
+<h3>What is different, line by line</h3>
+<div class="panel scroll"><table>
+<tr><th></th><th>Standard tester</th><th>v2 for the charz die</th></tr>
+<tr><td>Job</td><td>Test any mezzanine COB as a digital part</td><td>Read out a die that measures itself, and calibrate it</td></tr>
+<tr><td>Who measures</td><td>The FPGA, by logic level and rail current</td><td class="chg">On-die lane engines (current → frequency). The FPGA counts; the mini-SMU checks</td></tr>
+<tr><td>56 contacts</td><td>All 56 → 100 Ω → FPGA</td><td class="chg">50 → 100 Ω → FPGA; 6 analog → island (0 Ω links; fit 100 Ω instead and the board is the standard tester again)</td></tr>
+<tr><td>Rails</td><td>Core + I/O, 3.3 V, switched, INA226 each</td><td class="new">Same, plus VS (0–4.5 V, buffered DAC, own INA226) and AVDD (4.5 V LDO)</td></tr>
+<tr><td>Bias / analog</td><td>None</td><td class="new">4-channel DAC (VG, VD, VS, SMU set point); mini-SMU with TIA ranges and a 24-bit ADC; guard on FORCE/SENSE</td></tr>
+<tr><td>Clock</td><td>12 MHz oscillator</td><td class="chg">12 MHz TCXO (±0.5–2.5 ppm): frequency readings are only as good as the time base</td></tr>
+<tr><td>Temperature</td><td>None</td><td class="new">TMP117 beside the COB; PTAT sensors on the die</td></tr>
+<tr><td>Calibration</td><td>None</td><td class="new">CAL points for a bench DMM, to calibrate the mini-SMU once</td></tr>
+<tr><td>FPGA</td><td>iCE40HX4K: vector engine, logic analyser, protocol blocks</td><td class="chg">Same chip, built as the 8K die it is (verify). 32 reciprocal counters, die config SPI, sweep sequencer, harness calibration</td></tr>
+<tr><td>Size, layers</td><td>96 × 62 mm, 2 layers</td><td>≈ 124 × 62 mm, 2 or 4 layers</td></tr>
+<tr><td>Cost</td><td>≈ $77 first board</td><td>≈ $100–110 first board (order of magnitude)</td></tr>
+</table></div>
+<p class="note">Unchanged: J1 and its COB position relative to the FPGA, the FPGA, FT2232H, USB-C, flash, 1.2 V and 3.3 V regulators, LEDs, button, Pmod, mounting holes, core and I/O rails.</p>
+
+<h2 id="path">Signal path</h2>
+<div class="panel scroll">
+<svg viewBox="0 0 1120 340" role="img" aria-label="Signal path of the standard tester compared with v2" style="min-width:760px">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrh"/></marker></defs>
+  <text x="20" y="26" class="t h">standard</text>
+  <rect x="20" y="40" width="150" height="50" rx="6" class="sbox"/><text x="95" y="62" class="t" text-anchor="middle">die pad</text><text x="95" y="80" class="t dim" text-anchor="middle">the die is the DUT</text>
+  <rect x="205" y="40" width="150" height="50" rx="6" class="sbox"/><text x="280" y="70" class="t" text-anchor="middle">COB + J1</text>
+  <rect x="390" y="40" width="150" height="50" rx="6" class="sbox"/><text x="465" y="70" class="t" text-anchor="middle">100 Ω</text>
+  <rect x="575" y="40" width="160" height="50" rx="6" class="sbox"/><text x="655" y="62" class="t" text-anchor="middle">FPGA pin</text><text x="655" y="80" class="t dim" text-anchor="middle">drive / sample 0-1</text>
+  <rect x="770" y="40" width="150" height="50" rx="6" class="sbox"/><text x="845" y="70" class="t" text-anchor="middle">FT2232H</text>
+  <rect x="955" y="40" width="145" height="50" rx="6" class="sbox"/><text x="1027" y="70" class="t" text-anchor="middle">PC</text>
+  <path d="M170 65H203" class="w" marker-end="url(#ar)"/><path d="M355 65H388" class="w" marker-end="url(#ar)"/><path d="M540 65H573" class="w" marker-end="url(#ar)"/><path d="M735 65H768" class="w" marker-end="url(#ar)"/><path d="M920 65H953" class="w" marker-end="url(#ar)"/>
+
+  <text x="20" y="146" class="t h">v2</text>
+  <rect x="20" y="160" width="150" height="50" rx="6" class="sbox mag"/><text x="95" y="182" class="t mag" text-anchor="middle">lane engine</text><text x="95" y="200" class="t dim" text-anchor="middle">on die: I → f</text>
+  <rect x="205" y="160" width="150" height="50" rx="6" class="sbox"/><text x="280" y="190" class="t" text-anchor="middle">COB + J1</text>
+  <rect x="390" y="160" width="150" height="50" rx="6" class="sbox"/><text x="465" y="190" class="t" text-anchor="middle">100 Ω</text>
+  <rect x="575" y="160" width="160" height="50" rx="6" class="sbox mag"/><text x="655" y="182" class="t mag" text-anchor="middle">FPGA counter</text><text x="655" y="200" class="t dim" text-anchor="middle">period + edges</text>
+  <rect x="770" y="160" width="150" height="50" rx="6" class="sbox"/><text x="845" y="190" class="t" text-anchor="middle">FT2232H</text>
+  <rect x="955" y="160" width="145" height="50" rx="6" class="sbox mag"/><text x="1027" y="182" class="t mag" text-anchor="middle">PC + agent</text><text x="1027" y="200" class="t dim" text-anchor="middle">fits + next step</text>
+  <path d="M170 185H203" class="w" marker-end="url(#ar)"/><path d="M355 185H388" class="w" marker-end="url(#ar)"/><path d="M540 185H573" class="w" marker-end="url(#ar)"/><path d="M735 185H768" class="w" marker-end="url(#ar)"/><path d="M920 185H953" class="w" marker-end="url(#ar)"/>
+  <rect x="390" y="262" width="345" height="56" rx="6" class="sbox lime"/>
+  <text x="562" y="284" class="t lime" text-anchor="middle">analog island</text>
+  <text x="562" y="304" class="t dim" text-anchor="middle">DAC sets VG / VD / VS · mini-SMU calibrates</text>
+  <path d="M280 210V290H388" class="w bl" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="290" y="248" class="t bl">6 analog pads</text>
+  <path d="M655 262V212" class="w" marker-end="url(#ar)"/>
+  <text x="664" y="244" class="t dim">I²C / SPI</text>
+</svg>
+<p class="cap" style="margin-top:8px">Standard: the FPGA sees only logic levels and rail current. v2: the die converts each DUT current into a frequency on a lane pin. The analog island biases the arrays and, through FORCE/SENSE, gives a trusted reading to calibrate the engines against.</p>
+</div>
+
+<h2 id="die">The die (full slot, 1 × 1)</h2>
+<div class="panel scroll"><table>
+<tr><th>Slot</th><th>Core</th><th style="text-align:right">Area</th><th>Digital pads</th><th style="text-align:right">Analog pads</th></tr>
+<tr><td><b>1 × 1 (chosen)</b></td><td>3048 × 4238 µm</td><td class="n">12.9 mm²</td><td>54 (clk, rst_n, 40 bidir, 12 input) → <b>50</b> after the swap</td><td class="n">2 → <b>6</b></td></tr>
+<tr><td>0.5 × 1</td><td>1052 × 4238 µm</td><td class="n">4.5 mm²</td><td>50 (clk, rst_n, 44 bidir, 4 input)</td><td class="n">6</td></tr>
+<tr><td>1 × 0.5</td><td>3048 × 1647 µm</td><td class="n">5.0 mm²</td><td>52 (clk, rst_n, 46 bidir, 4 input)</td><td class="n">4</td></tr>
+</table></div>
+<p class="note">Every slot gives the mezzanine COB 56 signal pads (read from <code>gf180mcu-project-template/librelane/slots/*.yaml</code>). Both dies in this repo are full slots: the slots are already paid for, and the sponsor wants the designs. The 1 × 1 frame has only two analog pads, so four of its twelve input-only pads (<code>inputs[8..11]</code>, top of the west edge) become <code>asig_5p0</code>. That gives the six analog pads. The 40 <code>bidir</code> pads are then used exactly, with no spares.</p>
+
+<div class="grid2" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)">
+  <div class="panel"><svg viewBox="-20 -20 3972 5162" class="die" role="img" aria-label="Floorplan of the 1 by 1 die: 32 lane stripes with engines at the east end, bias header at the north, config spine at the south">
+<defs><pattern id="sites" width="44" height="30" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="30" height="18" rx="3" class="site"/></pattern><pattern id="stds" width="352" height="30" patternUnits="userSpaceOnUse"><rect x="314" y="6" width="30" height="18" rx="3" class="stdcell"/></pattern></defs>
+<rect x="0" y="0" width="3932" height="5122" class="diebg"/>
+<rect x="26" y="26" width="3880" height="5070" class="seal"/>
+<rect x="442" y="442" width="3048" height="4238" class="core"/>
+<rect x="452" y="452" width="3028" height="168" class="hdr"/>
+<line x1="472" y1="482" x2="3460" y2="482" class="busln"/>
+<line x1="472" y1="518" x2="3460" y2="518" class="busln"/>
+<line x1="472" y1="554" x2="3460" y2="554" class="busln"/>
+<line x1="472" y1="590" x2="3460" y2="590" class="busln"/>
+<text x="1966.0" y="606" class="dl" text-anchor="middle">bias header</text>
+<g><title>L0 · REF 2 (far end) · N engine · out on bidir[2], south edge</title>
+<rect x="448" y="4307.94" width="2878" height="106.06" class="lane l-ref"/>
+<rect x="448" y="4307.94" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="4307.94" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="4320.97" width="1500" height="80" class="tag"/>
+<rect x="3334" y="4307.94" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="4380.97" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="4382.97" class="ll" text-anchor="middle">L0 · REF 2 (far end)</text></g>
+<g><title>L1 · SACRIFICIAL stress · N engine · out on bidir[3], south edge</title>
+<rect x="448" y="4189.88" width="2878" height="106.06" class="lane l-sac"/>
+<rect x="448" y="4189.88" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="4189.88" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="4202.91" width="1500" height="80" class="tag"/>
+<rect x="3334" y="4189.88" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="4262.91" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="4264.91" class="ll" text-anchor="middle">L1 · SACRIFICIAL stress</text></g>
+<g><title>L2 · RO pairs, Vernier lines · RO engine · out on bidir[4], south edge</title>
+<rect x="448" y="4071.81" width="2878" height="106.06" class="lane l-ro"/>
+<rect x="448" y="4071.81" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="4071.81" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="4084.84" width="1500" height="80" class="tag"/>
+<rect x="3334" y="4071.81" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="4144.84" class="el" text-anchor="middle">RO</text>
+<text x="1887.0" y="4146.84" class="ll" text-anchor="middle">L2 · RO pairs, Vernier lines</text></g>
+<g><title>L3 · wire / via-loaded ROs · RO engine · out on bidir[5], south edge</title>
+<rect x="448" y="3953.75" width="2878" height="106.06" class="lane l-ro"/>
+<rect x="448" y="3953.75" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3953.75" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3966.78" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3953.75" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="4026.78" class="el" text-anchor="middle">RO</text>
+<text x="1887.0" y="4028.78" class="ll" text-anchor="middle">L3 · wire / via-loaded ROs</text></g>
+<g><title>L4 · RO · mcu9t5v0 cells · RO engine · out on bidir[6], south edge</title>
+<rect x="448" y="3835.69" width="2878" height="106.06" class="lane l-ro"/>
+<rect x="448" y="3835.69" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3835.69" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3848.72" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3835.69" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="3908.72" class="el" text-anchor="middle">RO</text>
+<text x="1887.0" y="3910.72" class="ll" text-anchor="middle">L4 · RO · mcu9t5v0 cells</text></g>
+<g><title>L5 · RO · mcu7t5v0 cells · RO engine · out on bidir[7], south edge</title>
+<rect x="448" y="3717.62" width="2878" height="106.06" class="lane l-ro"/>
+<rect x="448" y="3717.62" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3717.62" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3730.66" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3717.62" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="3790.66" class="el" text-anchor="middle">RO</text>
+<text x="1887.0" y="3792.66" class="ll" text-anchor="middle">L5 · RO · mcu7t5v0 cells</text></g>
+<g><title>L6 · SRAM + latch mismatch · D engine · out on bidir[8], south edge</title>
+<rect x="448" y="3599.56" width="2878" height="106.06" class="lane l-mm"/>
+<rect x="448" y="3599.56" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3599.56" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3612.59" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3599.56" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="3672.59" class="el" text-anchor="middle">D</text>
+<text x="1887.0" y="3674.59" class="ll" text-anchor="middle">L6 · SRAM + latch mismatch</text></g>
+<g><title>L7 · vpnp / vnpn BJTs · N engine · out on bidir[9], south edge</title>
+<rect x="448" y="3481.50" width="2878" height="106.06" class="lane l-d"/>
+<rect x="448" y="3481.50" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3481.50" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3494.53" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3481.50" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="3554.53" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="3556.53" class="ll" text-anchor="middle">L7 · vpnp / vnpn BJTs</text></g>
+<g><title>L8 · diodes area / perimeter · N engine · out on bidir[10], south edge</title>
+<rect x="448" y="3363.44" width="2878" height="106.06" class="lane l-d"/>
+<rect x="448" y="3363.44" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3363.44" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3376.47" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3363.44" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="3436.47" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="3438.47" class="ll" text-anchor="middle">L8 · diodes area / perimeter</text></g>
+<g><title>L9 · wire + coupling caps · C engine · out on bidir[11], south edge</title>
+<rect x="448" y="3245.38" width="2878" height="106.06" class="lane l-c"/>
+<rect x="448" y="3245.38" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3245.38" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3258.41" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3245.38" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="3318.41" class="el" text-anchor="middle">C</text>
+<text x="1887.0" y="3320.41" class="ll" text-anchor="middle">L9 · wire + coupling caps</text></g>
+<g><title>L10 · MOS caps area / finger · C engine · out on bidir[12], south edge</title>
+<rect x="448" y="3127.31" width="2878" height="106.06" class="lane l-c"/>
+<rect x="448" y="3127.31" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3127.31" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3140.34" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3127.31" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="3200.34" class="el" text-anchor="middle">C</text>
+<text x="1887.0" y="3202.34" class="ll" text-anchor="middle">L10 · MOS caps area / finger</text></g>
+<g><title>L11 · MIM caps (CBCM) · C engine · out on bidir[13], south edge</title>
+<rect x="448" y="3009.25" width="2878" height="106.06" class="lane l-c"/>
+<rect x="448" y="3009.25" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="3009.25" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="3022.28" width="1500" height="80" class="tag"/>
+<rect x="3334" y="3009.25" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="3082.28" class="el" text-anchor="middle">C</text>
+<text x="1887.0" y="3084.28" class="ll" text-anchor="middle">L11 · MIM caps (CBCM)</text></g>
+<g><title>L12 · contacts, via chains · N engine · out on bidir[16], east edge</title>
+<rect x="448" y="2891.19" width="2878" height="106.06" class="lane l-r"/>
+<rect x="448" y="2891.19" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="2891.19" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="2904.22" width="1500" height="80" class="tag"/>
+<rect x="3334" y="2891.19" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2964.22" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="2966.22" class="ll" text-anchor="middle">L12 · contacts, via chains</text></g>
+<g><title>L13 · well + metal R · N engine · out on bidir[17], east edge</title>
+<rect x="448" y="2773.12" width="2878" height="106.06" class="lane l-r"/>
+<rect x="448" y="2773.12" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="2773.12" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="2786.16" width="1500" height="80" class="tag"/>
+<rect x="3334" y="2773.12" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2846.16" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="2848.16" class="ll" text-anchor="middle">L13 · well + metal R</text></g>
+<g><title>L14 · poly + diffusion R · N engine · out on bidir[18], east edge</title>
+<rect x="448" y="2655.06" width="2878" height="106.06" class="lane l-r"/>
+<rect x="448" y="2655.06" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="2655.06" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="2668.09" width="1500" height="80" class="tag"/>
+<rect x="3334" y="2655.06" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2728.09" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="2730.09" class="ll" text-anchor="middle">L14 · poly + diffusion R</text></g>
+<g><title>L15 · 10 V LDMOS (asym) · N engine · out on bidir[19], east edge</title>
+<rect x="448" y="2537.00" width="2878" height="106.06" class="lane l-iso"/>
+<rect x="448" y="2537.00" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="2537.00" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="2550.03" width="1500" height="80" class="tag"/>
+<rect x="3334" y="2537.00" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2610.03" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="2612.03" class="ll" text-anchor="middle">L15 · 10 V LDMOS (asym)</text></g>
+<g><title>L16 · isolated / DNWELL FETs · N engine · out on bidir[20], east edge</title>
+<rect x="448" y="2418.94" width="2878" height="106.06" class="lane l-iso"/>
+<rect x="448" y="2418.94" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="2418.94" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="2431.97" width="1500" height="80" class="tag"/>
+<rect x="3334" y="2418.94" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2491.97" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="2493.97" class="ll" text-anchor="middle">L16 · isolated / DNWELL FETs</text></g>
+<g><title>L17 · pfet_06v0 mismatch · P engine · out on bidir[21], east edge</title>
+<rect x="448" y="2300.88" width="2878" height="106.06" class="lane l-p"/>
+<rect x="448" y="2300.88" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="2300.88" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="2313.91" width="1500" height="80" class="tag"/>
+<rect x="3334" y="2300.88" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2373.91" class="el" text-anchor="middle">P</text>
+<text x="1887.0" y="2375.91" class="ll" text-anchor="middle">L17 · pfet_06v0 mismatch</text></g>
+<g><title>L18 · pfet_06v0 W×L · P engine · out on bidir[22], east edge</title>
+<rect x="448" y="2182.81" width="2878" height="106.06" class="lane l-p"/>
+<rect x="448" y="2182.81" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="2182.81" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="2195.84" width="1500" height="80" class="tag"/>
+<rect x="3334" y="2182.81" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2255.84" class="el" text-anchor="middle">P</text>
+<text x="1887.0" y="2257.84" class="ll" text-anchor="middle">L18 · pfet_06v0 W×L</text></g>
+<g><title>L19 · pfet_06v0 W×L · P engine · out on bidir[23], east edge</title>
+<rect x="448" y="2064.75" width="2878" height="106.06" class="lane l-p"/>
+<rect x="448" y="2064.75" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="2064.75" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="2077.78" width="1500" height="80" class="tag"/>
+<rect x="3334" y="2064.75" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2137.78" class="el" text-anchor="middle">P</text>
+<text x="1887.0" y="2139.78" class="ll" text-anchor="middle">L19 · pfet_06v0 W×L</text></g>
+<g><title>L20 · pfet_03v3 mismatch · P engine · out on bidir[39], north edge</title>
+<rect x="448" y="1946.69" width="2878" height="106.06" class="lane l-p"/>
+<rect x="448" y="1946.69" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1946.69" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1959.72" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1946.69" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="2019.72" class="el" text-anchor="middle">P</text>
+<text x="1887.0" y="2021.72" class="ll" text-anchor="middle">L20 · pfet_03v3 mismatch</text></g>
+<g><title>L21 · pfet_03v3 W×L · P engine · out on bidir[38], north edge</title>
+<rect x="448" y="1828.62" width="2878" height="106.06" class="lane l-p"/>
+<rect x="448" y="1828.62" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1828.62" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1841.66" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1828.62" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="1901.66" class="el" text-anchor="middle">P</text>
+<text x="1887.0" y="1903.66" class="ll" text-anchor="middle">L21 · pfet_03v3 W×L</text></g>
+<g><title>L22 · pfet_03v3 W×L · P engine · out on bidir[37], north edge</title>
+<rect x="448" y="1710.56" width="2878" height="106.06" class="lane l-p"/>
+<rect x="448" y="1710.56" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1710.56" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1723.59" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1710.56" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="1783.59" class="el" text-anchor="middle">P</text>
+<text x="1887.0" y="1785.59" class="ll" text-anchor="middle">L22 · pfet_03v3 W×L</text></g>
+<g><title>L23 · nfet_06v0_nvt · N engine · out on bidir[36], north edge</title>
+<rect x="448" y="1592.50" width="2878" height="106.06" class="lane l-n"/>
+<rect x="448" y="1592.50" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1592.50" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1605.53" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1592.50" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="1665.53" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="1667.53" class="ll" text-anchor="middle">L23 · nfet_06v0_nvt</text></g>
+<g><title>L24 · nfet_06v0_nvt · N engine · out on bidir[35], north edge</title>
+<rect x="448" y="1474.44" width="2878" height="106.06" class="lane l-n"/>
+<rect x="448" y="1474.44" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1474.44" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1487.47" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1474.44" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="1547.47" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="1549.47" class="ll" text-anchor="middle">L24 · nfet_06v0_nvt</text></g>
+<g><title>L25 · nfet_06v0 mismatch · N engine · out on bidir[34], north edge</title>
+<rect x="448" y="1356.38" width="2878" height="106.06" class="lane l-n"/>
+<rect x="448" y="1356.38" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1356.38" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1369.41" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1356.38" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="1429.41" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="1431.41" class="ll" text-anchor="middle">L25 · nfet_06v0 mismatch</text></g>
+<g><title>L26 · nfet_06v0 W×L · N engine · out on bidir[33], north edge</title>
+<rect x="448" y="1238.31" width="2878" height="106.06" class="lane l-n"/>
+<rect x="448" y="1238.31" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1238.31" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1251.34" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1238.31" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="1311.34" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="1313.34" class="ll" text-anchor="middle">L26 · nfet_06v0 W×L</text></g>
+<g><title>L27 · nfet_06v0 W×L · N engine · out on bidir[32], north edge</title>
+<rect x="448" y="1120.25" width="2878" height="106.06" class="lane l-n"/>
+<rect x="448" y="1120.25" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1120.25" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1133.28" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1120.25" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="1193.28" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="1195.28" class="ll" text-anchor="middle">L27 · nfet_06v0 W×L</text></g>
+<g><title>L28 · nfet_03v3 mismatch · N engine · out on bidir[31], north edge</title>
+<rect x="448" y="1002.19" width="2878" height="106.06" class="lane l-n"/>
+<rect x="448" y="1002.19" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="1002.19" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="1015.22" width="1500" height="80" class="tag"/>
+<rect x="3334" y="1002.19" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="1075.22" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="1077.22" class="ll" text-anchor="middle">L28 · nfet_03v3 mismatch</text></g>
+<g><title>L29 · nfet_03v3 W×L · N engine · out on bidir[30], north edge</title>
+<rect x="448" y="884.12" width="2878" height="106.06" class="lane l-n"/>
+<rect x="448" y="884.12" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="884.12" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="897.16" width="1500" height="80" class="tag"/>
+<rect x="3334" y="884.12" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="957.16" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="959.16" class="ll" text-anchor="middle">L29 · nfet_03v3 W×L</text></g>
+<g><title>L30 · nfet_03v3 W×L · N engine · out on bidir[29], north edge</title>
+<rect x="448" y="766.06" width="2878" height="106.06" class="lane l-n"/>
+<rect x="448" y="766.06" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="766.06" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="779.09" width="1500" height="80" class="tag"/>
+<rect x="3334" y="766.06" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="839.09" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="841.09" class="ll" text-anchor="middle">L30 · nfet_03v3 W×L</text></g>
+<g><title>L31 · REF standards + PTAT · N engine · out on bidir[28], north edge</title>
+<rect x="448" y="648.00" width="2878" height="106.06" class="lane l-ref"/>
+<rect x="448" y="648.00" width="2878" height="106.06" fill="url(#sites)" opacity=".5"/>
+<rect x="448" y="648.00" width="2878" height="106.06" fill="url(#stds)"/>
+<rect x="1137.0" y="661.03" width="1500" height="80" class="tag"/>
+<rect x="3334" y="648.00" width="150" height="106.06" class="eng"/>
+<text x="3409.0" y="721.03" class="el" text-anchor="middle">N</text>
+<text x="1887.0" y="723.03" class="ll" text-anchor="middle">L31 · REF standards + PTAT</text></g>
+<rect x="452" y="4440" width="3028" height="230" class="spine"/>
+<text x="1966.0" y="4540" class="dl" text-anchor="middle">config spine</text>
+<text x="1966.0" y="4620" class="dls" text-anchor="middle">SPI regs · lane address decode · prescalers · ID</text>
+<rect x="486.65" y="4982.00" width="90" height="90" class="pad k-ctl"><title>clk_pad · CLK (from TCXO)</title></rect>
+<rect x="665.94" y="4982.00" width="90" height="90" class="pad k-ctl"><title>rst_n_pad · RST_N</title></rect>
+<rect x="845.24" y="4982.00" width="90" height="90" class="pad k-ctl"><title>bidir[0] · MISO</title></rect>
+<rect x="1024.53" y="4982.00" width="90" height="90" class="pad k-ctl"><title>bidir[1] · ALERT</title></rect>
+<rect x="1203.82" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[2] · lane L0</title></rect>
+<rect x="1383.12" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[3] · lane L1</title></rect>
+<rect x="1562.41" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[4] · lane L2</title></rect>
+<rect x="1741.71" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[5] · lane L3</title></rect>
+<rect x="1921.00" y="4982.00" width="90" height="90" class="pad k-pwr"><title>dvss · DVSS (I/O)</title></rect>
+<rect x="2100.29" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[6] · lane L4</title></rect>
+<rect x="2279.59" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[7] · lane L5</title></rect>
+<rect x="2458.88" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[8] · lane L6</title></rect>
+<rect x="2638.18" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[9] · lane L7</title></rect>
+<rect x="2817.47" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[10] · lane L8</title></rect>
+<rect x="2996.76" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[11] · lane L9</title></rect>
+<rect x="3176.06" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[12] · lane L10</title></rect>
+<rect x="3355.35" y="4982.00" width="90" height="90" class="pad k-lane"><title>bidir[13] · lane L11</title></rect>
+<rect x="3792.00" y="4529.05" width="90" height="90" class="pad k-pwr"><title>dvdd · DVDD (I/O)</title></rect>
+<rect x="3792.00" y="4317.15" width="90" height="90" class="pad k-pwr"><title>dvss · DVSS (I/O)</title></rect>
+<rect x="3792.00" y="4105.25" width="90" height="90" class="pad k-loop"><title>bidir[14] · loopback pair A (metal short)</title></rect>
+<rect x="3792.00" y="3893.35" width="90" height="90" class="pad k-loop"><title>bidir[15] · loopback pair A (metal short)</title></rect>
+<rect x="3792.00" y="3681.45" width="90" height="90" class="pad k-lane"><title>bidir[16] · lane L12</title></rect>
+<rect x="3792.00" y="3469.55" width="90" height="90" class="pad k-lane"><title>bidir[17] · lane L13</title></rect>
+<rect x="3792.00" y="3257.65" width="90" height="90" class="pad k-lane"><title>bidir[18] · lane L14</title></rect>
+<rect x="3792.00" y="3045.75" width="90" height="90" class="pad k-lane"><title>bidir[19] · lane L15</title></rect>
+<rect x="3792.00" y="2833.85" width="90" height="90" class="pad k-pwr"><title>dvdd · DVDD (I/O)</title></rect>
+<rect x="3792.00" y="2621.95" width="90" height="90" class="pad k-pwr"><title>dvss · DVSS (I/O)</title></rect>
+<rect x="3792.00" y="2410.05" width="90" height="90" class="pad k-lane"><title>bidir[20] · lane L16</title></rect>
+<rect x="3792.00" y="2198.15" width="90" height="90" class="pad k-lane"><title>bidir[21] · lane L17</title></rect>
+<rect x="3792.00" y="1986.25" width="90" height="90" class="pad k-lane"><title>bidir[22] · lane L18</title></rect>
+<rect x="3792.00" y="1774.35" width="90" height="90" class="pad k-lane"><title>bidir[23] · lane L19</title></rect>
+<rect x="3792.00" y="1562.45" width="90" height="90" class="pad k-ro"><title>bidir[24] · undivided RO out</title></rect>
+<rect x="3792.00" y="1350.55" width="90" height="90" class="pad k-ro"><title>bidir[25] · comparator debug</title></rect>
+<rect x="3792.00" y="1138.65" width="90" height="90" class="pad k-pwr"><title>vss · VSS (core)</title></rect>
+<rect x="3792.00" y="926.75" width="90" height="90" class="pad k-pwr"><title>vdd · VDD (core)</title></rect>
+<rect x="3792.00" y="714.85" width="90" height="90" class="pad k-pwr"><title>dvss · DVSS (I/O)</title></rect>
+<rect x="3792.00" y="502.95" width="90" height="90" class="pad k-pwr"><title>dvdd · DVDD (I/O)</title></rect>
+<rect x="3355.35" y="50.00" width="90" height="90" class="pad k-an"><title>analog[1] · SENSE</title></rect>
+<rect x="3176.06" y="50.00" width="90" height="90" class="pad k-an"><title>analog[0] · FORCE</title></rect>
+<rect x="2996.76" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[39] · lane L20</title></rect>
+<rect x="2817.47" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[38] · lane L21</title></rect>
+<rect x="2638.18" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[37] · lane L22</title></rect>
+<rect x="2458.88" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[36] · lane L23</title></rect>
+<rect x="2279.59" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[35] · lane L24</title></rect>
+<rect x="2100.29" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[34] · lane L25</title></rect>
+<rect x="1921.00" y="50.00" width="90" height="90" class="pad k-pwr"><title>dvss · DVSS (I/O)</title></rect>
+<rect x="1741.71" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[33] · lane L26</title></rect>
+<rect x="1562.41" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[32] · lane L27</title></rect>
+<rect x="1383.12" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[31] · lane L28</title></rect>
+<rect x="1203.82" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[30] · lane L29</title></rect>
+<rect x="1024.53" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[29] · lane L30</title></rect>
+<rect x="845.24" y="50.00" width="90" height="90" class="pad k-lane"><title>bidir[28] · lane L31</title></rect>
+<rect x="665.94" y="50.00" width="90" height="90" class="pad k-loop"><title>bidir[27] · loopback pair B (metal short)</title></rect>
+<rect x="486.65" y="50.00" width="90" height="90" class="pad k-loop"><title>bidir[26] · loopback pair B (metal short)</title></rect>
+<rect x="50.00" y="502.95" width="90" height="90" class="pad k-pwr"><title>dvdd · DVDD (I/O)</title></rect>
+<rect x="50.00" y="714.85" width="90" height="90" class="pad k-pwr"><title>dvss · DVSS (I/O)</title></rect>
+<rect x="50.00" y="926.75" width="90" height="90" class="pad k-pwr"><title>vdd · VDD (core)</title></rect>
+<rect x="50.00" y="1138.65" width="90" height="90" class="pad k-pwr"><title>vss · VSS (core)</title></rect>
+<rect x="50.00" y="1350.55" width="90" height="90" class="pad k-an swp"><title>analog[2] · AVDD 4.5 V (asig_5p0 in place of inputs[11])</title></rect>
+<rect x="50.00" y="1562.45" width="90" height="90" class="pad k-an swp"><title>analog[3] · VG (asig_5p0 in place of inputs[10])</title></rect>
+<rect x="50.00" y="1774.35" width="90" height="90" class="pad k-an swp"><title>analog[4] · VD (asig_5p0 in place of inputs[9])</title></rect>
+<rect x="50.00" y="1986.25" width="90" height="90" class="pad k-an swp"><title>analog[5] · VS (asig_5p0 in place of inputs[8])</title></rect>
+<rect x="50.00" y="2198.15" width="90" height="90" class="pad k-spare"><title>inputs[7] · spare input</title></rect>
+<rect x="50.00" y="2410.05" width="90" height="90" class="pad k-spare"><title>inputs[6] · spare input</title></rect>
+<rect x="50.00" y="2621.95" width="90" height="90" class="pad k-pwr"><title>dvdd · DVDD (I/O)</title></rect>
+<rect x="50.00" y="2833.85" width="90" height="90" class="pad k-pwr"><title>dvss · DVSS (I/O)</title></rect>
+<rect x="50.00" y="3045.75" width="90" height="90" class="pad k-spare"><title>inputs[5] · spare input</title></rect>
+<rect x="50.00" y="3257.65" width="90" height="90" class="pad k-spare"><title>inputs[4] · spare input</title></rect>
+<rect x="50.00" y="3469.55" width="90" height="90" class="pad k-ctl"><title>inputs[3] · SYNC</title></rect>
+<rect x="50.00" y="3681.45" width="90" height="90" class="pad k-ctl"><title>inputs[2] · CS_N</title></rect>
+<rect x="50.00" y="3893.35" width="90" height="90" class="pad k-pwr"><title>dvdd · DVDD (I/O)</title></rect>
+<rect x="50.00" y="4105.25" width="90" height="90" class="pad k-pwr"><title>dvss · DVSS (I/O)</title></rect>
+<rect x="50.00" y="4317.15" width="90" height="90" class="pad k-ctl"><title>inputs[1] · MOSI</title></rect>
+<rect x="50.00" y="4529.05" width="90" height="90" class="pad k-ctl"><title>inputs[0] · SCK</title></rect>
+</svg>
+    <p class="cap" style="margin-top:8px">Pad order follows <code>slot_1x1.yaml</code>. Dashed outlines are the four inputs swapped to analog. Lane outputs are logic-level square waves, so each is routed from its engine round the core edge to its pad; the lane numbering follows the padring so no two routes cross. The lane order and contents are a first cut. Hover a pad or a lane for its name.</p>
+  </div>
+  <div>
+    <div class="panel">
+      <p class="cap"><b>Pads</b></p>
+      <table>
+        <tr><th>Edge</th><th>Pads</th><th>Use</th></tr>
+        <tr><td>N (NE)</td><td><span class="sw k-an"></span>analog 0–1</td><td>FORCE, SENSE (the frame's own analog pads, a Kelvin pair)</td></tr>
+        <tr><td>W (NW)</td><td><span class="sw k-an"></span>analog 2–5</td><td>AVDD 4.5 V, VG, VD, VS (swapped in for <code>inputs[8..11]</code>)</td></tr>
+        <tr><td>S / W</td><td><span class="sw k-ctl"></span>clk, rst_n, inputs 0–3</td><td>CLK (from TCXO), RST_N, SCK, MOSI, CS_N, SYNC</td></tr>
+        <tr><td>S</td><td><span class="sw k-ctl"></span>bidir 0–1</td><td>MISO, ALERT</td></tr>
+        <tr><td>S</td><td><span class="sw k-lane"></span>bidir 2–13</td><td>lane outputs L0–L11</td></tr>
+        <tr><td>E</td><td><span class="sw k-lane"></span>bidir 16–23</td><td>lane outputs L12–L19</td></tr>
+        <tr><td>N</td><td><span class="sw k-lane"></span>bidir 39–28</td><td>lane outputs L20–L31</td></tr>
+        <tr><td>E / N</td><td><span class="sw k-loop"></span>bidir 14–15, 26–27</td><td>two loopback pairs, pad-to-pad in metal, on different edges</td></tr>
+        <tr><td>E</td><td><span class="sw k-ro"></span>bidir 24–25</td><td>undivided RO out, comparator debug</td></tr>
+        <tr><td>W</td><td><span class="sw k-spare"></span>inputs 4–7</td><td>spare inputs (straps, or swap to more lanes)</td></tr>
+        <tr><td>all</td><td><span class="sw k-pwr"></span>power</td><td>DVDD / DVSS (I/O), VDD / VSS (core)</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <p class="cap"><b>Lanes</b> · 32 stripes, each ≈ 2,880 × 106 µm of array plus its engine at the east end. About 1 site in 16 is a standard (dark marks).</p>
+      <table>
+        <tr><th>Lanes</th><th>Engine</th><th>Contents</th></tr>
+        <tr><td class="n">8</td><td>N</td><td><span class="sw l-n"></span><code>nfet_03v3</code>, <code>nfet_06v0</code>, <code>nfet_06v0_nvt</code>: W × L grid + mismatch copies</td></tr>
+        <tr><td class="n">6</td><td>P</td><td><span class="sw l-p"></span><code>pfet_03v3</code>, <code>pfet_06v0</code>: the same</td></tr>
+        <tr><td class="n">2</td><td>N</td><td><span class="sw l-iso"></span>isolated / DNWELL FETs, 10 V LDMOS</td></tr>
+        <tr><td class="n">3</td><td>N</td><td><span class="sw l-r"></span>poly, diffusion, well, metal R; contact and via chains, combs</td></tr>
+        <tr><td class="n">3</td><td>C</td><td><span class="sw l-c"></span>CBCM: MIM, MOS (area / finger), wire and coupling caps</td></tr>
+        <tr><td class="n">2</td><td>N</td><td><span class="sw l-d"></span>diodes (area / perimeter), vpnp / vnpn BJTs</td></tr>
+        <tr><td class="n">1</td><td>D</td><td><span class="sw l-mm"></span>SRAM power-up, latch offsets (digital readout)</td></tr>
+        <tr><td class="n">4</td><td>RO</td><td><span class="sw l-ro"></span>std-cell ROs per library, loaded ROs, RO pairs, Vernier lines</td></tr>
+        <tr><td class="n">2</td><td>N</td><td><span class="sw l-ref"></span>reference lanes: known R / C, empty, short, PTAT, near and far end</td></tr>
+        <tr><td class="n">1</td><td>N</td><td><span class="sw l-sac"></span>sacrificial: stress structures experiments may destroy</td></tr>
+      </table>
+      <p class="cap" style="margin-top:8px"><b>Density:</b> ≈ 305,000 µm² of array per lane at 200–600 µm² per site → 500–1,500 sites per lane → <b>≈ 16,000–49,000 sites</b>. MPW-5 has ≈ 400 transistors on 1,400 probe pads. An estimate until layout.</p>
+    </div>
+  </div>
+</div>
+
+<h2 id="engine">The lane engine: an on-chip mini-SMU with a frequency output</h2>
+<div class="panel scroll">
+<svg viewBox="0 0 1120 320" role="img" aria-label="Lane engine block diagram" style="min-width:760px">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="arrh"/></marker></defs>
+  <path d="M20 40H330" class="w bl"/><text x="24" y="30" class="t bl">VG bus (gate, no current)</text>
+  <path d="M440 40H640" class="w bl"/><text x="444" y="30" class="t bl">VD bus (reference only)</text>
+  <path d="M20 280H330" class="w bl"/><text x="24" y="304" class="t bl">source bus: GND, or VS for pFETs</text>
+  <rect x="130" y="110" width="160" height="100" rx="8" class="sbox"/>
+  <text x="210" y="155" class="t h" text-anchor="middle">DUT site</text><text x="210" y="176" class="t dim" text-anchor="middle">G · D · S</text>
+  <path d="M210 40V110" class="w"/><path d="M210 210V280" class="w"/>
+  <path d="M290 160H340" class="w"/>
+  <rect x="340" y="138" width="80" height="44" rx="6" class="sbox"/><text x="380" y="165" class="t" text-anchor="middle">T-sw</text>
+  <path d="M420 160H458" class="w" marker-end="url(#ar2)"/>
+  <rect x="460" y="115" width="170" height="90" rx="8" class="sbox mag"/>
+  <text x="545" y="150" class="t mag" text-anchor="middle">regulated cascode</text><text x="545" y="172" class="t dim" text-anchor="middle">OTA holds drain = VD</text>
+  <path d="M545 40V115" class="w"/>
+  <path d="M630 160H668" class="w" marker-end="url(#ar2)"/>
+  <rect x="670" y="115" width="130" height="90" rx="8" class="sbox mag"/>
+  <text x="735" y="150" class="t mag" text-anchor="middle">C int</text><text x="735" y="172" class="t dim" text-anchor="middle">0.1 / 1 / 10 pF</text>
+  <path d="M800 160H838" class="w" marker-end="url(#ar2)"/>
+  <rect x="840" y="130" width="90" height="60" rx="8" class="sbox"/><text x="885" y="165" class="t" text-anchor="middle">Schmitt</text>
+  <path d="M930 160H948" class="w" marker-end="url(#ar2)"/>
+  <rect x="950" y="135" width="60" height="50" rx="6" class="sbox"/><text x="980" y="165" class="t" text-anchor="middle">÷N</text>
+  <path d="M1010 160H1028" class="w" marker-end="url(#ar2)"/>
+  <rect x="1030" y="135" width="80" height="50" rx="6" class="sbox" style="stroke:var(--c-a);stroke-width:2.5"/><text x="1070" y="157" class="t" text-anchor="middle">lane</text><text x="1070" y="175" class="t" text-anchor="middle">pad</text>
+  <path d="M885 190V240H735V207" class="w" marker-end="url(#ar2)"/><text x="810" y="258" class="t dim" text-anchor="middle">reset</text>
+  <rect x="330" y="232" width="320" height="44" rx="6" class="sbox lime dash"/>
+  <text x="490" y="259" class="t lime" text-anchor="middle">self-test: ref R · FORCE/SENSE</text>
+  <path d="M440 232V160" class="w lime dash"/>
+</svg>
+</div>
+<div class="panel scroll"><table>
+<tr><th>Quantity</th><th>How</th><th>Range (ΔV = 0.5 V)</th></tr>
+<tr><td>Id–Vg, Id–Vd, leakage, diode IV</td><td>Force VD with the cascode, integrate the current: f = I / (C · ΔV)</td><td>1 pA on 0.1 pF → 20 Hz … 100 µA on 10 pF → 20 MHz</td></tr>
+<tr><td>Resistance, via / contact R</td><td>Force V, measure I, ratio to an on-die reference R</td><td>Ratiometric: the cap value cancels</td></tr>
+<tr><td>Capacitance</td><td>CBCM: <code>clk_pad</code> phases drive a DUT / empty pair, the engine reads the current difference</td><td>fF and up</td></tr>
+<tr><td>Gate delay, mismatch</td><td>RO lanes: mux tree, enable, divider; supply from VS</td><td>Pin frequency kept under ≈ 50 MHz</td></tr>
+</table></div>
+<p class="note">The FPGA counts reciprocally against a 100 MHz time base, so slow signals still resolve: one period of a 20 Hz output is 5 million ticks. The low end is set by the integrator node's own leakage, which the empty cells measure. N-type engines sink current (nFETs, diodes); P-type engines source it from VS (pFETs).</p>
+
+<h2 id="deembed">Characterizing the box (de-embedding)</h2>
+<p class="note">Every number passes through the COB, the receptacle, 100 Ω, the FPGA pin and an on-die engine. The die carries standards to measure each of those layers, so each can be subtracted.</p>
+<div class="cards">
+  <div class="card cc"><h3>1 · Harness, per pin</h3><ul>
+    <li>Any digital pad can be set open, driven or looped. The FPGA times the decay of a released pin through its pull-up to get C and leakage.</li>
+    <li>Two hard loopback pairs: a metal-only wire between pads, for round-trip delay, crosstalk and FPGA pin skew.</li>
+    <li>A daisy chain through the pads for bond continuity. An open FORCE gives the analog path's leakage.</li></ul></div>
+  <div class="card ca"><h3>2 · Array, per site</h3><ul>
+    <li>About 1 site in 16 is a standard: <b>empty</b> (switches only), <b>short</b> (metal) or <b>reference</b> (known R or C).</li>
+    <li>Reported value = DUT − nearest empty.</li>
+    <li>Spread over every row and column, they also map gradients across the die.</li></ul></div>
+  <div class="card cd"><h3>3 · Engine, per run</h3><ul>
+    <li>Self-test against on-die references and the external mini-SMU through FORCE / SENSE.</li>
+    <li>Two engines measuring the same reference separate engine error from DUT variation.</li></ul></div>
+  <div class="card cb"><h3>4 · Board and die</h3><ul>
+    <li>The same structures on every die. Swapping COBs between testers separates board effects from die effects.</li>
+    <li>Keep one "golden" COB as a reference.</li></ul></div>
+</div>
+
+<h2 id="bom">Tester changes and cost</h2>
+<div class="panel scroll"><table>
+<tr><th>Add / change</th><th>Part class (example, verify)</th><th>Why</th><th style="text-align:right">≈ Cost</th></tr>
+<tr><td>Route 6 analog contacts to the island</td><td>0 Ω links (100 Ω option for the FPGA)</td><td>Analog pads must not see FPGA pins</td><td class="n">—</td></tr>
+<tr><td>Quad DAC</td><td>MCP4728, 12-bit, I²C</td><td>VG, VD, VS, SMU set point; 1.1 mV steps</td><td class="n">$2</td></tr>
+<tr><td>VS buffer + monitor</td><td>Op-amp (tens of mA) + INA226</td><td>Sweep and measure the RO / pFET supply</td><td class="n">$3</td></tr>
+<tr><td>AVDD 4.5 V</td><td>LDO from USB 5 V (small boost optional)</td><td>Engine supply; a boost allows full 6 V stress</td><td class="n">$1</td></tr>
+<tr><td>Mini-SMU</td><td>fA-bias CMOS op-amps, TIA 1 k / 100 k / 10 M on a low-leakage switch, ADS1220, reference</td><td>The trusted meter behind every calibration</td><td class="n">$12–15</td></tr>
+<tr><td>TCXO</td><td>12 MHz, ±0.5–2.5 ppm</td><td>Time base of every frequency reading</td><td class="n">$2</td></tr>
+<tr><td>Temperature</td><td>TMP102 / TMP117 beside the COB</td><td>Room temperature drifts; every record logs it</td><td class="n">$1–3</td></tr>
+<tr><th colspan="3">Parts added (plus a few extended-part fees)</th><td class="n"><b>≈ $20–25</b></td></tr>
+</table></div>
+
+<h2 id="gateware">Gateware: a fixed, reviewed instrument</h2>
+<div class="cards">
+  <div class="card ca"><h3>Measure</h3><ul><li>32 reciprocal counters, SYNC start</li><li>DDR I/O registers for 2× edge timing</li><li>Harness calibration: pin decay, loopback skew, daisy chain</li></ul></div>
+  <div class="card cb"><h3>Control</h3><ul><li>SPI master: die config, ADS1220</li><li>I²C master: INA226 ×3, DAC, TMP117</li><li>Register file on FT2232H channel B</li></ul></div>
+  <div class="card cd"><h3>Sequencer</h3><ul><li>Runs a whole sweep from a table in block RAM (set bias, settle, count, store)</li><li>USB latency never affects measurement timing</li></ul></div>
+  <div class="card cc"><h3>Hard limits</h3><ul><li>Rail trip on INA226 ALERT</li><li>Per-bus DAC code limits from the manifest</li><li>Pin contention guard; no software can bypass them</li></ul></div>
+</div>
+<p class="note">yosys + nextpnr-ice40 + icestorm; a build takes under a minute. 32 counters may overflow 3,520 LUTs. The HX4K is the HX8K die, and the open tools can use all 7,680 LUTs (<code>--hx8k --package tq144:4k</code>; verify on the first build). If not, time-share the counters.</p>
+
+<h2 id="agent">Software and the agent loop</h2>
+<div class="panel scroll">
+<svg viewBox="0 0 1120 290" role="img" aria-label="Agent loop: manifest, twin or tester, API, runner, raw store, fit, agent" style="min-width:760px">
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="arrh"/></marker></defs>
+  <rect x="240" y="14" width="400" height="44" rx="6" class="sbox"/><text x="440" y="34" class="t h" text-anchor="middle">manifest</text><text x="440" y="50" class="t dim" text-anchor="middle">every site: lane, geometry, standard type, limits</text>
+  <rect x="20" y="100" width="180" height="70" rx="6" class="sbox lime"/><text x="110" y="126" class="t lime" text-anchor="middle">digital twin</text><text x="110" y="146" class="t dim" text-anchor="middle">or</text><text x="110" y="162" class="t" text-anchor="middle">tester v2</text>
+  <rect x="240" y="100" width="180" height="70" rx="6" class="sbox"/><text x="330" y="130" class="t h" text-anchor="middle">Python API</text><text x="330" y="150" class="t dim" text-anchor="middle">select · bias · measure</text>
+  <rect x="460" y="100" width="180" height="70" rx="6" class="sbox"/><text x="550" y="130" class="t h" text-anchor="middle">runner</text><text x="550" y="150" class="t dim" text-anchor="middle">checks limits</text>
+  <rect x="680" y="100" width="180" height="70" rx="6" class="sbox"/><text x="770" y="130" class="t h" text-anchor="middle">raw store</text><text x="770" y="150" class="t dim" text-anchor="middle">counts + provenance</text>
+  <rect x="900" y="100" width="200" height="70" rx="6" class="sbox"/><text x="1000" y="130" class="t h" text-anchor="middle">fit</text><text x="1000" y="150" class="t dim" text-anchor="middle">compact model / GP</text>
+  <rect x="460" y="210" width="640" height="60" rx="6" class="sbox mag"/>
+  <text x="780" y="236" class="t mag" text-anchor="middle">agent</text>
+  <text x="780" y="256" class="t dim" text-anchor="middle">reads fits · writes the next experiment · new tests · notebook</text>
+  <path d="M238 135H202" class="w" marker-end="url(#ar3)"/><path d="M202 145H238" class="w" marker-end="url(#ar3)"/>
+  <path d="M458 135H422" class="w" marker-end="url(#ar3)"/>
+  <path d="M642 135H678" class="w" marker-end="url(#ar3)"/>
+  <path d="M862 135H898" class="w" marker-end="url(#ar3)"/>
+  <path d="M1000 170V208" class="w" marker-end="url(#ar3)"/>
+  <path d="M550 210V172" class="w" marker-end="url(#ar3)"/>
+  <path d="M330 58V98" class="w" marker-end="url(#ar3)"/><path d="M550 58V98" class="w" marker-end="url(#ar3)"/>
+</svg>
+</div>
+<div class="cards">
+  <div class="card cd"><h3>What the agent does</h3><p>It proposes an experiment, the runner executes it, a fit runs, and it reads the residuals. Then it re-measures suspicious sites, adds points where the model is unsure, interleaves more standards, retires broken sites or writes a new kind of test. Choosing bias points by uncertainty is a numerical optimizer's job. The LLM earns its place by noticing anomalies, writing tests and analysis, debugging, and keeping the notebook.</p></div>
+  <div class="card ca"><h3>Guardrails</h3><p>The API is the only way in. Every experiment is checked against the manifest's limits before it runs, and gateware limits back that up. Gateware changes the agent proposes go through cocotb simulation and review before loading. Raw counts are kept, so recalibrating never means re-measuring.</p></div>
+  <div class="card ce"><h3>Start here: the digital twin</h3><p>The die's digital part is RTL in the template, so the die RTL and the gateware co-simulate in Verilator/cocotb. Behavioral engines give a lane frequency from ngspice/BSIM4 curves, with mismatch, noise, leakage and injected faults. The same API sits on top, so the agent loop works before any silicon. If the agent can't recover the injected parameters, the die needs more standards.</p></div>
+</div>
+
+<h2 id="phases">Phases</h2>
+<div class="panel scroll"><table>
+<tr><th>Phase</th><th>Deliverables</th><th>Exit criteria</th></tr>
+<tr><td><b>0. Confirm</b></td><td>wafer.space: the <code>inputs[8..11]</code> → <code>asig_5p0</code> swap, PWR_AUX, MIM option, fill blockage; which mezzanine contacts are the six analog pads</td><td>Pin plan frozen</td></tr>
+<tr><td><b>1. Twin + API</b></td><td>Python API, manifest format, behavioral twin, first agent loop</td><td>The agent recovers injected Vt and mismatch from twin data</td></tr>
+<tr><td><b>2. Engine design</b></td><td>N / P lane engines, switch and site cells (glayout), ngspice over corners</td><td>Engine meets its ranges in post-layout sim</td></tr>
+<tr><td><b>3. Die RTL + generator</b></td><td>Config spine, prescalers, RO lanes (LibreLane), array generator → GDS + netlist + manifest</td><td>One full lane DRC/LVS clean; RTL co-sims with the gateware</td></tr>
+<tr><td><b>4. Tester v2</b></td><td><code>simple_tester.py</code> variant with the analog island; gateware</td><td>Routed, DRC clean, gateware runs the twin's register map in sim</td></tr>
+<tr><td><b>5. Assembly + tapeout</b></td><td>32 lanes into the 1 × 1 template, full-chip DRC/LVS, precheck</td><td>Submitted</td></tr>
+<tr><td><b>6. Bring-up</b></td><td>Harness calibration, then engines vs the SMU, then arrays; the agent loop on real data</td><td>First public dataset with manifest and raw counts</td></tr>
+</table></div>
+
+<h2 id="risks">Risks and things to verify</h2>
+<div class="panel"><ol class="steps">
+  <li><b>Pad swap:</b> the design needs four <code>inputs</code> pads built as <code>asig_5p0</code>. Confirm the frame generator and precheck accept it, and which COB contacts they land on.</li>
+  <li><b>Sweep time:</b> up to ~1,500 sites per lane means a full sweep of every site takes hours. The agent samples sites and geometries rather than sweeping all of them every run.</li>
+  <li><b>Analog pad leakage:</b> the <code>asig_5p0</code> ESD leaks into FORCE / SENSE and sets the SMU's floor. Measure it on the open-FORCE standard and subtract it.</li>
+  <li><b>Lane crosstalk:</b> 32 lanes integrating at once share ground and bias buses. Kelvin-sense the buses, run parallel for coarse data and single-lane for precision, and compare the two.</li>
+  <li><b>Switch leakage</b> into the integrator sets the pA floor. Simulate it across corners, and measure it through the empty cells.</li>
+  <li><b>AVDD at 4.5 V</b> limits 6 V device work; a small boost fixes it.</li>
+  <li><b>iCE40 capacity:</b> confirm the HX4K-as-8K build, or time-share the counters.</li>
+  <li><b>Receptacle wear:</b> it is rated for tens of cycles. Plan to replace it, or use a sacrificial adapter.</li>
+  <li><b>All part numbers</b> on this page are examples, not checked against datasheets.</li>
+</ol></div>
+
+<footer>Concept page for <code>dies/fpga/PLAN.md</code> · palette and style from <code>docs/index.html</code> · boards drawn to scale from the standard tester's render; the die drawn to scale with illustrative lane contents</footer>
+</div>
+</body>
+</html>

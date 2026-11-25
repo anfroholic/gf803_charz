@@ -1,0 +1,1262 @@
+{
+ "n_dut/typical/27": {
+  "lin": {
+   "i_max_A": 6.20558766e-05,
+   "rel_err_above_1uA": 0.002449631015284156,
+   "abs_err_max_A": 1.520140000000063e-07,
+   "abs_err_at_vg0_A": 2.4048813959e-12,
+   "force_v_max": 0.0663320184,
+   "force_pin_min_V": 0.0499999969,
+   "force_pin_max_V": 0.0663320184,
+   "sense_err_max_V": 1.6330000000147615e-07,
+   "src_rail_shift_max_V": 0.00012380795,
+   "i_meas_at_vg0_A": 2.46740155e-12
+  },
+  "sat": {
+   "i_max_A": 0.00102616828,
+   "rel_err_above_1uA": 0.0010902446589107335,
+   "abs_err_max_A": 1.1136600000000337e-06,
+   "abs_err_at_vg0_A": 1.220379886e-12,
+   "force_v_max": 3.92700465,
+   "force_pin_min_V": 3.3,
+   "force_pin_max_V": 3.92700465,
+   "sense_err_max_V": 6.26999999964184e-06,
+   "src_rail_shift_max_V": 0.00204945315,
+   "i_meas_at_vg0_A": 2.01422134e-13
+  },
+  "gate_leak_max_A": 1.33874747e-12,
+  "guard_d_current_max_A": 4.95938039e-10
+ },
+ "n_dut/ff/27": {
+  "lin": {
+   "i_max_A": 6.74683344e-05,
+   "rel_err_above_1uA": 0.0026639059878733546,
+   "abs_err_max_A": 1.7972930000000184e-07,
+   "abs_err_at_vg0_A": 1.8526340100000003e-12,
+   "force_v_max": 0.0659055897,
+   "force_pin_min_V": 0.049999997,
+   "force_pin_max_V": 0.0659055897,
+   "sense_err_max_V": 1.591000000009113e-07,
+   "src_rail_shift_max_V": 0.000134577545,
+   "i_meas_at_vg0_A": 2.75262837e-12
+  },
+  "sat": {
+   "i_max_A": 0.00119232859,
+   "rel_err_above_1uA": 0.0011949539449722026,
+   "abs_err_max_A": 1.4092600000000042e-06,
+   "abs_err_at_vg0_A": 7.60290300000002e-13,
+   "force_v_max": 3.88455041,
+   "force_pin_min_V": 3.30000001,
+   "force_pin_max_V": 3.88455041,
+   "sense_err_max_V": 5.849999999973932e-06,
+   "src_rail_shift_max_V": 0.00238133512,
+   "i_meas_at_vg0_A": 2.72757917e-11
+  },
+  "gate_leak_max_A": 1.86567553e-12,
+  "guard_d_current_max_A": 5.85936191e-10
+ },
+ "n_dut/ss/27": {
+  "lin": {
+   "i_max_A": 5.68927533e-05,
+   "rel_err_above_1uA": 0.002243816524871887,
+   "abs_err_max_A": 1.2765689999999957e-07,
+   "abs_err_at_vg0_A": 2.27169496491e-12,
+   "force_v_max": 0.0672949806,
+   "force_pin_min_V": 0.0499999967,
+   "force_pin_max_V": 0.0672949806,
+   "sense_err_max_V": 1.729000000047498e-07,
+   "src_rail_shift_max_V": 0.000113530398,
+   "i_meas_at_vg0_A": 2.27636205e-12
+  },
+  "sat": {
+   "i_max_A": 0.000863807074,
+   "rel_err_above_1uA": 0.0009721046400642964,
+   "abs_err_max_A": 8.385729999999545e-07,
+   "abs_err_at_vg0_A": 6.542166301e-13,
+   "force_v_max": 3.96623405,
+   "force_pin_min_V": 3.3,
+   "force_pin_max_V": 3.96623405,
+   "sense_err_max_V": 6.6599999999361614e-06,
+   "src_rail_shift_max_V": 0.00172503688,
+   "i_meas_at_vg0_A": 7.35101773e-13
+  },
+  "gate_leak_max_A": 1.18572721e-12,
+  "guard_d_current_max_A": 4.60969507e-10
+ },
+ "n_dut/typical/125": {
+  "lin": {
+   "i_max_A": 4.85062135e-05,
+   "rel_err_above_1uA": 0.0019255698035468907,
+   "abs_err_max_A": 9.340209999999854e-08,
+   "abs_err_at_vg0_A": 1.529965933e-10,
+   "force_v_max": 0.0678355131,
+   "force_pin_min_V": 0.0500000596,
+   "force_pin_max_V": 0.0678355131,
+   "sense_err_max_V": 1.7840000000185485e-07,
+   "src_rail_shift_max_V": 9.68283069e-05,
+   "i_meas_at_vg0_A": 1.83809874e-10
+  },
+  "sat": {
+   "i_max_A": 0.000890797192,
+   "rel_err_above_1uA": 0.0009679734149858357,
+   "abs_err_max_A": 8.622680000000332e-07,
+   "abs_err_at_vg0_A": 2.7137813e-10,
+   "force_v_max": 4.00327094,
+   "force_pin_min_V": 3.30000048,
+   "force_pin_max_V": 4.00327094,
+   "sense_err_max_V": 7.029999999907943e-06,
+   "src_rail_shift_max_V": 0.00177968696,
+   "i_meas_at_vg0_A": 6.71061353e-10
+  },
+  "gate_leak_max_A": 1.86475176e-11,
+  "guard_d_current_max_A": 4.20129845e-09
+ },
+ "n_dut/ff/125": {
+  "lin": {
+   "i_max_A": 5.33558494e-05,
+   "rel_err_above_1uA": 0.0021589535410900884,
+   "abs_err_max_A": 1.1519279999999948e-07,
+   "abs_err_at_vg0_A": 2.140453502e-10,
+   "force_v_max": 0.0674150292,
+   "force_pin_min_V": 0.0500000179,
+   "force_pin_max_V": 0.0674150292,
+   "sense_err_max_V": 1.7420000000129e-07,
+   "src_rail_shift_max_V": 0.000106511649,
+   "i_meas_at_vg0_A": 2.64093898e-11
+  },
+  "sat": {
+   "i_max_A": 0.00104161199,
+   "rel_err_above_1uA": 0.0010644366718551314,
+   "abs_err_max_A": 1.1087300000000005e-06,
+   "abs_err_at_vg0_A": 2.979835699999998e-10,
+   "force_v_max": 3.95906215,
+   "force_pin_min_V": 3.30000237,
+   "force_pin_max_V": 3.95906215,
+   "sense_err_max_V": 6.589999999917495e-06,
+   "src_rail_shift_max_V": 0.00208097604,
+   "i_meas_at_vg0_A": 4.2645027e-09
+  },
+  "gate_leak_max_A": 1.08732881e-10,
+  "guard_d_current_max_A": 4.81093612e-08
+ },
+ "p_dut/typical/27": {
+  "lin": {
+   "i_max_A": 4.43240009e-05,
+   "rel_err_above_1uA": 0.0017795821315399328,
+   "abs_err_max_A": 7.88781999999999e-08,
+   "abs_err_at_vg0_A": 3.6845494186000003e-13,
+   "force_v_max": 0.07058415999999923,
+   "force_pin_min_V": 4.52941584,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 2.1000000050008794e-07,
+   "src_rail_shift_max_V": 8.848999999955254e-05,
+   "i_meas_at_vg0_A": 3.74389388e-13
+  },
+  "sat": {
+   "i_max_A": 0.000997573394,
+   "rel_err_above_1uA": 0.0014579538796320192,
+   "abs_err_max_A": 1.454415999999981e-06,
+   "abs_err_at_vg0_A": 1.492534603e-12,
+   "force_v_max": 3.6467204659999997,
+   "force_pin_min_V": 0.953279534,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 3.470000000005413e-06,
+   "src_rail_shift_max_V": 0.0019922399999998675,
+   "i_meas_at_vg0_A": 1.77175314e-12
+  },
+  "gate_leak_max_A": 9.70383496e-13,
+  "guard_d_current_max_A": 3.65952345e-10
+ },
+ "p_dut/ff/27": {
+  "lin": {
+   "i_max_A": 4.97195616e-05,
+   "rel_err_above_1uA": 0.0019919222296601964,
+   "abs_err_max_A": 9.903749999999947e-08,
+   "abs_err_at_vg0_A": 1.3153312716e-13,
+   "force_v_max": 0.06975677999999963,
+   "force_pin_min_V": 4.53024322,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 2.0000000056086265e-07,
+   "src_rail_shift_max_V": 9.923999999994493e-05,
+   "i_meas_at_vg0_A": 2.73887884e-15
+  },
+  "sat": {
+   "i_max_A": 0.00115928163,
+   "rel_err_above_1uA": 0.001541963534779678,
+   "abs_err_max_A": 1.7875699999999467e-06,
+   "abs_err_at_vg0_A": 1.95090292e-12,
+   "force_v_max": 3.6446452869999995,
+   "force_pin_min_V": 0.955354713,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 3.449999999904918e-06,
+   "src_rail_shift_max_V": 0.0023149899999994616,
+   "i_meas_at_vg0_A": 3.11558546e-12
+  },
+  "gate_leak_max_A": 1.07943125e-12,
+  "guard_d_current_max_A": 3.9300882e-10
+ },
+ "p_dut/ss/27": {
+  "lin": {
+   "i_max_A": 3.94607487e-05,
+   "rel_err_above_1uA": 0.0015871087615728964,
+   "abs_err_max_A": 6.262849999999628e-08,
+   "abs_err_at_vg0_A": 3.13318492931e-13,
+   "force_v_max": 0.07215804999999964,
+   "force_pin_min_V": 4.52784195,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 2.2000000043931323e-07,
+   "src_rail_shift_max_V": 7.879999999982346e-05,
+   "i_meas_at_vg0_A": 3.13620554e-13
+  },
+  "sat": {
+   "i_max_A": 0.000837882741,
+   "rel_err_above_1uA": 0.0013328177623843267,
+   "abs_err_max_A": 1.1167450000000665e-06,
+   "abs_err_at_vg0_A": 1.6364139000000001e-12,
+   "force_v_max": 3.6517735989999998,
+   "force_pin_min_V": 0.948226401,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 3.5199999999235843e-06,
+   "src_rail_shift_max_V": 0.001673529999999701,
+   "i_meas_at_vg0_A": 1.78363225e-12
+  },
+  "gate_leak_max_A": 8.70101951e-13,
+  "guard_d_current_max_A": 3.41895184e-10
+ },
+ "p_dut/typical/125": {
+  "lin": {
+   "i_max_A": 3.69975871e-05,
+   "rel_err_above_1uA": 0.0014952650790570057,
+   "abs_err_max_A": 5.5321199999999954e-08,
+   "abs_err_at_vg0_A": 2.5081549123999997e-10,
+   "force_v_max": 0.07250639999999997,
+   "force_pin_min_V": 4.5274936,
+   "force_pin_max_V": 4.55000015,
+   "sense_err_max_V": 2.3000000037853852e-07,
+   "src_rail_shift_max_V": 7.387999999952655e-05,
+   "i_meas_at_vg0_A": 2.59921989e-10
+  },
+  "sat": {
+   "i_max_A": 0.000882004522,
+   "rel_err_above_1uA": 0.0012831907000132755,
+   "abs_err_max_A": 1.1317800000000544e-06,
+   "abs_err_at_vg0_A": 1.984313015e-10,
+   "force_v_max": 3.7193934649999996,
+   "force_pin_min_V": 0.880606535,
+   "force_pin_max_V": 1.3000001,
+   "sense_err_max_V": 4.189999999848482e-06,
+   "src_rail_shift_max_V": 0.0017617500000000064,
+   "i_meas_at_vg0_A": 2.32526318e-10
+  },
+  "gate_leak_max_A": 1.54304579e-11,
+  "guard_d_current_max_A": 3.16312995e-10
+ },
+ "p_dut/ff/125": {
+  "lin": {
+   "i_max_A": 4.16402033e-05,
+   "rel_err_above_1uA": 0.0016778208189007205,
+   "abs_err_max_A": 6.986479999999848e-08,
+   "abs_err_at_vg0_A": 7.10950965e-11,
+   "force_v_max": 0.07149043999999982,
+   "force_pin_min_V": 4.52850956,
+   "force_pin_max_V": 4.55000007,
+   "sense_err_max_V": 2.1000000050008794e-07,
+   "src_rail_shift_max_V": 8.31399999992044e-05,
+   "i_meas_at_vg0_A": 1.69718016e-10
+  },
+  "sat": {
+   "i_max_A": 0.00102688287,
+   "rel_err_above_1uA": 0.0013671568988193508,
+   "abs_err_max_A": 1.4039099999999145e-06,
+   "abs_err_at_vg0_A": 2.6624787e-10,
+   "force_v_max": 3.715364019,
+   "force_pin_min_V": 0.884635981,
+   "force_pin_max_V": 1.29999993,
+   "sense_err_max_V": 4.149999999869536e-06,
+   "src_rail_shift_max_V": 0.002050960000000046,
+   "i_meas_at_vg0_A": 1.39566412e-10
+  },
+  "gate_leak_max_A": 1.52234471e-11,
+  "guard_d_current_max_A": 2.9650062e-10
+ },
+ "n_empty/typical/27": {
+  "lin": {
+   "i_max_A": 6.20558766e-05,
+   "rel_err_above_1uA": 0.9999999589016455,
+   "abs_err_max_A": 6.205587404960559e-05,
+   "abs_err_at_vg0_A": 2.4878731759e-12,
+   "force_v_max": 0.0499999969,
+   "force_pin_min_V": 0.0499999969,
+   "force_pin_max_V": 0.0499999969,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.19873943e-10,
+   "i_meas_at_vg0_A": 2.55039333e-12
+  },
+  "sat": {
+   "i_max_A": 0.00102616828,
+   "rel_err_above_1uA": 0.9999999998866125,
+   "abs_err_max_A": 0.001026168279594395,
+   "abs_err_at_vg0_A": 7.12665839e-13,
+   "force_v_max": 3.3,
+   "force_pin_min_V": 3.3,
+   "force_pin_max_V": 3.3,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.30185965e-10,
+   "i_meas_at_vg0_A": 7.09136181e-13
+  },
+  "gate_leak_max_A": 1.33874747e-12,
+  "guard_d_current_max_A": 4.95938033e-10
+ },
+ "n_empty/ff/27": {
+  "lin": {
+   "i_max_A": 6.74683344e-05,
+   "rel_err_above_1uA": 0.9999999458280181,
+   "abs_err_max_A": 6.746833074510661e-05,
+   "abs_err_at_vg0_A": 2.75489925e-12,
+   "force_v_max": 0.0499999968,
+   "force_pin_min_V": 0.0499999968,
+   "force_pin_max_V": 0.0499999968,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 3.22932975e-10,
+   "i_meas_at_vg0_A": 3.65489361e-12
+  },
+  "sat": {
+   "i_max_A": 0.00119232859,
+   "rel_err_above_1uA": 0.9999999998894507,
+   "abs_err_max_A": 0.0011923285890710217,
+   "abs_err_at_vg0_A": 2.669834756e-11,
+   "force_v_max": 3.3,
+   "force_pin_min_V": 3.3,
+   "force_pin_max_V": 3.3,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 5.89109523e-10,
+   "i_meas_at_vg0_A": 1.33773444e-12
+  },
+  "gate_leak_max_A": 1.86567553e-12,
+  "guard_d_current_max_A": 5.85936183e-10
+ },
+ "n_empty/ss/27": {
+  "lin": {
+   "i_max_A": 5.68927533e-05,
+   "rel_err_above_1uA": 0.9999999603046845,
+   "abs_err_max_A": 5.6892751041624206e-05,
+   "abs_err_at_vg0_A": 2.2537087049099997e-12,
+   "force_v_max": 0.0499999967,
+   "force_pin_min_V": 0.0499999967,
+   "force_pin_max_V": 0.0499999967,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.0096351e-10,
+   "i_meas_at_vg0_A": 2.25837579e-12
+  },
+  "sat": {
+   "i_max_A": 0.000863807074,
+   "rel_err_above_1uA": 0.9999999996102934,
+   "abs_err_max_A": 0.0008638070732649058,
+   "abs_err_at_vg0_A": 4.404820961e-13,
+   "force_v_max": 3.3,
+   "force_pin_min_V": 3.3,
+   "force_pin_max_V": 3.3,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.0143595e-10,
+   "i_meas_at_vg0_A": 5.21367239e-13
+  },
+  "gate_leak_max_A": 1.18572721e-12,
+  "guard_d_current_max_A": 4.60969504e-10
+ },
+ "n_empty/typical/125": {
+  "lin": {
+   "i_max_A": 4.85062135e-05,
+   "rel_err_above_1uA": 0.9999968458858988,
+   "abs_err_max_A": 4.8506060505868e-05,
+   "abs_err_at_vg0_A": 1.221771383e-10,
+   "force_v_max": 0.0500000483,
+   "force_pin_min_V": 0.0500000483,
+   "force_pin_max_V": 0.0500000483,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.78908432e-09,
+   "i_meas_at_vg0_A": 1.52990419e-10
+  },
+  "sat": {
+   "i_max_A": 0.000890797192,
+   "rel_err_above_1uA": 0.9999996956267079,
+   "abs_err_max_A": 0.000890796920865126,
+   "abs_err_at_vg0_A": 1.2831434400000002e-10,
+   "force_v_max": 3.30000018,
+   "force_pin_min_V": 3.30000018,
+   "force_pin_max_V": 3.30000018,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 8.22907538e-09,
+   "i_meas_at_vg0_A": 2.71368879e-10
+  },
+  "gate_leak_max_A": 1.86579573e-11,
+  "guard_d_current_max_A": 3.65035829e-09
+ },
+ "n_empty/ff/125": {
+  "lin": {
+   "i_max_A": 5.33558494e-05,
+   "rel_err_above_1uA": 0.9999959877736666,
+   "abs_err_max_A": 5.3355635324256e-05,
+   "abs_err_at_vg0_A": 2.6370640000000016e-11,
+   "force_v_max": 0.0499999395,
+   "force_pin_min_V": 0.0499999395,
+   "force_pin_max_V": 0.0499999395,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.75906386e-08,
+   "i_meas_at_vg0_A": 2.140841e-10
+  },
+  "sat": {
+   "i_max_A": 0.00104161199,
+   "rel_err_above_1uA": 0.9999997144762524,
+   "abs_err_max_A": 0.001041611692595041,
+   "abs_err_at_vg0_A": 3.668491635e-09,
+   "force_v_max": 3.30000015,
+   "force_pin_min_V": 3.30000015,
+   "force_pin_max_V": 3.30000015,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 9.58733604e-08,
+   "i_meas_at_vg0_A": 2.98027495e-10
+  },
+  "gate_leak_max_A": 1.08732876e-10,
+  "guard_d_current_max_A": 4.39908374e-08
+ },
+ "p_empty/typical/27": {
+  "lin": {
+   "i_max_A": 4.43240009e-05,
+   "rel_err_above_1uA": 0.9999999999470979,
+   "abs_err_max_A": 4.432400014431262e-05,
+   "abs_err_at_vg0_A": 3.7304304486000003e-13,
+   "force_v_max": 0.04999999999999982,
+   "force_pin_min_V": 4.55,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 3.78977491e-13
+  },
+  "sat": {
+   "i_max_A": 0.000997573394,
+   "rel_err_above_1uA": 0.9999999981782552,
+   "abs_err_max_A": 0.000997573391972453,
+   "abs_err_at_vg0_A": 1.3646446529999999e-12,
+   "force_v_max": 3.3,
+   "force_pin_min_V": 1.3,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 1.64386319e-12
+  },
+  "gate_leak_max_A": 9.70382845e-13,
+  "guard_d_current_max_A": 3.65952401e-10
+ },
+ "p_empty/ff/27": {
+  "lin": {
+   "i_max_A": 4.97195616e-05,
+   "rel_err_above_1uA": 0.9999999999450194,
+   "abs_err_max_A": 4.971956159726639e-05,
+   "abs_err_at_vg0_A": 1.3153909347e-13,
+   "force_v_max": 0.04999999999999982,
+   "force_pin_min_V": 4.55,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 2.73291253e-15
+  },
+  "sat": {
+   "i_max_A": 0.00115928163,
+   "rel_err_above_1uA": 0.9999999984400363,
+   "abs_err_max_A": 0.0011592816280833918,
+   "abs_err_at_vg0_A": 6.020441000000001e-13,
+   "force_v_max": 3.3,
+   "force_pin_min_V": 1.3,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 1.76672664e-12
+  },
+  "gate_leak_max_A": 1.07943125e-12,
+  "guard_d_current_max_A": 3.93008793e-10
+ },
+ "p_empty/ss/27": {
+  "lin": {
+   "i_max_A": 3.94607487e-05,
+   "rel_err_above_1uA": 0.9999999999490802,
+   "abs_err_max_A": 3.946074807835935e-05,
+   "abs_err_at_vg0_A": 1.5593334510000001e-15,
+   "force_v_max": 0.04999999999999982,
+   "force_pin_min_V": 4.55,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 1.86139452e-15
+  },
+  "sat": {
+   "i_max_A": 0.000837882741,
+   "rel_err_above_1uA": 0.9999999981982131,
+   "abs_err_max_A": 0.0008378827391111711,
+   "abs_err_at_vg0_A": 1.7416037899999999e-12,
+   "force_v_max": 3.3,
+   "force_pin_min_V": 1.3,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 1.88882214e-12
+  },
+  "gate_leak_max_A": 8.70101842e-13,
+  "guard_d_current_max_A": 3.41895088e-10
+ },
+ "p_empty/typical/125": {
+  "lin": {
+   "i_max_A": 3.69975871e-05,
+   "rel_err_above_1uA": 0.9999927413235822,
+   "abs_err_max_A": 3.6997318546487004e-05,
+   "abs_err_at_vg0_A": 2.5887158124e-10,
+   "force_v_max": 0.049999849999999846,
+   "force_pin_min_V": 4.55000015,
+   "force_pin_max_V": 4.55000015,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 2.67978079e-10
+  },
+  "sat": {
+   "i_max_A": 0.000882004522,
+   "rel_err_above_1uA": 0.9999996975072414,
+   "abs_err_max_A": 0.000882004255200019,
+   "abs_err_at_vg0_A": 2.3242657049999999e-10,
+   "force_v_max": 3.2999998899999996,
+   "force_pin_min_V": 1.30000011,
+   "force_pin_max_V": 1.30000011,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 2.66521587e-10
+  },
+  "gate_leak_max_A": 1.54304579e-11,
+  "guard_d_current_max_A": 1.8905724e-10
+ },
+ "p_empty/ff/125": {
+  "lin": {
+   "i_max_A": 4.16402033e-05,
+   "rel_err_above_1uA": 0.9999935635862758,
+   "abs_err_max_A": 4.1639935286424e-05,
+   "abs_err_at_vg0_A": 1.6905170950000002e-10,
+   "force_v_max": 0.049999879999999663,
+   "force_pin_min_V": 4.55000012,
+   "force_pin_max_V": 4.55000013,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 2.67674629e-10
+  },
+  "sat": {
+   "i_max_A": 0.00102688287,
+   "rel_err_above_1uA": 0.9999997409167668,
+   "abs_err_max_A": 0.001026882603951866,
+   "abs_err_at_vg0_A": 1.3954723000000002e-10,
+   "force_v_max": 3.2999999099999995,
+   "force_pin_min_V": 1.30000009,
+   "force_pin_max_V": 1.30000009,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 0.0,
+   "i_meas_at_vg0_A": 2.66267052e-10
+  },
+  "gate_leak_max_A": 1.52234462e-11,
+  "guard_d_current_max_A": 2.25388115e-10
+ },
+ "n_dut_senseguard/typical/27": {
+  "lin": {
+   "i_max_A": 6.20558766e-05,
+   "rel_err_above_1uA": 0.002449621346578533,
+   "abs_err_max_A": 1.5201340000000328e-07,
+   "abs_err_at_vg0_A": 2.4260925159e-12,
+   "force_v_max": 0.0663320186,
+   "force_pin_min_V": 0.0499999969,
+   "force_pin_max_V": 0.0663320186,
+   "sense_err_max_V": 1.6330000000147615e-07,
+   "src_rail_shift_max_V": 0.00012380795,
+   "i_meas_at_vg0_A": 2.48861267e-12
+  },
+  "sat": {
+   "i_max_A": 0.00102616828,
+   "rel_err_above_1uA": 0.010134848448053776,
+   "abs_err_max_A": 1.0400060000000013e-05,
+   "abs_err_at_vg0_A": 1.0774189879999999e-12,
+   "force_v_max": 3.89677915,
+   "force_pin_min_V": 3.3,
+   "force_pin_max_V": 3.89677915,
+   "sense_err_max_V": 5.969999999688724e-06,
+   "src_rail_shift_max_V": 0.00204945316,
+   "i_meas_at_vg0_A": 3.44383032e-13
+  },
+  "gate_leak_max_A": 1.33874747e-12,
+  "guard_d_current_max_A": 1.15138524e-05
+ },
+ "n_dut_senseguard/ff/27": {
+  "lin": {
+   "i_max_A": 6.74683344e-05,
+   "rel_err_above_1uA": 0.002663707376181989,
+   "abs_err_max_A": 1.7971589999999304e-07,
+   "abs_err_at_vg0_A": 1.87766997e-12,
+   "force_v_max": 0.0659055926,
+   "force_pin_min_V": 0.049999997,
+   "force_pin_max_V": 0.0659055926,
+   "sense_err_max_V": 1.591000000009113e-07,
+   "src_rail_shift_max_V": 0.000134577547,
+   "i_meas_at_vg0_A": 2.77766433e-12
+  },
+  "sat": {
+   "i_max_A": 0.00119232859,
+   "rel_err_above_1uA": 0.0011933000956794923,
+   "abs_err_max_A": 1.1693100000001455e-06,
+   "abs_err_at_vg0_A": 1.389665600000002e-12,
+   "force_v_max": 3.85809516,
+   "force_pin_min_V": 3.30000001,
+   "force_pin_max_V": 3.85809516,
+   "sense_err_max_V": 5.579999999838492e-06,
+   "src_rail_shift_max_V": 0.00238133509,
+   "i_meas_at_vg0_A": 2.66464164e-11
+  },
+  "gate_leak_max_A": 1.86567553e-12,
+  "guard_d_current_max_A": 2.57857081e-06
+ },
+ "n_dut_senseguard/ss/27": {
+  "lin": {
+   "i_max_A": 5.68927533e-05,
+   "rel_err_above_1uA": 0.0022438147671788164,
+   "abs_err_max_A": 1.2765680000000133e-07,
+   "abs_err_at_vg0_A": 2.2352098249099997e-12,
+   "force_v_max": 0.0672949807,
+   "force_pin_min_V": 0.0499999967,
+   "force_pin_max_V": 0.0672949807,
+   "sense_err_max_V": 1.729000000047498e-07,
+   "src_rail_shift_max_V": 0.000113530398,
+   "i_meas_at_vg0_A": 2.23987691e-12
+  },
+  "sat": {
+   "i_max_A": 0.000863807074,
+   "rel_err_above_1uA": 0.050837732546746846,
+   "abs_err_max_A": 4.391399299999996e-05,
+   "abs_err_at_vg0_A": 1.6962867510000002e-13,
+   "force_v_max": 3.9318774,
+   "force_pin_min_V": 3.3,
+   "force_pin_max_V": 3.9318774,
+   "sense_err_max_V": 6.3199999997820555e-06,
+   "src_rail_shift_max_V": 0.0017250369,
+   "i_meas_at_vg0_A": 2.50513818e-13
+  },
+  "gate_leak_max_A": 1.18572721e-12,
+  "guard_d_current_max_A": 4.47526957e-05
+ },
+ "n_dut_senseguard/typical/125": {
+  "lin": {
+   "i_max_A": 4.85062135e-05,
+   "rel_err_above_1uA": 0.0019066237771785247,
+   "abs_err_max_A": 9.248309999999795e-08,
+   "abs_err_at_vg0_A": 1.529891303e-10,
+   "force_v_max": 0.067835789,
+   "force_pin_min_V": 0.0500000596,
+   "force_pin_max_V": 0.067835789,
+   "sense_err_max_V": 1.7840000000185485e-07,
+   "src_rail_shift_max_V": 9.6828511e-05,
+   "i_meas_at_vg0_A": 1.83802411e-10
+  },
+  "sat": {
+   "i_max_A": 0.000890797192,
+   "rel_err_above_1uA": 168.84012675244267,
+   "abs_err_max_A": 0.150402310808,
+   "abs_err_at_vg0_A": 2.7122767699999997e-10,
+   "force_v_max": 3.99433818,
+   "force_pin_min_V": 3.30000048,
+   "force_pin_max_V": 3.99433818,
+   "sense_err_max_V": 6.940000000010826e-06,
+   "src_rail_shift_max_V": 0.00177968591,
+   "i_meas_at_vg0_A": 6.709109e-10
+  },
+  "gate_leak_max_A": 1.86475184e-11,
+  "guard_d_current_max_A": 0.150403169
+ },
+ "n_dut_senseguard/ff/125": {
+  "lin": {
+   "i_max_A": 5.33558494e-05,
+   "rel_err_above_1uA": 0.002020685664503731,
+   "abs_err_max_A": 1.0781540000000001e-07,
+   "abs_err_at_vg0_A": 2.140742861e-10,
+   "force_v_max": 0.0674171448,
+   "force_pin_min_V": 0.0500000179,
+   "force_pin_max_V": 0.0674171448,
+   "sense_err_max_V": 1.7420000000129e-07,
+   "src_rail_shift_max_V": 0.000106513065,
+   "i_meas_at_vg0_A": 2.63804539e-11
+  },
+  "sat": {
+   "i_max_A": 0.00104161199,
+   "rel_err_above_1uA": 25.014563350024417,
+   "abs_err_max_A": 0.02605546911,
+   "abs_err_at_vg0_A": 2.983325399999999e-10,
+   "force_v_max": 3.93418319,
+   "force_pin_min_V": 3.30000237,
+   "force_pin_max_V": 3.93418319,
+   "sense_err_max_V": 6.339999999660506e-06,
+   "src_rail_shift_max_V": 0.00208096341,
+   "i_meas_at_vg0_A": 4.26485167e-09
+  },
+  "gate_leak_max_A": 1.08732881e-10,
+  "guard_d_current_max_A": 0.0260565364
+ },
+ "p_dut_splitguard/typical/27": {
+  "lin": {
+   "i_max_A": 4.43240009e-05,
+   "rel_err_above_1uA": 0.0017795821315399328,
+   "abs_err_max_A": 7.88781999999999e-08,
+   "abs_err_at_vg0_A": 7.4976165886e-13,
+   "force_v_max": 0.07058415999999923,
+   "force_pin_min_V": 4.52941584,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 2.1000000050008794e-07,
+   "src_rail_shift_max_V": 8.848999999955254e-05,
+   "i_meas_at_vg0_A": 7.55696105e-13
+  },
+  "sat": {
+   "i_max_A": 0.000997573394,
+   "rel_err_above_1uA": 0.0014579538796320192,
+   "abs_err_max_A": 1.454415999999981e-06,
+   "abs_err_at_vg0_A": 1.620433393e-12,
+   "force_v_max": 3.6467204659999997,
+   "force_pin_min_V": 0.953279534,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 3.470000000005413e-06,
+   "src_rail_shift_max_V": 0.0019922399999998675,
+   "i_meas_at_vg0_A": 1.89965193e-12
+  },
+  "gate_leak_max_A": 9.70383062e-13,
+  "guard_d_current_max_A": 5.55778965e-11
+ },
+ "p_dut_splitguard/ff/27": {
+  "lin": {
+   "i_max_A": 4.97195616e-05,
+   "rel_err_above_1uA": 0.001991940331187418,
+   "abs_err_max_A": 9.903839999999723e-08,
+   "abs_err_at_vg0_A": 1.3153321815999998e-13,
+   "force_v_max": 0.06975677999999963,
+   "force_pin_min_V": 4.53024322,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 2.0000000056086265e-07,
+   "src_rail_shift_max_V": 9.923999999994493e-05,
+   "i_meas_at_vg0_A": 2.73878784e-15
+  },
+  "sat": {
+   "i_max_A": 0.00115928163,
+   "rel_err_above_1uA": 0.001541963534779678,
+   "abs_err_max_A": 1.7875699999999467e-06,
+   "abs_err_at_vg0_A": 2.25066066e-12,
+   "force_v_max": 3.6446452869999995,
+   "force_pin_min_V": 0.955354713,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 3.449999999904918e-06,
+   "src_rail_shift_max_V": 0.0023149899999994616,
+   "i_meas_at_vg0_A": 3.4153432e-12
+  },
+  "gate_leak_max_A": 1.07943082e-12,
+  "guard_d_current_max_A": 5.86510275e-11
+ },
+ "p_dut_splitguard/ss/27": {
+  "lin": {
+   "i_max_A": 3.94607487e-05,
+   "rel_err_above_1uA": 0.0015870783516075814,
+   "abs_err_max_A": 6.262729999999701e-08,
+   "abs_err_at_vg0_A": 1.5593334510000001e-15,
+   "force_v_max": 0.07215804999999964,
+   "force_pin_min_V": 4.52784195,
+   "force_pin_max_V": 4.55,
+   "sense_err_max_V": 2.2000000043931323e-07,
+   "src_rail_shift_max_V": 7.879999999982346e-05,
+   "i_meas_at_vg0_A": 1.86139452e-15
+  },
+  "sat": {
+   "i_max_A": 0.000837882741,
+   "rel_err_above_1uA": 0.0013328177623843267,
+   "abs_err_max_A": 1.1167450000000665e-06,
+   "abs_err_at_vg0_A": 1.6366148999999998e-12,
+   "force_v_max": 3.6517735989999998,
+   "force_pin_min_V": 0.948226401,
+   "force_pin_max_V": 1.3,
+   "sense_err_max_V": 3.5199999999235843e-06,
+   "src_rail_shift_max_V": 0.001673529999999701,
+   "i_meas_at_vg0_A": 1.78383325e-12
+  },
+  "gate_leak_max_A": 8.70102059e-13,
+  "guard_d_current_max_A": 5.41620736e-11
+ },
+ "p_dut_splitguard/typical/125": {
+  "lin": {
+   "i_max_A": 3.69975871e-05,
+   "rel_err_above_1uA": 0.0014952650790570057,
+   "abs_err_max_A": 5.5321199999999954e-08,
+   "abs_err_at_vg0_A": 2.5024004524e-10,
+   "force_v_max": 0.07250639999999997,
+   "force_pin_min_V": 4.5274936,
+   "force_pin_max_V": 4.55000014,
+   "sense_err_max_V": 2.3000000037853852e-07,
+   "src_rail_shift_max_V": 7.387999999952655e-05,
+   "i_meas_at_vg0_A": 2.59346543e-10
+  },
+  "sat": {
+   "i_max_A": 0.000882004522,
+   "rel_err_above_1uA": 0.0012831907000132755,
+   "abs_err_max_A": 1.1317800000000544e-06,
+   "abs_err_at_vg0_A": 1.983704615e-10,
+   "force_v_max": 3.7193934649999996,
+   "force_pin_min_V": 0.880606535,
+   "force_pin_max_V": 1.3000001,
+   "sense_err_max_V": 4.189999999848482e-06,
+   "src_rail_shift_max_V": 0.0017617500000000064,
+   "i_meas_at_vg0_A": 2.32465478e-10
+  },
+  "gate_leak_max_A": 1.54304583e-11,
+  "guard_d_current_max_A": 7.39433118e-10
+ },
+ "p_dut_splitguard/ff/125": {
+  "lin": {
+   "i_max_A": 4.16402033e-05,
+   "rel_err_above_1uA": 0.001677835228052182,
+   "abs_err_max_A": 6.986539999999472e-08,
+   "abs_err_at_vg0_A": 7.041720349999999e-11,
+   "force_v_max": 0.07149043999999982,
+   "force_pin_min_V": 4.52850956,
+   "force_pin_max_V": 4.55000007,
+   "sense_err_max_V": 2.1000000050008794e-07,
+   "src_rail_shift_max_V": 8.31399999992044e-05,
+   "i_meas_at_vg0_A": 1.69040123e-10
+  },
+  "sat": {
+   "i_max_A": 0.00102688287,
+   "rel_err_above_1uA": 0.0013671568988193508,
+   "abs_err_max_A": 1.4039099999999145e-06,
+   "abs_err_at_vg0_A": 2.6631468e-10,
+   "force_v_max": 3.715364019,
+   "force_pin_min_V": 0.884635981,
+   "force_pin_max_V": 1.29999993,
+   "sense_err_max_V": 4.149999999869536e-06,
+   "src_rail_shift_max_V": 0.002050960000000046,
+   "i_meas_at_vg0_A": 1.39499602e-10
+  },
+  "gate_leak_max_A": 1.52234471e-11,
+  "guard_d_current_max_A": 7.43244703e-10
+ },
+ "p_dut_vs33/typical/27": {
+  "lin": {
+   "i_max_A": 4.43240009e-05,
+   "rel_err_above_1uA": 0.0017803086002555345,
+   "abs_err_max_A": 7.891040000000405e-08,
+   "abs_err_at_vg0_A": 1.04037414386e-12,
+   "force_v_max": 0.07450442999999973,
+   "force_pin_min_V": 3.22549557,
+   "force_pin_max_V": 3.25,
+   "sense_err_max_V": 2.499999998128999e-07,
+   "src_rail_shift_max_V": 8.848999999999663e-05,
+   "i_meas_at_vg0_A": 1.04630859e-12
+  },
+  "sat": {
+   "i_max_A": 0.000997573394,
+   "rel_err_above_1uA": 0.0013783571866793148,
+   "abs_err_max_A": 1.263456999999954e-06,
+   "abs_err_at_vg0_A": 2.857942203e-12,
+   "force_v_max": 3.556838853,
+   "force_pin_min_V": -0.256838853,
+   "force_pin_max_V": -3.25537456e-09,
+   "sense_err_max_V": 2.56838853e-06,
+   "src_rail_shift_max_V": 0.0019922399999998675,
+   "i_meas_at_vg0_A": 3.13716074e-12
+  },
+  "gate_leak_max_A": 1.34659874e-12,
+  "guard_d_current_max_A": 1.91847832e-07
+ },
+ "p_dut_vs33/ff/27": {
+  "lin": {
+   "i_max_A": 4.97195616e-05,
+   "rel_err_above_1uA": 0.001992036872666252,
+   "abs_err_max_A": 9.904320000000109e-08,
+   "abs_err_at_vg0_A": 6.10313685e-13,
+   "force_v_max": 0.07059713999999984,
+   "force_pin_min_V": 3.22940286,
+   "force_pin_max_V": 3.25,
+   "sense_err_max_V": 2.1000000005599873e-07,
+   "src_rail_shift_max_V": 9.923999999994493e-05,
+   "i_meas_at_vg0_A": 7.44585691e-13
+  },
+  "sat": {
+   "i_max_A": 0.00115928163,
+   "rel_err_above_1uA": 0.0035796564808847206,
+   "abs_err_max_A": 4.1498300000001025e-06,
+   "abs_err_at_vg0_A": 9.92733126e-12,
+   "force_v_max": 3.5678360529999997,
+   "force_pin_min_V": -0.267836053,
+   "force_pin_max_V": -4.76509109e-09,
+   "sense_err_max_V": 2.67836053e-06,
+   "src_rail_shift_max_V": 0.0023149899999999057,
+   "i_meas_at_vg0_A": 1.10920138e-11
+  },
+  "gate_leak_max_A": 1.98349309e-12,
+  "guard_d_current_max_A": 5.93635492e-06
+ },
+ "p_dut_vs33/ss/27": {
+  "lin": {
+   "i_max_A": 3.94607487e-05,
+   "rel_err_above_1uA": 0.0015888066513041,
+   "abs_err_max_A": 6.269549999999961e-08,
+   "abs_err_at_vg0_A": 9.70528757931e-13,
+   "force_v_max": 0.08127605999999998,
+   "force_pin_min_V": 3.21872394,
+   "force_pin_max_V": 3.25,
+   "sense_err_max_V": 3.0999999989234084e-07,
+   "src_rail_shift_max_V": 7.879999999982346e-05,
+   "i_meas_at_vg0_A": 9.70830819e-13
+  },
+  "sat": {
+   "i_max_A": 0.000837882741,
+   "rel_err_above_1uA": 0.0013222279750957034,
+   "abs_err_max_A": 1.1078720000000679e-06,
+   "abs_err_at_vg0_A": 2.29763563e-12,
+   "force_v_max": 3.548605968,
+   "force_pin_min_V": -0.248605968,
+   "force_pin_max_V": -3.33414888e-09,
+   "sense_err_max_V": 2.48605968e-06,
+   "src_rail_shift_max_V": 0.001673529999999701,
+   "i_meas_at_vg0_A": 2.44485398e-12
+  },
+  "gate_leak_max_A": 1.18666073e-12,
+  "guard_d_current_max_A": 8.37713491e-09
+ },
+ "p_dut_vs33/typical/125": {
+  "lin": {
+   "i_max_A": 3.69975871e-05,
+   "rel_err_above_1uA": 0.001496019182288918,
+   "abs_err_max_A": 5.534910000000502e-08,
+   "abs_err_at_vg0_A": 2.4899858024e-10,
+   "force_v_max": 0.07671189999999983,
+   "force_pin_min_V": 3.2232881,
+   "force_pin_max_V": 3.25000017,
+   "sense_err_max_V": 2.700000001354397e-07,
+   "src_rail_shift_max_V": 7.388999999990986e-05,
+   "i_meas_at_vg0_A": 2.58105078e-10
+  },
+  "sat": {
+   "i_max_A": 0.000882004522,
+   "rel_err_above_1uA": 0.04515352813576616,
+   "abs_err_max_A": 3.9825615999999984e-05,
+   "abs_err_at_vg0_A": 2.183207295e-10,
+   "force_v_max": 3.614371769,
+   "force_pin_min_V": -0.314371769,
+   "force_pin_max_V": -8.57270165e-08,
+   "sense_err_max_V": 3.14371769e-06,
+   "src_rail_shift_max_V": 0.0017617500000000064,
+   "i_meas_at_vg0_A": 2.52415746e-10
+  },
+  "gate_leak_max_A": 1.71606282e-11,
+  "guard_d_current_max_A": 3.96896518e-05
+ },
+ "p_dut_vs33/ff/125": {
+  "lin": {
+   "i_max_A": 4.16402033e-05,
+   "rel_err_above_1uA": 0.0016781762446389464,
+   "abs_err_max_A": 6.987959999999626e-08,
+   "abs_err_at_vg0_A": 7.019889550000001e-11,
+   "force_v_max": 0.07276302999999995,
+   "force_pin_min_V": 3.22723697,
+   "force_pin_max_V": 3.25000007,
+   "sense_err_max_V": 2.299999999344493e-07,
+   "src_rail_shift_max_V": 8.315000000003181e-05,
+   "i_meas_at_vg0_A": 1.68821815e-10
+  },
+  "sat": {
+   "i_max_A": 0.00102688287,
+   "rel_err_above_1uA": 0.40910204296230973,
+   "abs_err_max_A": 0.0004200998799999999,
+   "abs_err_at_vg0_A": 1.982826718e-09,
+   "force_v_max": 3.626464061,
+   "force_pin_min_V": -0.326464061,
+   "force_pin_max_V": -6.80134622e-07,
+   "sense_err_max_V": 3.26464061e-06,
+   "src_rail_shift_max_V": 0.002051049999999943,
+   "i_meas_at_vg0_A": 2.388641e-09
+  },
+  "gate_leak_max_A": 1.3893969e-10,
+  "guard_d_current_max_A": 0.000419700593
+ },
+ "n_dut_vddwell/typical/27": {
+  "lin": {
+   "i_max_A": 6.20558766e-05,
+   "rel_err_above_1uA": 0.002459362567444582,
+   "abs_err_max_A": 1.5261790000000016e-07,
+   "abs_err_at_vg0_A": 4.851763688459001e-10,
+   "force_v_max": 0.066331869,
+   "force_pin_min_V": 0.0499998804,
+   "force_pin_max_V": 0.066331869,
+   "sense_err_max_V": 1.6330000000147615e-07,
+   "src_rail_shift_max_V": 0.000123807705,
+   "i_meas_at_vg0_A": 4.85238889e-10
+  },
+  "sat": {
+   "i_max_A": 0.00102616828,
+   "rel_err_above_1uA": 0.0010903654228936565,
+   "abs_err_max_A": 1.1137399999999308e-06,
+   "abs_err_at_vg0_A": 1.4779448998e-10,
+   "force_v_max": 3.96950449,
+   "force_pin_min_V": 3.29999991,
+   "force_pin_max_V": 3.96950449,
+   "sense_err_max_V": 6.699999999693063e-06,
+   "src_rail_shift_max_V": 0.00204945313,
+   "i_meas_at_vg0_A": 1.49216292e-10
+  },
+  "gate_leak_max_A": 2.92580821e-11,
+  "guard_d_current_max_A": 9.78589388e-10
+ },
+ "n_dut_vddwell/ff/27": {
+  "lin": {
+   "i_max_A": 6.74683344e-05,
+   "rel_err_above_1uA": 0.002673497153947772,
+   "abs_err_max_A": 1.8037639999999655e-07,
+   "abs_err_at_vg0_A": 5.2070868464e-10,
+   "force_v_max": 0.0659054454,
+   "force_pin_min_V": 0.0499998838,
+   "force_pin_max_V": 0.0659054454,
+   "sense_err_max_V": 1.591000000009113e-07,
+   "src_rail_shift_max_V": 0.000134577286,
+   "i_meas_at_vg0_A": 5.21608679e-10
+  },
+  "sat": {
+   "i_max_A": 0.00119232859,
+   "rel_err_above_1uA": 0.0011950975552017995,
+   "abs_err_max_A": 1.4093499999998614e-06,
+   "abs_err_at_vg0_A": 1.0615814999999999e-10,
+   "force_v_max": 3.92530075,
+   "force_pin_min_V": 3.29999994,
+   "force_pin_max_V": 3.92530075,
+   "sense_err_max_V": 6.249999999763389e-06,
+   "src_rail_shift_max_V": 0.0023813351,
+   "i_meas_at_vg0_A": 1.34194232e-10
+  },
+  "gate_leak_max_A": 3.28191259e-11,
+  "guard_d_current_max_A": 1.10469508e-09
+ },
+ "n_dut_vddwell/ss/27": {
+  "lin": {
+   "i_max_A": 5.68927533e-05,
+   "rel_err_above_1uA": 0.0022538090101538117,
+   "abs_err_max_A": 1.28225399999998e-07,
+   "abs_err_at_vg0_A": 4.5290163991491e-10,
+   "force_v_max": 0.0672948197,
+   "force_pin_min_V": 0.0499998728,
+   "force_pin_max_V": 0.0672948197,
+   "sense_err_max_V": 1.729000000047498e-07,
+   "src_rail_shift_max_V": 0.00011353016,
+   "i_meas_at_vg0_A": 4.52906307e-10
+  },
+  "sat": {
+   "i_max_A": 0.000863807074,
+   "rel_err_above_1uA": 0.0009722083468262547,
+   "abs_err_max_A": 8.38642000000004e-07,
+   "abs_err_at_vg0_A": 1.404027498571e-10,
+   "force_v_max": 4.01086826,
+   "force_pin_min_V": 3.29999988,
+   "force_pin_max_V": 4.01086826,
+   "sense_err_max_V": 7.109999999865835e-06,
+   "src_rail_shift_max_V": 0.00172503688,
+   "i_meas_at_vg0_A": 1.40483635e-10
+  },
+  "gate_leak_max_A": 2.6312547e-11,
+  "guard_d_current_max_A": 9.11536999e-10
+ },
+ "n_dut_vddwell/typical/125": {
+  "lin": {
+   "i_max_A": 4.85062135e-05,
+   "rel_err_above_1uA": 0.0019457527848469006,
+   "abs_err_max_A": 9.438110000000333e-08,
+   "abs_err_at_vg0_A": 6.019062363e-10,
+   "force_v_max": 0.0678352203,
+   "force_pin_min_V": 0.0499997951,
+   "force_pin_max_V": 0.0678352203,
+   "sense_err_max_V": 1.7840000000185485e-07,
+   "src_rail_shift_max_V": 9.68279417e-05,
+   "i_meas_at_vg0_A": 6.32719517e-10
+  },
+  "sat": {
+   "i_max_A": 0.000890797192,
+   "rel_err_above_1uA": 0.0009683135597490916,
+   "abs_err_max_A": 8.625710000000151e-07,
+   "abs_err_at_vg0_A": 2.12605748e-10,
+   "force_v_max": 4.04629577,
+   "force_pin_min_V": 3.30000019,
+   "force_pin_max_V": 4.04629577,
+   "sense_err_max_V": 7.459999999959166e-06,
+   "src_rail_shift_max_V": 0.00177968704,
+   "i_meas_at_vg0_A": 1.87077475e-10
+  },
+  "gate_leak_max_A": 5.88495104e-11,
+  "guard_d_current_max_A": 3.76303949e-09
+ },
+ "n_dut_vddwell/ff/125": {
+  "lin": {
+   "i_max_A": 5.33558494e-05,
+   "rel_err_above_1uA": 0.002178100457716677,
+   "abs_err_max_A": 1.162144000000021e-07,
+   "abs_err_at_vg0_A": 5.85560155e-10,
+   "force_v_max": 0.0674147616,
+   "force_pin_min_V": 0.0499997732,
+   "force_pin_max_V": 0.0674147616,
+   "sense_err_max_V": 1.7409999999995485e-07,
+   "src_rail_shift_max_V": 0.000106511271,
+   "i_meas_at_vg0_A": 8.26014895e-10
+  },
+  "sat": {
+   "i_max_A": 0.00104161199,
+   "rel_err_above_1uA": 0.0010647438879808045,
+   "abs_err_max_A": 1.1090500000000229e-06,
+   "abs_err_at_vg0_A": 1.971170900000003e-10,
+   "force_v_max": 4.00045077,
+   "force_pin_min_V": 3.30000234,
+   "force_pin_max_V": 4.00045077,
+   "sense_err_max_V": 6.999999999646178e-06,
+   "src_rail_shift_max_V": 0.00208097683,
+   "i_meas_at_vg0_A": 3.76940204e-09
+  },
+  "gate_leak_max_A": 1.56954105e-10,
+  "guard_d_current_max_A": 4.8061861e-08
+ },
+ "n_empty_vddwell/typical/27": {
+  "lin": {
+   "i_max_A": 6.20558766e-05,
+   "rel_err_above_1uA": 0.9999921799446951,
+   "abs_err_max_A": 6.2055391319613e-05,
+   "abs_err_at_vg0_A": 4.852386168459001e-10,
+   "force_v_max": 0.0499998804,
+   "force_pin_min_V": 0.0499998804,
+   "force_pin_max_V": 0.0499998804,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.19873943e-10,
+   "i_meas_at_vg0_A": 4.85301137e-10
+  },
+  "sat": {
+   "i_max_A": 0.00102616828,
+   "rel_err_above_1uA": 0.9999998528630091,
+   "abs_err_max_A": 0.001026168129012687,
+   "abs_err_at_vg0_A": 1.4929305497999998e-10,
+   "force_v_max": 3.29999991,
+   "force_pin_min_V": 3.29999991,
+   "force_pin_max_V": 3.29999991,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.30185965e-10,
+   "i_meas_at_vg0_A": 1.50714857e-10
+  },
+  "gate_leak_max_A": 2.92580821e-11,
+  "guard_d_current_max_A": 9.78589384e-10
+ },
+ "n_empty_vddwell/ff/27": {
+  "lin": {
+   "i_max_A": 6.74683344e-05,
+   "rel_err_above_1uA": 0.9999922552925806,
+   "abs_err_max_A": 6.746781187749e-05,
+   "abs_err_at_vg0_A": 5.2162251964e-10,
+   "force_v_max": 0.0499998836,
+   "force_pin_min_V": 0.0499998836,
+   "force_pin_max_V": 0.0499998836,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 3.22932976e-10,
+   "i_meas_at_vg0_A": 5.22522514e-10
+  },
+  "sat": {
+   "i_max_A": 0.00119232859,
+   "rel_err_above_1uA": 0.9999998642806426,
+   "abs_err_max_A": 0.0011923284281779298,
+   "abs_err_at_vg0_A": 1.3415933500000002e-10,
+   "force_v_max": 3.29999993,
+   "force_pin_min_V": 3.29999993,
+   "force_pin_max_V": 3.29999993,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 5.89109523e-10,
+   "i_meas_at_vg0_A": 1.62195417e-10
+  },
+  "gate_leak_max_A": 3.28191259e-11,
+  "guard_d_current_max_A": 1.10469487e-09
+ },
+ "n_empty_vddwell/ss/27": {
+  "lin": {
+   "i_max_A": 5.68927533e-05,
+   "rel_err_above_1uA": 0.9999920391389813,
+   "abs_err_max_A": 5.6892300384698e-05,
+   "abs_err_at_vg0_A": 4.5291063491491e-10,
+   "force_v_max": 0.0499998728,
+   "force_pin_min_V": 0.0499998728,
+   "force_pin_max_V": 0.0499998728,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.0096351e-10,
+   "i_meas_at_vg0_A": 4.52915302e-10
+  },
+  "sat": {
+   "i_max_A": 0.000863807074,
+   "rel_err_above_1uA": 0.9999998373668806,
+   "abs_err_max_A": 0.000863806933516361,
+   "abs_err_at_vg0_A": 1.407775158571e-10,
+   "force_v_max": 3.29999988,
+   "force_pin_min_V": 3.29999988,
+   "force_pin_max_V": 3.29999988,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.0143595e-10,
+   "i_meas_at_vg0_A": 1.40858401e-10
+  },
+  "gate_leak_max_A": 2.6312547e-11,
+  "guard_d_current_max_A": 9.11536993e-10
+ },
+ "n_empty_vddwell/typical/125": {
+  "lin": {
+   "i_max_A": 4.85062135e-05,
+   "rel_err_above_1uA": 0.9999863203000168,
+   "abs_err_max_A": 4.8505549949552e-05,
+   "abs_err_at_vg0_A": 6.327371683000001e-10,
+   "force_v_max": 0.0499997837,
+   "force_pin_min_V": 0.0499997837,
+   "force_pin_max_V": 0.0499997837,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.78908394e-09,
+   "i_meas_at_vg0_A": 6.63550449e-10
+  },
+  "sat": {
+   "i_max_A": 0.000890797192,
+   "rel_err_above_1uA": 0.9999997616551792,
+   "abs_err_max_A": 0.000890796979683103,
+   "abs_err_at_vg0_A": 1.8715594600000003e-10,
+   "force_v_max": 3.29999986,
+   "force_pin_min_V": 3.29999986,
+   "force_pin_max_V": 3.29999986,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 8.22907512e-09,
+   "i_meas_at_vg0_A": 2.12527277e-10
+  },
+  "gate_leak_max_A": 5.88495104e-11,
+  "guard_d_current_max_A": 3.17196269e-09
+ },
+ "n_empty_vddwell/ff/125": {
+  "lin": {
+   "i_max_A": 5.33558494e-05,
+   "rel_err_above_1uA": 0.9999800115059174,
+   "abs_err_max_A": 5.335478289692e-05,
+   "abs_err_at_vg0_A": 8.260483400000001e-10,
+   "force_v_max": 0.0499996947,
+   "force_pin_min_V": 0.0499996947,
+   "force_pin_max_V": 0.0499996947,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 2.75906401e-08,
+   "i_meas_at_vg0_A": 1.06650308e-09
+  },
+  "sat": {
+   "i_max_A": 0.00104161199,
+   "rel_err_above_1uA": 0.9999998108891056,
+   "abs_err_max_A": 0.001041611793019825,
+   "abs_err_at_vg0_A": 3.769254668e-09,
+   "force_v_max": 3.2999999,
+   "force_pin_min_V": 3.2999999,
+   "force_pin_max_V": 3.2999999,
+   "sense_err_max_V": 0.0,
+   "src_rail_shift_max_V": 9.58733576e-08,
+   "i_meas_at_vg0_A": 1.97264462e-10
+  },
+  "gate_leak_max_A": 1.569541e-10,
+  "guard_d_current_max_A": 4.35015132e-08
+ }
+}
