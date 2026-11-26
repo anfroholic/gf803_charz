@@ -1,0 +1,4 @@
+`verilator_config
+// The only waiver: the ring oscillators are intentional combinational loops. Every ring
+// net and cell is named *ro_stg* (fc_ro_ring.sv), so the match cannot hide another loop.
+lint_off -rule UNOPTFLAT -file "*" -match "*ro_stg*"

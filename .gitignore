@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 *.lyrdb
 *.lvsdb
+dies/fpga/asic/runs/
+dies/fpga/asic/config.gen.yaml
+dies/fpga/asic/config.gen.json

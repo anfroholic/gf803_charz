@@ -4,12 +4,11 @@ polarity. Run in the eda container:  python3 dies/matrix/gen/site_signoff.py
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
 
 from charzlib.cells.mosfet import Mosfet   # noqa: E402
 from charzlib.verify import signoff        # noqa: E402
-from site_cell import Site                     # noqa: E402
+from charzlib.cells.dutsite import Site                     # noqa: E402
 
 ITEMS = [
     Site(None),

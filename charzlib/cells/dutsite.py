@@ -1,4 +1,6 @@
-"""Region A site cell (PLAN.md D3, D5, D8, D9, D11, D12, D16, D17).
+"""DUT site cell: one DUT and the switches that select it (matrix die PLAN.md D3, D5, D8, D9,
+D11, D12, D16, D17; reused by the FPGA die, dies/fpga/PLAN.md F4). Promoted from
+dies/matrix/gen/site_cell.py on 2026-11-25 so both dies can tile it.
 
 One DUT and everything that selects it, as a tile: sites abut vertically into a column
 (spine lines run the full height) and horizontally into rows (the ROW band runs the full width).
@@ -10,18 +12,14 @@ One DUT and everything that selects it, as a tile: sites abut vertically into a 
 Every row cell exposes its nets as METAL3 tracks; a track runs left to its spine line or right
 to its local line. Site pins: G DF DS S B GG GD VDD VSS COL ROW.
 """
-import os
-import sys
 from dataclasses import dataclass, field
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
-
-from charzlib.cells.logic import AndSelect          # noqa: E402
-from charzlib.cells.mosfet import Mosfet            # noqa: E402
-from charzlib.cells.row import RoutedRow, unique_subckts  # noqa: E402
-from charzlib.cells.switch import TG, TSwitch       # noqa: E402
-from charzlib.geom import Cell, Drawable, dn, up             # noqa: E402
-from charzlib.route import via_stack, wire          # noqa: E402
+from .logic import AndSelect
+from .mosfet import Mosfet
+from .row import RoutedRow, unique_subckts
+from .switch import TG, TSwitch
+from ..geom import Cell, Drawable, dn, up
+from ..route import via_stack, wire
 
 # D8 / D12 sizes
 T_SMALL = dict(wn=2, wp=4, wf=1)

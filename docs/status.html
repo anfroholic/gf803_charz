@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GF803 Charz — build status</title>
+<style>
+:root{
+  --raw-green:#068770; --raw-magenta:#d93aa7;
+  --shade-2:#105649; --shade-3:#12302b; --shade-4:#0c1311;
+  --mono-1:#36d9bb; --mono-2:#42ae9a; --ds-2:#dc7647; --ds-3:#bee36d; --ds-4:#3ea9da;
+  --split-1:#fef0fa; --split-2:#fbbea2; --split-3:#768ae5; --square-1:#c5acfb;
+  --n-300:#d4d4d4; --n-500:#6b6b6b; --n-600:#484848; --n-700:#303030; --n-800:#1a1a1a;
+
+  --bg-main:var(--n-800); --bg-surface:var(--shade-3); --bg-inset:var(--shade-4);
+  --text-high:var(--split-1); --text-main:var(--n-300); --text-muted:var(--mono-2);
+  --brand:var(--raw-green); --accent:var(--raw-magenta);
+  --ok:var(--ds-3); --fail:var(--ds-2); --run:var(--ds-4); --todo:var(--n-500);
+  --mono:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-main);color:var(--text-main);font:15px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 60px}
+header{border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:22px}
+h1{color:var(--text-high);font-size:28px;margin:0 0 4px;letter-spacing:.3px}
+h1 span{color:var(--accent)}
+h2{color:var(--text-high);font-size:19px;margin:48px 0 6px;border-left:4px solid var(--brand);padding-left:10px}
+h3{color:var(--text-high);font-size:16px;margin:22px 0 6px}
+.sub{color:var(--text-muted);margin:0}
+p.note{color:var(--text-muted);font-size:13.5px;margin:4px 0 14px}
+code{font-family:var(--mono);font-size:.88em;color:var(--mono-1)}
+a{color:var(--mono-1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:12.5px;background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:999px;padding:2px 10px}
+.chip.hot{border-color:var(--accent);color:var(--text-high)}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;margin:0 0 8px}
+nav.toc a{text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--bg-surface);border-radius:10px;padding:12px 14px;border-top:4px solid var(--shade-2)}
+.kpi .k{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px}
+.kpi .v{font-size:26px;font-weight:650;color:var(--text-high);line-height:1.2;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12.5px}
+.kpi.ok{border-top-color:var(--ok)} .kpi.run{border-top-color:var(--run)} .kpi.fail{border-top-color:var(--fail)}
+
+.st{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:0 7px;white-space:nowrap;border:1px solid}
+.st.ok{color:var(--ok);border-color:var(--ok)}
+.st.fail{color:var(--fail);border-color:var(--fail)}
+.st.run{color:var(--run);border-color:var(--run)}
+.st.todo{color:var(--n-300);border-color:var(--n-500)}
+
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--shade-2);vertical-align:top}
+th{color:var(--text-high);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.mono{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+tr.hl td{background:rgba(62,169,218,.08)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.grid2.wide-left{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.grid2.tall-right{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+@media (max-width:860px){.grid2,.grid2.wide-left,.grid2.tall-right{grid-template-columns:1fr}}
+.panel{background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:10px;padding:16px}
+
+figure{margin:0 0 18px;background:var(--bg-inset);border:1px solid var(--shade-2);border-radius:10px;overflow:hidden}
+figure a{display:block;line-height:0}
+figure img{width:100%;height:auto;display:block}
+figcaption{padding:9px 12px;font-size:13px;color:var(--text-main);border-top:1px solid var(--shade-2);background:var(--bg-surface)}
+figcaption b{color:var(--text-high)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--bg-surface);border-radius:10px;padding:14px 16px;border-top:4px solid var(--brand)}
+.card h3{margin:0 0 6px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.big{font-size:22px;font-weight:650;color:var(--text-high);font-variant-numeric:tabular-nums}
+
+/* run chart */
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;margin:4px 0 8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#runchart{position:relative}
+#runchart svg{width:100%;height:auto;display:block}
+#tip{position:absolute;pointer-events:none;background:var(--n-800);border:1px solid var(--shade-2);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.5);color:var(--text-main)}
+#tip b,#padtip b{color:var(--text-high)}
+#padtip{position:absolute;pointer-events:none;background:var(--n-800);border:1px solid var(--shade-2);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:320px;box-shadow:0 4px 14px rgba(0,0,0,.5);color:var(--text-main);z-index:2}
+#padring{position:relative;max-width:820px;margin:0 auto}
+#padring svg{width:100%;height:auto;display:block}
+#padring .pad{cursor:default}
+#padring .pad:hover rect{stroke:#fef0fa;stroke-width:2}
+.padtables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:18px}
+@media (max-width:860px){.padtables{grid-template-columns:1fr}}
+.padtables table{font-size:13px}
+.padtables td,.padtables th{padding:4px 8px}
+.psw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:2px solid transparent}
+ol.todo{padding-left:20px} ol.todo li{margin:6px 0}
+footer{margin-top:50px;border-top:1px solid var(--shade-2);padding-top:12px;font-size:13px;color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>GF803 Charz — <span>build status</span></h1>
+<p class="sub">What has been built and signed off, every full-chip run so far, and what is left. Numbers come from the run directories and signoff logs, not from the plans.</p>
+<div class="chips">
+  <span class="chip hot">as of 2026-11-25, 17:30 CST</span>
+  <span class="chip">gf803 run closes ~2026-12-09 (14 days)</span>
+  <span class="chip">PDK open_pdks 792ef670 · gf180mcuD</span>
+  <span class="chip">signoff = foundry KLayout DRC (deep) + LVS</span>
+  <span class="chip">concept pages: <a href="index.html">matrix die</a> · <a href="fpga_die.html">FPGA die</a></span>
+</div>
+</header>
+
+<nav class="toc">
+  <a href="#glance">At a glance</a><a href="#board">Scoreboard</a><a href="#chip">FPGA chip</a><a href="#pads">Pad ring</a><a href="#runs">Run history</a>
+  <a href="#band">dut_band</a><a href="#cells">Shared cells</a><a href="#matrix">Matrix die</a><a href="#sims">Simulations</a><a href="#next">Open items</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="glance">At a glance</h2>
+<p class="note">The FPGA die (die 2) is the one heading to the gf803 run. Its latest full LibreLane run (<code>RUN_2026-11-25_16-01-14</code>) is routed and clean on foundry DRC. Magic SPICE extraction for chip LVS is still running.</p>
+<div class="kpis">
+  <div class="kpi ok"><div class="k">Full-chip foundry DRC</div><div class="v">0</div><div class="d"><span class="st ok">✓ clean</span> deep mode · antenna 0 · density 0</div></div>
+  <div class="kpi ok"><div class="k">Timing, 9 corners</div><div class="v">+6.39 ns</div><div class="d"><span class="st ok">✓ met</span> worst setup slack, 80 ns clock · hold +0.21 ns</div></div>
+  <div class="kpi ok"><div class="k">dut_band macro</div><div class="v">768 sites</div><div class="d"><span class="st ok">✓ DRC 0 · LVS match</span> 744 DUTs + 24 empty</div></div>
+  <div class="kpi ok"><div class="k">RTL regression</div><div class="v">10 / 10</div><div class="d"><span class="st ok">✓ all pass</span> 93/93 chip checks × 3 configs</div></div>
+  <div class="kpi ok"><div class="k">Shared device cells</div><div class="v">222 / 222</div><div class="d"><span class="st ok">✓ DRC 0 · LVS match</span> FET generator, full W × L grid</div></div>
+  <div class="kpi run"><div class="k">Full-chip LVS</div><div class="v">pending</div><div class="d"><span class="st run">⟳ running</span> Magic SPICE extraction, ~3 h so far</div></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="board">Scoreboard</h2>
+<p class="note">Every piece of both dies, with the check that backs its status.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Die</th><th>Piece</th><th>State</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>shared</td><td>FET generator <code>charzlib/cells/mosfet.py</code></td><td><span class="st ok">✓ signed off</span></td><td>222/222 devices (nfet/pfet 03v3 + 06v0, full W × L grid + multi-finger) foundry DRC 0 + LVS match</td></tr>
+<tr><td>shared</td><td>6 V TG, guarded T-switch, AND select</td><td><span class="st ok">✓ signed off</span></td><td>8/8 cells DRC 0 + LVS match (<code>switch_signoff</code>)</td></tr>
+<tr><td>shared</td><td>DUT site cell <code>charzlib/cells/dutsite.py</code></td><td><span class="st ok">✓ signed off</span></td><td>4/4 sites + 3 × 2 tile patch DRC 0 + LVS match</td></tr>
+<tr><td>FPGA</td><td>Analog macro <code>dut_band</code> (12 lanes × 2 × 32)</td><td><span class="st ok">✓ signed off</span></td><td>2916 × 2994 µm; DRC 0 in 166 s, LVS match in 46 s (rebuilt 12:18 with a PR boundary)</td></tr>
+<tr><td>FPGA</td><td>Digital core RTL (SPI regs, 12 lane engines, 512 ROs)</td><td><span class="st ok">✓ regression pass</span></td><td>lint × 3, RO cells 28/28 (×2), 200k-cycle fuzz, tb_chip 93/93 at N = 12, 14, 16</td></tr>
+<tr><td>FPGA</td><td>Switch Ron at 3.3 V drive</td><td><span class="st ok">✓ done</span></td><td><code>sim/ron33</code>; sets the 25/50 site switch (F8)</td></tr>
+<tr><td>FPGA</td><td>Chip: padring, PDN, place, CTS, route</td><td><span class="st ok">✓ done</span></td><td>run 16-01-14: routing DRC 0, antenna 0, timing met at 9 corners, IR drop 13 µV</td></tr>
+<tr><td>FPGA</td><td>Chip: GDS, DRC, density, XOR</td><td><span class="st ok">✓ clean</span></td><td>KLayout DRC 0, density 0, antenna 0, Magic/KLayout XOR 0</td></tr>
+<tr><td>FPGA</td><td>Chip: LVS</td><td><span class="st run">⟳ running</span></td><td>Magic SPICE extraction (step 73) since 14:14 CST; band is a black box (F7)</td></tr>
+<tr><td>FPGA</td><td>Precheck + submission</td><td><span class="st todo">○ not started</span></td><td>—</td></tr>
+<tr><td>matrix</td><td>Switch study, column at transistor level</td><td><span class="st ok">✓ done</span></td><td>0.12 % (A1) / 0.15 % (A2) error to 1 mA; ≤ 3.7 pA background at 27 °C</td></tr>
+<tr><td>matrix</td><td>Column (16 sites + column switches + S sense)</td><td><span class="st todo">○ next</span></td><td>—</td></tr>
+<tr><td>matrix</td><td>Decoder + scan chain; regions B, C, D; padframe; floorplan</td><td><span class="st todo">○ not started</span></td><td>—</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="chip">FPGA die — the chip</h2>
+<p class="note">Run <code>RUN_2026-11-25_16-01-14</code>, real RTL, stage 64 (sealring) GDS. Full slot 1 × 1, <code>gf180mcu_fd_sc_mcu7t5v0</code> at 3.3 V (F6, F9).</p>
+<div class="grid2 wide-left">
+  <figure>
+    <a href="img/status/chip_full.png" target="_blank"><img src="img/status/chip_full.png" alt="Full-chip layout render of the FPGA die" loading="lazy"></a>
+    <figcaption><b>Full chip, 3932 × 5122 µm.</b> Top: <code>dut_band</code>, 12 DUT lanes. Each lane is a pair of site columns with an M4 power stripe (purple) on its left and lane cells at its head. Bottom: the standard-cell core (SPI, lane engines, RO banks). Pads on all four edges; logo and ID marks in the corners.</figcaption>
+  </figure>
+  <div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Metric</th><th class="n">Value</th></tr></thead>
+      <tbody>
+      <tr><td>Die / core area</td><td class="n">20.14 / 12.90 mm²</td></tr>
+      <tr><td>dut_band (hard macro)</td><td class="n">8.73 mm²</td></tr>
+      <tr><td>Logic cells (excl. tap/endcap)</td><td class="n">35,768</td></tr>
+      <tr><td>Flip-flops</td><td class="n">2,376</td></tr>
+      <tr><td>Timing-repair buffers</td><td class="n">8,586</td></tr>
+      <tr><td>Std-cell utilization</td><td class="n">39.5 %</td></tr>
+      <tr><td>Pads (input / bidir+analog / power)</td><td class="n">10 / 46 / 18</td></tr>
+      <tr><td>Routed wirelength</td><td class="n">2.25 m</td></tr>
+      <tr><td>Detailed-routing DRC (after 7 iterations)</td><td class="n">0</td></tr>
+      <tr><td>Antenna violations (16 diodes inserted)</td><td class="n">0</td></tr>
+      <tr><td>Power, tt 25 °C 3.3 V</td><td class="n">1.83 mW</td></tr>
+      <tr><td>Worst IR drop</td><td class="n">13 µV</td></tr>
+      <tr><td>KLayout DRC / density / antenna</td><td class="n">0 / 0 / 0</td></tr>
+      <tr><td>Magic vs KLayout stream XOR</td><td class="n">0</td></tr>
+      <tr><td>Magic DRC (not signoff, see below)</td><td class="n">9,627</td></tr>
+      <tr><td>Max slew / cap / fanout violations</td><td class="n">732 / 304 / 436</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Timing (80 ns clock, 12.5 MHz)</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Corner</th><th class="n">Setup slack</th><th class="n">Hold slack</th><th class="n">Violations</th></tr></thead>
+      <tbody>
+      <tr><td>tt 25 °C 3.3 V (nom)</td><td class="n">+43.88 ns</td><td class="n">+0.77 ns</td><td class="n">0</td></tr>
+      <tr><td>ss 125 °C 3.0 V (nom)</td><td class="n">+8.67 ns</td><td class="n">+1.82 ns</td><td class="n">0</td></tr>
+      <tr><td>ff −40 °C 3.6 V (nom)</td><td class="n">+56.29 ns</td><td class="n">+0.28 ns</td><td class="n">0</td></tr>
+      <tr class="hl"><td>Worst of 9 (min/nom/max RC)</td><td class="n">+6.39 ns</td><td class="n">+0.21 ns</td><td class="n">0</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">The worst setup is at max-RC, ss 125 °C; the worst hold is at max-RC, ff. Of the 732 slew violations, 640 are at ss 125 °C (min-RC) and 3 are at nominal tt.</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <figure>
+    <a href="img/status/chip_seam_zoom.png" target="_blank"><img src="img/status/chip_seam_zoom.png" alt="Zoom on the seam between dut_band and the standard-cell core" loading="lazy"></a>
+    <figcaption><b>Band/core seam, west side (600 × 420 µm).</b> Sites end at the band's foot and the standard-cell rows begin. The core's M4 straps continue straight into the band's lane stripes: strap pitch = lane pitch, halo 0 (F11).</figcaption>
+  </figure>
+  <figure>
+    <a href="img/status/chip_core_zoom.png" target="_blank"><img src="img/status/chip_core_zoom.png" alt="Zoom on the routed standard-cell core" loading="lazy"></a>
+    <figcaption><b>Standard-cell core (400 × 280 µm).</b> Routed logic in the middle of the core, with horizontal M1 rails and the vertical M4 power straps.</figcaption>
+  </figure>
+</div>
+<p class="note"><b>About the 9,627 Magic DRC markers.</b> All of them are one pair of rules, PP.8a / NP.8a (minimum implant area), and all sit inside <code>dut_band</code>, spread evenly over its full height. The foundry KLayout deck, which is the signoff authority (<code>CLAUDE.md</code>), reports 0 on the same GDS. They still need a look before precheck, in case precheck runs Magic DRC (open items, below).</p>
+
+<!-- ============================================================ -->
+<h2 id="pads">FPGA die — pad ring and pinout</h2>
+<p class="note">This is the ring as placed in run 16-01-14, read from its routed DEF (pad cell positions), with each pad's function from <code>rtl/REGMAP.md</code> §1 and <code>fpga_defines.vh</code>. It is the standard wafer.space 1 × 1 ring (F1): <b>74 pads = 56 signal + 18 power</b>. The 56 signal pads are 40 bidir (<code>bi_24t</code>), 10 inputs (<code>in_c</code>/<code>in_s</code>: clk, rst_n, 8 inputs) and 6 analog (<code>asig_5p0</code>). The 18 power pads are 6 DVDD, 8 DVSS, 2 VDD and 2 VSS. Seen from above, north up. Hover a pad for details.</p>
+<div class="panel">
+  <div class="legend">
+    <span><span class="psw" style="background:#3987e5"></span>Lane pin, DUT lane + RO bank (L0–L11)</span>
+    <span><span class="psw" style="border-color:#3987e5;background:var(--bg-inset)"></span>Lane pin, RO bank only (L12–L31)</span>
+    <span><span class="psw" style="background:#c98500"></span>Clock, reset, SPI, SYNC, debug, loopback</span>
+    <span><span class="psw" style="background:#d55181"></span>Analog (straight to dut_band)</span>
+    <span><span class="psw" style="background:#5a5a5a"></span>Power</span>
+  </div>
+  <div id="padring"><div id="padtip" hidden></div></div>
+</div>
+<div class="grid2" style="margin-top:14px">
+  <div class="card" style="border-top-color:#3987e5"><h3>Lane pins</h3><ul>
+    <li>32 lane pins, numbered in padring order: L0–L11 on the south edge, L12–L19 on the east edge, and L20–L31 on the north edge (L20 at <code>bidir[39]</code>).</li>
+    <li>The chip is built with <code>N_DUT_LANES</code> = 12, so only the <b>12 south pins carry a DUT lane</b>. L12–L31 can show only their RO bank or clk/2.</li>
+    <li>Source per pin: <code>PIN[k].SRC</code> (0 = low, 1 = DUT lane, 2 = RO bank, 3 = clk/2).</li></ul></div>
+  <div class="card" style="border-top-color:#d55181"><h3>Analog pads, and two things that differ from the plan</h3><ul>
+    <li>FORCE and SENSE are the frame's two native analog pads, at the <b>west end of the north edge</b>. PLAN §3 says north-east.</li>
+    <li>AVDD, VG, VD and VS (the swapped <code>inputs[8..11]</code>, F1) sit on the <b>lower half of the west edge</b>, 1.4–2.0 mm from the bottom. PLAN §3 and its floorplan sketch put them at the north-west.</li>
+    <li>The tester v2 analog routing (contacts → front end) must follow the positions shown here.</li></ul></div>
+</div>
+<div class="padtables" id="padtables"></div>
+
+<!-- ============================================================ -->
+<h2 id="runs">Run history — 14 LibreLane chip runs, all on 2026-11-25</h2>
+<p class="note">How far each run got in the Chip flow, and what stopped it. The first ten used a stub core to get the padring and PDN right. The last four used the real RTL. The fix column shows what changed before the next run: a config diff of <code>resolved.json</code> where there is one, otherwise the RTL, script or band change. The lessons are written up as decisions (F9, F11, F12) or as <code>CLAUDE.md</code> gotchas.</p>
+<div class="panel">
+  <div class="legend">
+    <span><span class="sw" style="background:var(--fail)"></span>✕ stopped by an error</span>
+    <span><span class="sw" style="background:var(--ok)"></span>✓ reached its target step</span>
+    <span><span class="sw" style="background:var(--run)"></span>⟳ still running</span>
+  </div>
+  <div id="runchart"><div id="tip" hidden></div></div>
+</div>
+
+<h3>Run log</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Run (UTC)</th><th>Core</th><th class="n">Steps</th><th>Stopped at</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody id="runtable"></tbody>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="band">dut_band — the analog hard macro</h2>
+<p class="note">Generated by <code>dies/fpga/gen/band.py</code> from signed-off <code>charzlib</code> cells and checked as one macro with the foundry decks before it goes into the chip (F7). 12 lanes × 2 columns × 32 rows; row 0 of each column is an empty site.</p>
+<div class="grid2">
+  <figure>
+    <a href="img/status/band_full.png" target="_blank"><img src="img/status/band_full.png" alt="Full dut_band render" loading="lazy"></a>
+    <figcaption><b>dut_band, 2916 × 2994 µm.</b> Analog buses (FORCE, SENSE, VG, VD, VS, AVDD) along the top, then 12 lanes. Per lane: one VDD and one VSS M4 stripe at full height (F11), lane cells, and 64 sites.</figcaption>
+  </figure>
+  <figure>
+    <a href="img/status/band_r4_l2.png" target="_blank"><img src="img/status/band_r4_l2.png" alt="Quick-check band: 2 lanes by 4 rows, full layer set" loading="lazy"></a>
+    <figcaption><b>Quick-check build, 2 lanes × 4 rows (487 × 475 µm).</b> Lane cells at the head: force and sense T-switches, the precharge TG and the comparator. Below them, two columns of sites with the select logic and park TGs. One n lane, one p lane.</figcaption>
+  </figure>
+</div>
+<div class="grid2">
+<div class="tablewrap"><table>
+<thead><tr><th class="n">Lane</th><th>Type</th><th>Contents (62 DUTs + 2 empty each)</th></tr></thead>
+<tbody>
+<tr><td class="n">0</td><td>n</td><td><code>nfet_03v3</code> W × L grid, copy 1</td></tr>
+<tr><td class="n">1</td><td>n</td><td><code>nfet_03v3</code> W × L grid, copy 2 (L order reversed)</td></tr>
+<tr><td class="n">2</td><td>n</td><td><code>nfet_03v3</code> Pelgrom pairs: 1/0.28 vs 4/1, 31 + 31</td></tr>
+<tr><td class="n">3</td><td>n</td><td><code>nfet_06v0</code> W × L grid</td></tr>
+<tr><td class="n">4</td><td>n</td><td><code>nfet_06v0</code> Pelgrom pairs: 1/0.7 vs 4/2</td></tr>
+<tr><td class="n">5</td><td>n</td><td><code>nfet_03v3</code> Pelgrom pairs: 0.5/0.5 vs 10/10</td></tr>
+<tr><td class="n">6</td><td>n</td><td><code>nfet_03v3</code> LOD / finger study (S/D extension 0–4 µm, nf 1/2/5)</td></tr>
+<tr><td class="n">7</td><td>p</td><td><code>pfet_03v3</code> W × L grid, copy 1</td></tr>
+<tr><td class="n">8</td><td>p</td><td><code>pfet_03v3</code> W × L grid, copy 2</td></tr>
+<tr><td class="n">9</td><td>p</td><td><code>pfet_03v3</code> Pelgrom pairs: 1/0.28 vs 4/1</td></tr>
+<tr><td class="n">10</td><td>p</td><td><code>pfet_06v0</code> W × L grid</td></tr>
+<tr><td class="n">11</td><td>p</td><td><code>pfet_06v0</code> Pelgrom pairs: 1/0.55 vs 4/2</td></tr>
+</tbody></table></div>
+<div class="cards">
+  <div class="card"><h3>Signoff</h3><div class="big">DRC 0 · LVS match</div><ul><li>DRC: deep mode, all decks but density, 166 s</li><li>LVS: 46 s</li><li>Per-site manifest (768 rows) written next to the GDS</li></ul></div>
+  <div class="card" style="border-top-color:var(--fail)"><h3>Fixed on the way</h3><ul><li><b>2,736 × ANT.16_ii</b> on the first full band: 2.9 mm M4 lines on 6 V gates. Fixed with unmarked N+ ties and a P+ tap strip (F10).</li><li><b>No PR boundary</b> in the GDS stopped Magic.StreamOut in run 16-01-14. Added <code>PR_bndry</code>; re-signed off at 12:22.</li></ul></div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="cells">Shared cells (<code>charzlib</code>)</h2>
+<p class="note">Die-agnostic generators that both dies use. Cell-level renders use the PDK's full layer set: diffusion, poly and implants as well as metal.</p>
+<div class="grid2 tall-right">
+  <div>
+    <figure>
+      <a href="img/status/tsw_25_50.png" target="_blank"><img src="img/status/tsw_25_50.png" alt="Guarded T-switch, 25/50 um" loading="lazy"></a>
+      <figcaption><b>Guarded T-switch, nfet 25 / pfet 50 µm (62 × 14 µm).</b> Bus-side TG, the midpoint-to-guard TG and the DUT-side TG (D3). This is the site's drain-force switch.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/status/switches.png" target="_blank"><img src="img/status/switches.png" alt="All eight switch signoff cells" loading="lazy"></a>
+      <figcaption><b><code>switch_signoff</code>: 8 cells, all DRC 0 + LVS match.</b> TGs at 2/4, 25/50, 50/100 and 0.36/0.36 (park), three T-switches, and the 6 V AND select.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/status/and_select.png" target="_blank"><img src="img/status/and_select.png" alt="6 V AND select cell" loading="lazy"></a>
+      <figcaption><b>AND select (29 × 11 µm).</b> NAND2 + inverter in 6 V devices, from our own FET generator (D16).</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <a href="img/status/fet_grid.png" target="_blank"><img src="img/status/fet_grid.png" alt="FET generator signoff grid" loading="lazy"></a>
+    <figcaption><b><code>fet_signoff --full</code>: 222/222 devices pass.</b> nfet/pfet_03v3 (L from 0.28 µm) and _06v0, W 0.22–30 µm, L up to 20 µm, plus multi-finger variants, all on the 5 nm grid. Replaces the PDK PCells: magic's fail M1.2a below L = 0.40, and KLayout's put contacts off-grid (D2).</figcaption>
+  </figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="matrix">Matrix die (die 1)</h2>
+<p class="note">Switch-matrix bench chip, measured packaged with SMUs at 300 K / 77 K / 4 K. Region A's site cell is drawn and tiles. Everything above the site level is still to do.</p>
+<div class="grid2 wide-left">
+  <div>
+    <figure>
+      <a href="img/status/sites.png" target="_blank"><img src="img/status/sites.png" alt="Four region A site cells" loading="lazy"></a>
+      <figcaption><b><code>site_signoff</code>: 4/4 sites DRC 0 + LVS match.</b> Empty (92.6 × 68.1 µm), nfet_03v3 0.22/0.28 dogbone (× 76.1), pfet_03v3 10/0.28 (× 85.6), nfet_06v0 1/0.7 (× 77.0).</figcaption>
+    </figure>
+    <figure>
+      <a href="img/status/site_pfet.png" target="_blank"><img src="img/status/site_pfet.png" alt="One site cell, pfet 10/0.28 DUT" loading="lazy"></a>
+      <figcaption><b>One site, pfet_03v3 10/0.28 µm DUT.</b> The column spine is on the left (M4/M5 buses), the ROW band at the bottom. Between them: three T-switches (G, DF, DS), the park TGs, the DUT and the AND select.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <a href="img/status/tile.png" target="_blank"><img src="img/status/tile.png" alt="3 by 2 abutted site patch" loading="lazy"></a>
+    <figcaption><b><code>tile_signoff</code>: 3 × 2 abutted patch at 90 µm pitch.</b> Seams are DRC-clean, and LVS sees the spines and ROW bands join. At this size, 1,024 sites take ≈ 8.5 mm², about 10 % over the D18 budget. D20 lists ways to shrink it.</figcaption>
+  </figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="sims">Simulations (ngspice, PDK models, 5 corners)</h2>
+<div class="cards">
+  <div class="card"><h3>Guarded switch leakage</h3><div class="big">15.3 → 0.086 pA</div><p class="note">One off 25/50 switch at 27 °C, worst corner: a plain TG leaks 15.3 pA. The guarded T-switch with a bootstrapped well and a 1 mV guard error leaks 0.086 pA (D3). <code>matrix/sim/tswitch</code></p></div>
+  <div class="card"><h3>Column accuracy</h3><div class="big">0.12 % / 0.15 %</div><p class="note">Worst relative error for Id &gt; 1 µA up to 1 mA, A1 (n) / A2 (p), over corners and 27–125 °C. Background with an empty site selected: ≤ 3.7 pA (A1), ≤ 9.9 pA (A2) at 27 °C (D11, D14, D15). <code>matrix/sim/column</code></p></div>
+  <div class="card"><h3>Ron at 3.3 V drive</h3><div class="big">533 Ω typ · 1,015 Ω worst</div><p class="note">6 V TG, 25/50 µm, at 27 °C with AVDD = 3.3 V (the FPGA die's ceiling, F2). The 10/20 TG measures 1,330 / 2,535 Ω, so the site switch stays at 25/50 (F8). <code>fpga/sim/ron33</code></p></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="next">Open items</h2>
+<ol class="todo">
+  <li><span class="st run">FPGA</span> Let Magic SPICE extraction finish (run 16-01-14, step 73), then run chip LVS with <code>dut_band</code> as a black box (F7). Final views go to <code>build/fpga/asic/final</code>. The copy there now is from an earlier stub run.</li>
+  <li><span class="st run">FPGA</span> Max slew / cap / fanout: 732 / 304 / 436 violations. Most slew violations are at ss 125 °C. Find out which nets they are (the async pad wires are false paths, F12), then either repair them or log why they are waived.</li>
+  <li><span class="st run">FPGA</span> 9,627 Magic implant-area markers (PP.8a / NP.8a) inside <code>dut_band</code>, with foundry KLayout = 0. Confirm they are a Magic artefact, and check whether the wafer.space precheck runs Magic DRC.</li>
+  <li><span class="st run">FPGA</span> Update the docs to match the built pad ring. PLAN §3 puts FORCE/SENSE at the north-east and AVDD/VG/VD/VS at the north-west; the chip has them at the north-west end and on the lower west edge (see <a href="#pads">Pad ring</a>). <code>rtl/REGMAP.md</code> lists <code>N_DUT_LANES</code> = 14, while <code>fpga_defines.vh</code> and the band use 12.</li>
+  <li><span class="st run">FPGA</span> Run precheck and assemble the submission. The run closes about 2026-12-09.</li>
+  <li><span class="st todo">matrix</span> Column (16 sites + column T-switches + switched S sense), then the row/column decoder and scan chain (Verilog → LibreLane). Then regions B, C, D, the padframe and the floorplan.</li>
+  <li><span class="st todo">system</span> Tester v2, gateware, and the twin/API/agent software (FPGA plan §6–8) are all outside this repo's build so far.</li>
+</ol>
+
+<footer>
+Renders: <code>tools/render_docs.py --run dies/fpga/asic/runs/RUN_…</code> in the <code>charz-eda</code> container (see the docstring for the mounts) writes <code>docs/img/status/*.png</code>. Run data comes from <code>dies/fpga/asic/runs/*/</code> (step dirs, <code>error.log</code>, <code>state_out.json</code> metrics). Signoff counts come from <code>build/reg_*.log</code>, <code>build/fpga/band/signoff.json</code> and <code>build/fpga_tb/run_all.log</code>. Decisions D1–D21 are in <code>dies/matrix/PLAN.md</code> §10, and F1–F12 in <code>dies/fpga/PLAN.md</code> §11.
+</footer>
+</div>
+
+<script>
+// One row per LibreLane run. steps = numbered step dirs written; status: fail | ok | run
+const RUNS = [
+  {id:"08-40-14", core:"stub", steps:16, status:"fail", at:"Odb.SetPowerConnections", min:1,
+   cause:"add_global_connections: no connection for rst_n_pad/DVDD. The stub left rst_n unused, so synthesis removed its pad's core signal.",
+   fix:"None; retried unchanged."},
+  {id:"08-41-58", core:"stub", steps:16, status:"fail", at:"Odb.SetPowerConnections", min:1,
+   cause:"Same as the run before.", fix:"Changed outside the run config (stub core). The next run got past this step. Lesson recorded in CLAUDE.md."},
+  {id:"08-49-37", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:2,
+   cause:"PDN-0006: VDD on Metal4 blocked by obstructions on Metal5 over u_band.", fix:"Changed outside the run config (band views / PDN script). The next run reached step 24."},
+  {id:"08-52-01", core:"stub", steps:24, status:"fail", at:"OpenROAD.GeneratePDN", min:4,
+   cause:"PDN-0233 / PDN-0179: failed to generate the full grid; unable to repair channels.", fix:"Band moved down 25 µm (y 1670.66 → 1645.66)."},
+  {id:"08-57-21", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
+   cause:"PSM-0069: VDD and VSS connectivity check failed.", fix:"PDN_VOFFSET 66.92 → 68.02 µm."},
+  {id:"09-01-56", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
+   cause:"PSM-0069: VDD/VSS connectivity.", fix:"Changed outside the run config (PDN script / band)."},
+  {id:"09-05-58", core:"stub", steps:24, status:"fail", at:"OpenROAD.GeneratePDN", min:23,
+   cause:"PSM-0069: VDD/VSS connectivity. Macro-grid straps that land on the band's same-layer pins are dropped as floating (PDN-0200, F11).", fix:"PDN_SKIPTRIM → true."},
+  {id:"09-39-22", core:"stub", steps:25, status:"fail", at:"OpenROAD.GeneratePDN", min:25,
+   cause:"PSM-0069: VDD/VSS connectivity.", fix:"Changed outside the run config."},
+  {id:"10-14-02", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
+   cause:"PSM-0069: VDD/VSS connectivity.", fix:"Macro PDN halo 10 → 0 and PDN_SKIPTRIM → false: the core straps now run into the band's stripes (F11)."},
+  {id:"10-17-21", core:"stub", steps:22, status:"ok", at:"OpenROAD.GeneratePDN (target)", min:1,
+   cause:"PDN connectivity check passes. Core M4 straps at the lane pitch and phase, halo 0, no macro grid (F11).", fix:"Switched from the stub to the real RTL."},
+  {id:"10-20-23", core:"real", steps:31, status:"fail", at:"OpenROAD.RepairDesignPostGPL", min:65,
+   cause:"RSZ-3006: a ring oscillator's ro_en reached only dont_touch stage pins.", fix:"RSZ_DONT_TOUCH_RX += ro_en; each ring buffers its own enable in a kept buf_4 (F12)."},
+  {id:"11-36-39", core:"real", steps:36, status:"fail", at:"OpenROAD.ResizerTimingPostCTS", min:103,
+   cause:"Raw clk through the lane-pin mux made the 3 mm wires to the north pads into clock network: 14–17 ns slew, then ODB-0445 undoing the CTS NDR.", fix:"F12: flop-made clk/2, false paths to the async pads, CTS NDR half → none. F9: 3.3 V liberty corners, clock 40 → 80 ns."},
+  {id:"13-33-59", core:"real", steps:49, status:"fail", at:"Checker.DisconnectedPins", min:135,
+   cause:"576 critical disconnected pins: RO load inverters with no connected output.", fix:"fc_ro_ring.sv: each load inverter now drives a named (* keep *) output net. Run config unchanged."},
+  {id:"16-01-14", core:"real", steps:73, status:"run", at:"Magic.SpiceExtraction (running)", min:null,
+   cause:"First pass stopped at Magic.StreamOut (step 57): dut_band's GDS had no PR boundary. Resumed from that step at 18:22 UTC. Since then: KLayout DRC 0, density 0, antenna 0, XOR 0.", fix:"PR_bndry added to band.py; band re-signed off. Extraction running."},
+];
+const MILESTONES = [[16,"power conn."],[22,"PDN"],[27,"global place"],[34,"CTS"],[44,"detailed route"],[57,"stream out"],[70,"KLayout DRC"]];
+const COL = {fail:"var(--fail)", ok:"var(--ok)", run:"var(--run)"};
+const ICON = {fail:"✕", ok:"✓", run:"⟳"};
+
+(function chart(){
+  const host = document.getElementById("runchart"), tip = document.getElementById("tip");
+  const W = 1000, L = 120, R = 250, top = 48, rowH = 26, barH = 14, maxS = 80;
+  const H = top + RUNS.length*rowH + 8;
+  const x = s => L + (W-L-R) * s / maxS;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Steps reached per LibreLane run">`;
+  MILESTONES.forEach(([st, name], k) => {
+    const ty = k % 2 ? top-12 : top-28;
+    s += `<line x1="${x(st)}" x2="${x(st)}" y1="${ty+4}" y2="${H-4}" stroke="#303030" stroke-dasharray="2 3"/>`;
+    s += `<text x="${x(st)}" y="${ty}" fill="#6b6b6b" font-size="11" text-anchor="middle">${st} · ${name}</text>`;
+  });
+  s += `<line x1="${L}" x2="${L}" y1="${top-6}" y2="${H-4}" stroke="#484848"/>`;
+  RUNS.forEach((r, i) => {
+    const y = top + i*rowH;
+    s += `<text x="${L-10}" y="${y+barH/2+4}" fill="#d4d4d4" font-size="12" text-anchor="end" font-family="Consolas,monospace">${r.id}</text>`;
+    s += `<text x="${L-78}" y="${y+barH/2+4}" fill="${r.core==="stub"?"#6b6b6b":"#42ae9a"}" font-size="10.5" text-anchor="end">${r.core}</text>`;
+    s += `<rect x="${L}" y="${y}" width="${x(r.steps)-L}" height="${barH}" rx="3" fill="${COL[r.status]}"/>`;
+    s += `<text x="${x(r.steps)+6}" y="${y+barH/2+4}" fill="#d4d4d4" font-size="11.5">${ICON[r.status]} ${r.at}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="0" y="${y-5}" width="${W}" height="${rowH}" fill="transparent"/>`;
+  });
+  s += `</svg>`;
+  host.insertAdjacentHTML("afterbegin", s);
+  host.querySelectorAll(".hit").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      const r = RUNS[+el.dataset.i], b = host.getBoundingClientRect();
+      tip.innerHTML = `<b>RUN_2026-11-25_${r.id}</b> · ${r.core} core<br>${r.steps} steps · ${r.min==null?"running":r.min+" min"}<br><b>${ICON[r.status]} ${r.at}</b><br>${r.cause}`;
+      tip.hidden = false;
+      let left = e.clientX - b.left + 14; if (left > b.width - 350) left = e.clientX - b.left - 354;
+      tip.style.left = Math.max(0,left) + "px"; tip.style.top = (e.clientY - b.top + 12) + "px";
+      el.setAttribute("fill","rgba(255,255,255,.04)");
+    });
+    el.addEventListener("mouseleave", () => { tip.hidden = true; el.setAttribute("fill","transparent"); });
+  });
+  const tb = document.getElementById("runtable");
+  tb.innerHTML = RUNS.map(r => `<tr${r.status==="run"?' class="hl"':""}><td class="mono">${r.id}</td><td>${r.core}</td><td class="n">${r.steps}</td>` +
+    `<td><span class="st ${r.status}">${ICON[r.status]}</span> ${r.at}</td><td>${r.cause}</td><td>${r.fix}</td></tr>`).join("");
+})();
+
+// ---- pad ring (data from run 16-01-14 routed DEF; centres in die µm) ----
+const PADS = [
+  {"e": "S", "pad": "clk_pad", "cell": "in_s", "sig": "clk", "cat": "ctl", "desc": "Reference clock from the tester (12 MHz nominal); times SPI, lane engines, prescalers", "x": 526.0, "y": 201.0, "i": 1},
+  {"e": "S", "pad": "rst_n_pad", "cell": "in_c", "sig": "rst_n", "cat": "ctl", "desc": "Reset, active low (async assert, synchronous release)", "x": 706.0, "y": 201.0, "i": 2},
+  {"e": "S", "pad": "bidir[0].pad", "cell": "bi_24t", "sig": "MISO", "cat": "ctl", "desc": "SPI data out (Hi-Z while CS_N high)", "x": 886.0, "y": 201.0, "i": 3},
+  {"e": "S", "pad": "bidir[1].pad", "cell": "bi_24t", "sig": "ALERT", "cat": "ctl", "desc": "Alert / status output (CTRL.ALERT_SEL)", "x": 1066.0, "y": 201.0, "i": 4},
+  {"e": "S", "pad": "bidir[2].pad", "cell": "bi_24t", "sig": "L0", "cat": "lane", "desc": "Lane pin 0: DUT lane 0 (timing pulse) or RO bank 0, or clk/2", "x": 1246.0, "y": 201.0, "i": 5},
+  {"e": "S", "pad": "bidir[3].pad", "cell": "bi_24t", "sig": "L1", "cat": "lane", "desc": "Lane pin 1: DUT lane 1 (timing pulse) or RO bank 1, or clk/2", "x": 1426.0, "y": 201.0, "i": 6},
+  {"e": "S", "pad": "bidir[4].pad", "cell": "bi_24t", "sig": "L2", "cat": "lane", "desc": "Lane pin 2: DUT lane 2 (timing pulse) or RO bank 2, or clk/2", "x": 1606.0, "y": 201.0, "i": 7},
+  {"e": "S", "pad": "bidir[5].pad", "cell": "bi_24t", "sig": "L3", "cat": "lane", "desc": "Lane pin 3: DUT lane 3 (timing pulse) or RO bank 3, or clk/2", "x": 1786.0, "y": 201.0, "i": 8},
+  {"e": "S", "pad": "dvss_pads[0].pad", "cell": "dvss", "sig": "DVSS", "cat": "pwr", "desc": "Pad-ring / I/O ground", "x": 1966.0, "y": 201.0, "i": 9},
+  {"e": "S", "pad": "bidir[6].pad", "cell": "bi_24t", "sig": "L4", "cat": "lane", "desc": "Lane pin 4: DUT lane 4 (timing pulse) or RO bank 4, or clk/2", "x": 2146.0, "y": 201.0, "i": 10},
+  {"e": "S", "pad": "bidir[7].pad", "cell": "bi_24t", "sig": "L5", "cat": "lane", "desc": "Lane pin 5: DUT lane 5 (timing pulse) or RO bank 5, or clk/2", "x": 2326.0, "y": 201.0, "i": 11},
+  {"e": "S", "pad": "bidir[8].pad", "cell": "bi_24t", "sig": "L6", "cat": "lane", "desc": "Lane pin 6: DUT lane 6 (timing pulse) or RO bank 6, or clk/2", "x": 2506.0, "y": 201.0, "i": 12},
+  {"e": "S", "pad": "bidir[9].pad", "cell": "bi_24t", "sig": "L7", "cat": "lane", "desc": "Lane pin 7: DUT lane 7 (timing pulse) or RO bank 7, or clk/2", "x": 2686.0, "y": 201.0, "i": 13},
+  {"e": "S", "pad": "bidir[10].pad", "cell": "bi_24t", "sig": "L8", "cat": "lane", "desc": "Lane pin 8: DUT lane 8 (timing pulse) or RO bank 8, or clk/2", "x": 2866.0, "y": 201.0, "i": 14},
+  {"e": "S", "pad": "bidir[11].pad", "cell": "bi_24t", "sig": "L9", "cat": "lane", "desc": "Lane pin 9: DUT lane 9 (timing pulse) or RO bank 9, or clk/2", "x": 3046.0, "y": 201.0, "i": 15},
+  {"e": "S", "pad": "bidir[12].pad", "cell": "bi_24t", "sig": "L10", "cat": "lane", "desc": "Lane pin 10: DUT lane 10 (timing pulse) or RO bank 10, or clk/2", "x": 3226.0, "y": 201.0, "i": 16},
+  {"e": "S", "pad": "bidir[13].pad", "cell": "bi_24t", "sig": "L11", "cat": "lane", "desc": "Lane pin 11: DUT lane 11 (timing pulse) or RO bank 11, or clk/2", "x": 3406.0, "y": 201.0, "i": 17},
+  {"e": "E", "pad": "dvdd_pads[0].pad", "cell": "dvdd", "sig": "DVDD", "cat": "pwr", "desc": "Pad-ring / I/O supply, 3.3 V", "x": 3731.0, "y": 556.5, "i": 1},
+  {"e": "E", "pad": "dvss_pads[1].pad", "cell": "dvss", "sig": "DVSS", "cat": "pwr", "desc": "Pad-ring / I/O ground", "x": 3731.0, "y": 767.5, "i": 2},
+  {"e": "E", "pad": "bidir[14].pad", "cell": "bi_24t", "sig": "LBA_in", "cat": "ctl", "desc": "Soft loopback A input (→ bidir[15] when CTRL.LB_A)", "x": 3731.0, "y": 978.5, "i": 3},
+  {"e": "E", "pad": "bidir[15].pad", "cell": "bi_24t", "sig": "LBA_out", "cat": "ctl", "desc": "Soft loopback A output", "x": 3731.0, "y": 1189.5, "i": 4},
+  {"e": "E", "pad": "bidir[16].pad", "cell": "bi_24t", "sig": "L12", "cat": "ro", "desc": "Lane pin 12: RO bank 12 or clk/2 (no DUT lane: N = 12)", "x": 3731.0, "y": 1400.5, "i": 5},
+  {"e": "E", "pad": "bidir[17].pad", "cell": "bi_24t", "sig": "L13", "cat": "ro", "desc": "Lane pin 13: RO bank 13 or clk/2 (no DUT lane: N = 12)", "x": 3731.0, "y": 1611.5, "i": 6},
+  {"e": "E", "pad": "bidir[18].pad", "cell": "bi_24t", "sig": "L14", "cat": "ro", "desc": "Lane pin 14: RO bank 14 or clk/2 (no DUT lane: N = 12)", "x": 3731.0, "y": 1822.5, "i": 7},
+  {"e": "E", "pad": "bidir[19].pad", "cell": "bi_24t", "sig": "L15", "cat": "ro", "desc": "Lane pin 15: RO bank 15 or clk/2 (no DUT lane: N = 12)", "x": 3731.0, "y": 2033.5, "i": 8},
+  {"e": "E", "pad": "dvdd_pads[1].pad", "cell": "dvdd", "sig": "DVDD", "cat": "pwr", "desc": "Pad-ring / I/O supply, 3.3 V", "x": 3731.0, "y": 2244.5, "i": 9},
+  {"e": "E", "pad": "dvss_pads[2].pad", "cell": "dvss", "sig": "DVSS", "cat": "pwr", "desc": "Pad-ring / I/O ground", "x": 3731.0, "y": 2455.5, "i": 10},
+  {"e": "E", "pad": "bidir[20].pad", "cell": "bi_24t", "sig": "L16", "cat": "ro", "desc": "Lane pin 16: RO bank 16 or clk/2 (no DUT lane: N = 12)", "x": 3731.0, "y": 2666.5, "i": 11},
+  {"e": "E", "pad": "bidir[21].pad", "cell": "bi_24t", "sig": "L17", "cat": "ro", "desc": "Lane pin 17: RO bank 17 or clk/2 (no DUT lane: N = 12)", "x": 3731.0, "y": 2877.5, "i": 12},
+  {"e": "E", "pad": "bidir[22].pad", "cell": "bi_24t", "sig": "L18", "cat": "ro", "desc": "Lane pin 18: RO bank 18 or clk/2 (no DUT lane: N = 12)", "x": 3731.0, "y": 3088.5, "i": 13},
+  {"e": "E", "pad": "bidir[23].pad", "cell": "bi_24t", "sig": "L19", "cat": "ro", "desc": "Lane pin 19: RO bank 19 or clk/2 (no DUT lane: N = 12)", "x": 3731.0, "y": 3299.5, "i": 14},
+  {"e": "E", "pad": "bidir[24].pad", "cell": "bi_24t", "sig": "RO_DBG", "cat": "ctl", "desc": "RO debug: selected bank's raw ring ÷1..÷128", "x": 3731.0, "y": 3510.5, "i": 15},
+  {"e": "E", "pad": "bidir[25].pad", "cell": "bi_24t", "sig": "CMP_DBG", "cat": "ctl", "desc": "Raw comparator of lane CTRL.DBG_CMP_LANE", "x": 3731.0, "y": 3721.5, "i": 16},
+  {"e": "E", "pad": "vss_pads[0].pad", "cell": "dvss", "sig": "VSS", "cat": "pwr", "desc": "Core ground", "x": 3731.0, "y": 3932.5, "i": 17},
+  {"e": "E", "pad": "vdd_pads[0].pad", "cell": "dvdd", "sig": "VDD", "cat": "pwr", "desc": "Core supply (shorted to DVDD by the template, 3.3 V)", "x": 3731.0, "y": 4143.5, "i": 18},
+  {"e": "E", "pad": "dvss_pads[3].pad", "cell": "dvss", "sig": "DVSS", "cat": "pwr", "desc": "Pad-ring / I/O ground", "x": 3731.0, "y": 4354.5, "i": 19},
+  {"e": "E", "pad": "dvdd_pads[2].pad", "cell": "dvdd", "sig": "DVDD", "cat": "pwr", "desc": "Pad-ring / I/O supply, 3.3 V", "x": 3731.0, "y": 4565.5, "i": 20},
+  {"e": "N", "pad": "analog[1].pad", "cell": "asig_5p0", "sig": "SENSE", "cat": "ana", "desc": "Kelvin sense of the FORCE bus", "x": 526.0, "y": 4921.0, "i": 1},
+  {"e": "N", "pad": "analog[0].pad", "cell": "asig_5p0", "sig": "FORCE", "cat": "ana", "desc": "Analog bus to the tester mini-SMU (drain force, Kelvin pair with SENSE)", "x": 706.0, "y": 4921.0, "i": 2},
+  {"e": "N", "pad": "bidir[39].pad", "cell": "bi_24t", "sig": "L20", "cat": "ro", "desc": "Lane pin 20: RO bank 20 or clk/2 (no DUT lane: N = 12)", "x": 886.0, "y": 4921.0, "i": 3},
+  {"e": "N", "pad": "bidir[38].pad", "cell": "bi_24t", "sig": "L21", "cat": "ro", "desc": "Lane pin 21: RO bank 21 or clk/2 (no DUT lane: N = 12)", "x": 1066.0, "y": 4921.0, "i": 4},
+  {"e": "N", "pad": "bidir[37].pad", "cell": "bi_24t", "sig": "L22", "cat": "ro", "desc": "Lane pin 22: RO bank 22 or clk/2 (no DUT lane: N = 12)", "x": 1246.0, "y": 4921.0, "i": 5},
+  {"e": "N", "pad": "bidir[36].pad", "cell": "bi_24t", "sig": "L23", "cat": "ro", "desc": "Lane pin 23: RO bank 23 or clk/2 (no DUT lane: N = 12)", "x": 1426.0, "y": 4921.0, "i": 6},
+  {"e": "N", "pad": "bidir[35].pad", "cell": "bi_24t", "sig": "L24", "cat": "ro", "desc": "Lane pin 24: RO bank 24 or clk/2 (no DUT lane: N = 12)", "x": 1606.0, "y": 4921.0, "i": 7},
+  {"e": "N", "pad": "bidir[34].pad", "cell": "bi_24t", "sig": "L25", "cat": "ro", "desc": "Lane pin 25: RO bank 25 or clk/2 (no DUT lane: N = 12)", "x": 1786.0, "y": 4921.0, "i": 8},
+  {"e": "N", "pad": "dvss_pads[4].pad", "cell": "dvss", "sig": "DVSS", "cat": "pwr", "desc": "Pad-ring / I/O ground", "x": 1966.0, "y": 4921.0, "i": 9},
+  {"e": "N", "pad": "bidir[33].pad", "cell": "bi_24t", "sig": "L26", "cat": "ro", "desc": "Lane pin 26: RO bank 26 or clk/2 (no DUT lane: N = 12)", "x": 2146.0, "y": 4921.0, "i": 10},
+  {"e": "N", "pad": "bidir[32].pad", "cell": "bi_24t", "sig": "L27", "cat": "ro", "desc": "Lane pin 27: RO bank 27 or clk/2 (no DUT lane: N = 12)", "x": 2326.0, "y": 4921.0, "i": 11},
+  {"e": "N", "pad": "bidir[31].pad", "cell": "bi_24t", "sig": "L28", "cat": "ro", "desc": "Lane pin 28: RO bank 28 or clk/2 (no DUT lane: N = 12)", "x": 2506.0, "y": 4921.0, "i": 12},
+  {"e": "N", "pad": "bidir[30].pad", "cell": "bi_24t", "sig": "L29", "cat": "ro", "desc": "Lane pin 29: RO bank 29 or clk/2 (no DUT lane: N = 12)", "x": 2686.0, "y": 4921.0, "i": 13},
+  {"e": "N", "pad": "bidir[29].pad", "cell": "bi_24t", "sig": "L30", "cat": "ro", "desc": "Lane pin 30: RO bank 30 or clk/2 (no DUT lane: N = 12)", "x": 2866.0, "y": 4921.0, "i": 14},
+  {"e": "N", "pad": "bidir[28].pad", "cell": "bi_24t", "sig": "L31", "cat": "ro", "desc": "Lane pin 31: RO bank 31 or clk/2 (no DUT lane: N = 12)", "x": 3046.0, "y": 4921.0, "i": 15},
+  {"e": "N", "pad": "bidir[27].pad", "cell": "bi_24t", "sig": "LBB_out", "cat": "ctl", "desc": "Soft loopback B output", "x": 3226.0, "y": 4921.0, "i": 16},
+  {"e": "N", "pad": "bidir[26].pad", "cell": "bi_24t", "sig": "LBB_in", "cat": "ctl", "desc": "Soft loopback B input (→ bidir[27] when CTRL.LB_B)", "x": 3406.0, "y": 4921.0, "i": 17},
+  {"e": "W", "pad": "dvdd_pads[5].pad", "cell": "dvdd", "sig": "DVDD", "cat": "pwr", "desc": "Pad-ring / I/O supply, 3.3 V", "x": 201.0, "y": 556.5, "i": 1},
+  {"e": "W", "pad": "dvss_pads[7].pad", "cell": "dvss", "sig": "DVSS", "cat": "pwr", "desc": "Pad-ring / I/O ground", "x": 201.0, "y": 767.5, "i": 2},
+  {"e": "W", "pad": "vdd_pads[1].pad", "cell": "dvdd", "sig": "VDD", "cat": "pwr", "desc": "Core supply (shorted to DVDD by the template, 3.3 V)", "x": 201.0, "y": 978.5, "i": 3},
+  {"e": "W", "pad": "vss_pads[1].pad", "cell": "dvss", "sig": "VSS", "cat": "pwr", "desc": "Core ground", "x": 201.0, "y": 1189.5, "i": 4},
+  {"e": "W", "pad": "analog[2].pad", "cell": "asig_5p0", "sig": "AVDD", "cat": "ana", "desc": "Analog supply for the band switches, ≤ 3.3 V (F2)", "x": 201.0, "y": 1400.5, "i": 5},
+  {"e": "W", "pad": "analog[3].pad", "cell": "asig_5p0", "sig": "VG", "cat": "ana", "desc": "Gate bias bus (tester DAC)", "x": 201.0, "y": 1611.5, "i": 6},
+  {"e": "W", "pad": "analog[4].pad", "cell": "asig_5p0", "sig": "VD", "cat": "ana", "desc": "Drain bias / precharge reference (tester DAC)", "x": 201.0, "y": 1822.5, "i": 7},
+  {"e": "W", "pad": "analog[5].pad", "cell": "asig_5p0", "sig": "VS", "cat": "ana", "desc": "pFET source bias, p lanes (tester, buffered)", "x": 201.0, "y": 2033.5, "i": 8},
+  {"e": "W", "pad": "inputs[7].pad", "cell": "in_c", "sig": "IN7", "cat": "ctl", "desc": "Spare input (ST_IN[7])", "x": 201.0, "y": 2244.5, "i": 9},
+  {"e": "W", "pad": "inputs[6].pad", "cell": "in_c", "sig": "IN6", "cat": "ctl", "desc": "Spare input (ST_IN[6])", "x": 201.0, "y": 2455.5, "i": 10},
+  {"e": "W", "pad": "dvdd_pads[4].pad", "cell": "dvdd", "sig": "DVDD", "cat": "pwr", "desc": "Pad-ring / I/O supply, 3.3 V", "x": 201.0, "y": 2666.5, "i": 11},
+  {"e": "W", "pad": "dvss_pads[6].pad", "cell": "dvss", "sig": "DVSS", "cat": "pwr", "desc": "Pad-ring / I/O ground", "x": 201.0, "y": 2877.5, "i": 12},
+  {"e": "W", "pad": "inputs[5].pad", "cell": "in_c", "sig": "IN5", "cat": "ctl", "desc": "Spare input (ST_IN[5])", "x": 201.0, "y": 3088.5, "i": 13},
+  {"e": "W", "pad": "inputs[4].pad", "cell": "in_c", "sig": "IN4", "cat": "ctl", "desc": "Spare input (ST_IN[4])", "x": 201.0, "y": 3299.5, "i": 14},
+  {"e": "W", "pad": "inputs[3].pad", "cell": "in_c", "sig": "SYNC", "cat": "ctl", "desc": "Rising edge releases every armed SINGLE lane", "x": 201.0, "y": 3510.5, "i": 15},
+  {"e": "W", "pad": "inputs[2].pad", "cell": "in_c", "sig": "CS_N", "cat": "ctl", "desc": "SPI chip select, active low", "x": 201.0, "y": 3721.5, "i": 16},
+  {"e": "W", "pad": "dvdd_pads[3].pad", "cell": "dvdd", "sig": "DVDD", "cat": "pwr", "desc": "Pad-ring / I/O supply, 3.3 V", "x": 201.0, "y": 3932.5, "i": 17},
+  {"e": "W", "pad": "dvss_pads[5].pad", "cell": "dvss", "sig": "DVSS", "cat": "pwr", "desc": "Pad-ring / I/O ground", "x": 201.0, "y": 4143.5, "i": 18},
+  {"e": "W", "pad": "inputs[1].pad", "cell": "in_c", "sig": "MOSI", "cat": "ctl", "desc": "SPI data in", "x": 201.0, "y": 4354.5, "i": 19},
+  {"e": "W", "pad": "inputs[0].pad", "cell": "in_c", "sig": "SCK", "cat": "ctl", "desc": "SPI clock", "x": 201.0, "y": 4565.5, "i": 20},
+];
+(function padring(){
+  const host = document.getElementById("padring"), tip = document.getElementById("padtip");
+  const DIE = [3932, 5122], s = 0.2, m = 30;
+  const W = DIE[0]*s + 2*m, H = DIE[1]*s + 2*m;
+  const X = x => m + x*s, Y = y => m + (DIE[1]-y)*s;
+  const FILL = {lane:"#3987e5", ro:"#0c1311", ctl:"#c98500", ana:"#d55181", pwr:"#5a5a5a"};
+  const INK  = {lane:"#ffffff", ro:"#d4d4d4", ctl:"#0b0b0b", ana:"#ffffff", pwr:"#ffffff"};
+  const box = p => p.e==="S" ? [p.x-37.5, 26, p.x+37.5, 376]
+                : p.e==="N" ? [p.x-37.5, 4746, p.x+37.5, 5096]
+                : p.e==="W" ? [26, p.y-37.5, 376, p.y+37.5]
+                :             [3556, p.y-37.5, 3906, p.y+37.5];
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FPGA die pad ring, 74 pads">`;
+  g += `<rect x="${X(0)}" y="${Y(DIE[1])}" width="${DIE[0]*s}" height="${DIE[1]*s}" fill="#12302b" stroke="#105649"/>`;
+  // corners
+  for (const [x0,y0] of [[26,26],[3556,26],[26,4746],[3556,4746]])
+    g += `<rect x="${X(x0)}" y="${Y(y0+350)}" width="${350*s}" height="${350*s}" fill="#1a1a1a" stroke="#303030"/>`;
+  // core, band, std-cell area
+  g += `<rect x="${X(442)}" y="${Y(4680)}" width="${3048*s}" height="${4238*s}" fill="none" stroke="#42ae9a" stroke-dasharray="4 4"/>`;
+  g += `<rect x="${X(507.92)}" y="${Y(1645.66+2994.34)}" width="${2916*s}" height="${2994.34*s}" fill="rgba(217,58,167,.10)" stroke="#d93aa7" stroke-opacity=".6"/>`;
+  for (let k=0;k<12;k++){ const lx = 507.92 + 2916*(k+0.5)/12;
+    g += `<line x1="${X(lx)}" x2="${X(lx)}" y1="${Y(4560)}" y2="${Y(1700)}" stroke="#d93aa7" stroke-opacity=".25" stroke-width="10"/>`; }
+  g += `<text x="${X(1966)}" y="${Y(3200)}" fill="#fef0fa" font-size="15" font-weight="600" text-anchor="middle">dut_band</text>`;
+  g += `<text x="${X(1966)}" y="${Y(3200)+18}" fill="#d4d4d4" font-size="12" text-anchor="middle">12 DUT lanes · 768 sites · 2916 × 2994 µm</text>`;
+  g += `<text x="${X(1966)}" y="${Y(1050)}" fill="#d4d4d4" font-size="13" text-anchor="middle">standard-cell core</text>`;
+  g += `<text x="${X(1966)}" y="${Y(1050)+17}" fill="#42ae9a" font-size="11.5" text-anchor="middle">SPI regs · 12 lane engines · 32 RO banks · lane-pin muxes</text>`;
+  g += `<text x="${X(1966)}" y="${Y(4680)+16}" fill="#42ae9a" font-size="11" text-anchor="middle">core 3048 × 4238 µm</text>`;
+  // edge names
+  g += `<text x="${W/2}" y="${m-10}" fill="#6b6b6b" font-size="12" text-anchor="middle" letter-spacing="2">NORTH</text>`;
+  g += `<text x="${W/2}" y="${H-m+20}" fill="#6b6b6b" font-size="12" text-anchor="middle" letter-spacing="2">SOUTH</text>`;
+  g += `<text x="${m-12}" y="${H/2}" fill="#6b6b6b" font-size="12" text-anchor="middle" letter-spacing="2" transform="rotate(-90 ${m-12} ${H/2})">WEST</text>`;
+  g += `<text x="${W-m+12}" y="${H/2}" fill="#6b6b6b" font-size="12" text-anchor="middle" letter-spacing="2" transform="rotate(90 ${W-m+12} ${H/2})">EAST</text>`;
+  PADS.forEach((p, i) => {
+    const [x0,y0,x1,y1] = box(p);
+    const rx = X(x0), ry = Y(y1), rw = (x1-x0)*s, rh = (y1-y0)*s, cx = rx+rw/2, cy = ry+rh/2;
+    const stroke = p.cat==="ro" ? `stroke="#3987e5" stroke-width="2"` : `stroke="#0c1311" stroke-width="1"`;
+    const rot = (p.e==="S"||p.e==="N") ? ` transform="rotate(-90 ${cx} ${cy})"` : "";
+    const fs = p.sig.length > 5 ? 9 : 10.5;
+    g += `<g class="pad" data-i="${i}"><rect x="${rx+1}" y="${ry+1}" width="${rw-2}" height="${rh-2}" rx="2" fill="${FILL[p.cat]}" ${stroke}/>` +
+         `<text x="${cx}" y="${cy+3.5}" fill="${INK[p.cat]}" font-size="${fs}" font-weight="600" text-anchor="middle" font-family="Consolas,monospace"${rot}>${p.sig}</text></g>`;
+  });
+  g += `</svg>`;
+  host.insertAdjacentHTML("afterbegin", g);
+  const name = {S:"south",N:"north",E:"east",W:"west"}, dir = {S:"from west",N:"from west",E:"from south",W:"from south"};
+  host.querySelectorAll(".pad").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      const p = PADS[+el.dataset.i], b = host.getBoundingClientRect();
+      tip.innerHTML = `<b>${p.sig}</b> · <code>${p.pad}</code><br>${p.desc}<br><span style="color:#42ae9a">${name[p.e]} edge, pad ${p.i} ${dir[p.e]} · ${p.cell} · centre (${p.x.toFixed(0)}, ${p.y.toFixed(0)}) µm</span>`;
+      tip.hidden = false;
+      let left = e.clientX - b.left + 14; if (left > b.width - 330) left = e.clientX - b.left - 334;
+      tip.style.left = Math.max(0,left) + "px"; tip.style.top = (e.clientY - b.top + 12) + "px";
+    });
+    el.addEventListener("mouseleave", () => { tip.hidden = true; });
+  });
+  // tables
+  const sw = c => c==="ro" ? `<span class="psw" style="border-color:#3987e5;background:#0c1311"></span>` : `<span class="psw" style="background:${FILL[c]}"></span>`;
+  const T = [["S","South edge, west → east"],["E","East edge, south → north"],["N","North edge, west → east"],["W","West edge, south → north"]];
+  document.getElementById("padtables").innerHTML = T.map(([e,title]) => {
+    const rows = PADS.filter(p => p.e===e).map(p =>
+      `<tr><td class="n">${p.i}</td><td style="white-space:nowrap">${sw(p.cat)}<b style="color:var(--text-high)">${p.sig}</b></td><td class="mono">${p.pad.replace(".pad","")}</td><td>${p.desc}</td></tr>`).join("");
+    return `<div><h3 style="margin-top:0">${title} <span style="color:var(--text-muted);font-weight:400">(${PADS.filter(p=>p.e===e).length})</span></h3><div class="tablewrap"><table><thead><tr><th class="n">#</th><th>Signal</th><th>Pad</th><th>Function</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join("");
+})();
+</script>
+</body>
+</html>

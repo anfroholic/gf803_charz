@@ -10,7 +10,7 @@ the plan was written is in its section 10 (decision log, D1–D20).
 |---|---|---|
 | Switch leakage / Ron study | `sim/tswitch/` | done: guarded T-switch with a bootstrapped well (D3) |
 | Column at transistor level | `sim/column/` | done: 0.12 % (A1) / 0.15 % (A2) error to 1 mA, ≤ 3.7 pA background at 27 °C (D11, D14, D15) |
-| Region A site cell | `gen/site_cell.py` | **drawn, DRC-clean + LVS-match** for empty / dogbone nfet / wide pfet / 6 V nfet sites |
+| Region A site cell | `charzlib/cells/dutsite.py` | **drawn, DRC-clean + LVS-match** for empty / dogbone nfet / wide pfet / 6 V nfet sites |
 | Site tiling | `gen/tile_signoff.py` | 3 × 2 patch DRC-clean + LVS-match |
 | Column (16 sites + column switches + S sense) | — | next |
 | Row/column decode + scan chain | — | next (Verilog → LibreLane) |

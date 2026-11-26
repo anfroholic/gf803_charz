@@ -7,9 +7,9 @@ one library; each die keeps its own plan, generators, simulations and outputs.
 | Die | Folder | Measured with | Status |
 |---|---|---|---|
 | **matrix** — switch-matrix DUT array, direct-pin structures, manual-probe field, ROs | [`dies/matrix/`](dies/matrix/) ([plan](dies/matrix/PLAN.md)) | packaged (chip-on-board) + SMUs, optional needles; 300 K / 77 K / 4 K | design started |
-| **fpga** — on-chip current-to-frequency lanes | [`dies/fpga/`](dies/fpga/) ([plan](dies/fpga/PLAN.md)) | iCE40 mezzanine tester, room temperature | planned |
+| **fpga** — on-chip current-to-frequency lanes | [`dies/fpga/`](dies/fpga/) ([plan](dies/fpga/PLAN.md)) | iCE40 mezzanine tester, room temperature | analog band + RTL signed off; chip hardening |
 
-Concept pages: [`docs/index.html`](docs/index.html), [`docs/fpga_die.html`](docs/fpga_die.html).
+Concept pages: [`docs/index.html`](docs/index.html), [`docs/fpga_die.html`](docs/fpga_die.html). Build status (runs, signoff numbers, layout renders): [`docs/status.html`](docs/status.html); re-render its images with `tools/render_docs.py`.
 
 ## Layout
 
@@ -23,13 +23,14 @@ charzlib/            shared, die-agnostic Python (import charzlib)
   cells/switch.py    6 V transmission gate and guarded T-switch
   cells/logic.py     AND-select (NAND2 + inverter) from the FET generator
   cells/row.py       RoutedRow: place cells in a row, bring nets out as tracks
+  cells/dutsite.py   DUT site: DUT + guarded T-switches + park + AND select (both dies)
   verify/drc.py      foundry KLayout DRC (variant D, deep mode)
   verify/lvs.py      foundry KLayout LVS
   verify/signoff.py  DRC + LVS over a set of cells, violations attributed per cell
   verify/lvs_report.py  explains an LVS mismatch from the .lvsdb
   tests/             signoff regressions for the shared cells
 dies/matrix/         die 1: PLAN.md (+ decision log), gen/ (layout generators), sim/ (studies)
-dies/fpga/           die 2: PLAN.md
+dies/fpga/           die 2: PLAN.md, gen/ (dut_band), rtl/ + tb/, asic/ (LibreLane chip), sim/
 tools/docker/        the two container images
 docs/                concept pages
 build/               generated output (gitignored)

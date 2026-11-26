@@ -7,14 +7,13 @@ bands join horizontally (LVS against a reference with one net per column line / 
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
 
 from charzlib.cells.mosfet import Mosfet               # noqa: E402
 from charzlib.cells.row import unique_subckts          # noqa: E402
 from charzlib.geom import Cell, Drawable               # noqa: E402
 from charzlib.verify import signoff                    # noqa: E402
-from site_cell import SITE_PINS, SPINE, Site           # noqa: E402
+from charzlib.cells.dutsite import SITE_PINS, SPINE, Site           # noqa: E402
 
 H = 90.0
 COLS = [  # each column: its sites bottom to top

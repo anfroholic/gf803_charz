@@ -56,6 +56,28 @@ then the plan of the die you are working on (`dies/<die>/PLAN.md`).
   reference netlists (matrix D19).
 - LVS mismatch? `python3 -m charzlib.verify.lvs_report <cell>.lvsdb` lists the unmatched
   nets / devices / subcircuits (the deck's log only says "don't match").
+- **`asig_5p0` analog pads clamp to DVDD** (`diode_pd2nw_06v0` pad→DVDD), and the template
+  shorts core VDD to DVDD. No analog pad can go above DVDD: 3.3 V on the FPGA die, 5 V on the
+  matrix die (FPGA F2, matrix D21).
+- Long gate-only lines in generated macros fail ANT.16_ii (M4 perimeter / thick-gate area ≤ 400).
+  The deck counts any contacted N+ outside nwell as diode area; an unmarked N+ tie (no
+  `diode_mk`) fixes DRC without adding an LVS device, but needs a P+ tap within 20 µm (DF.14).
+- LibreLane chip flow: a pad whose core signal is unused (e.g. `rst_n`) is removed by synthesis
+  and `Odb.SetPowerConnections` then fails; `USE_SLANG` breaks the template's power wiring.
+- A net whose loads are all `RSZ_DONT_TOUCH_RX` cells (e.g. a ring oscillator's enable) makes
+  `RepairDesignPostGPL` die with RSZ-3006: drive such fanout from a kept buffer inside the
+  dont_touch region, and add the outer net to the regex (FPGA `fc_ro_ring`).
+- Never let `clk` reach a pad combinationally (e.g. a "clk" source on an output mux): STA
+  then treats the whole path as clock network, the resizer skips it (multi-ns slews on long
+  pad wires) and `repair_timing` can crash on the CTS non-default rule (ODB-0445). Use a
+  flop-made clk/2. The template's LibreLane corners are 5 V; a 3.3 V die overrides
+  `CELL_LIBS`/`STA_CORNERS`/`DEFAULT_CORNER` (fd_io already has the 3v30 corners).
+- pdngen `-offset` is to the strap **centre line**, from the snapped core origin (442.4). Macro
+  grids whose straps land on the macro's own same-layer pins are dropped as floating (PDN-0200);
+  connect a macro's M4 power stripes by aligning the core grid to them with halo 0 instead.
+- Don't wrap `pdngen` with `rename` in a PDN script: OpenROAD hangs silently (empty step log).
+  Use LibreLane's own switches (`PDN_SKIPTRIM` etc.). A hung `docker run` survives its client;
+  `docker stop` it.
 - Matrix die decisions live in `dies/matrix/PLAN.md` section 10. The user asked (2026-11-21)
   for decisions to be made and logged there, not waited on.
 
