@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GF803 Charz — chip concept</title>
+<title>GF803 Charz — overview</title>
 <style>
 :root{
   --raw-green:#068770; --raw-magenta:#d93aa7;
@@ -15,750 +15,319 @@
   --bg-main:var(--n-800); --bg-surface:var(--shade-3); --bg-inset:var(--shade-4);
   --text-high:var(--split-1); --text-main:var(--n-300); --text-muted:var(--mono-2);
   --brand:var(--raw-green); --accent:var(--raw-magenta);
-  --c-a:var(--mono-1); --c-a2:var(--ds-3); --c-b:var(--ds-4); --c-c:var(--ds-2); --c-d:var(--raw-magenta);
-  --c-ctl:var(--square-1); --c-vp:var(--split-3); --c-cb:var(--split-2); --c-pwr:var(--n-500);
+  --ok:var(--ds-3); --fail:var(--ds-2); --run:var(--ds-4); --todo:var(--n-500);
+  --c-fpga:var(--ds-4); --c-board:var(--mono-1); --c-matrix:var(--ds-2); --c-study:var(--square-1);
   --mono:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg-main);color:var(--text-main);font:15px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 60px}
-header{border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:28px}
-h1{color:var(--text-high);font-size:28px;margin:0 0 4px;letter-spacing:.3px}
+header{border-bottom:2px solid var(--brand);padding-bottom:16px;margin-bottom:22px}
+h1{color:var(--text-high);font-size:30px;margin:0 0 6px;letter-spacing:.3px}
 h1 span{color:var(--accent)}
-h2{color:var(--text-high);font-size:19px;margin:44px 0 6px;border-left:4px solid var(--brand);padding-left:10px}
-.sub{color:var(--text-muted);margin:0}
-p.note{color:var(--text-muted);font-size:13.5px;margin:4px 0 14px}
-code{font-family:var(--mono);font-size:.9em;color:var(--mono-1)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
-@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+h2{color:var(--text-high);font-size:19px;margin:44px 0 8px;border-left:4px solid var(--brand);padding-left:10px}
+h3{color:var(--text-high);font-size:16px;margin:0 0 6px}
+.sub{color:var(--text-main);margin:0;max-width:860px;font-size:16px}
+p.note{color:var(--text-muted);font-size:13.5px;margin:4px 0 14px;max-width:940px}
+code{font-family:var(--mono);font-size:.88em;color:var(--mono-1)}
+a{color:var(--mono-1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-size:12.5px;background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:999px;padding:2px 10px}
+.chip.hot{border-color:var(--accent);color:var(--text-high)}
+.st{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:0 7px;white-space:nowrap;border:1px solid}
+.st.ok{color:var(--ok);border-color:var(--ok)} .st.run{color:var(--run);border-color:var(--run)} .st.todo{color:var(--n-300);border-color:var(--n-500)}
+
+/* where things stand */
+.stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.stand{grid-template-columns:1fr}}
+.piece{background:var(--bg-surface);border-radius:10px;padding:14px 16px 12px;border-top:4px solid var(--shade-2);display:flex;flex-direction:column}
+.piece.fpga{border-color:var(--c-fpga)} .piece.board{border-color:var(--c-board)} .piece.matrix{border-color:var(--c-matrix)}
+.piece .k{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px}
+.piece h3{font-size:18px;margin:2px 0 8px}
+.piece ul{margin:0 0 10px;padding-left:18px;font-size:14px}
+.piece li{margin:3px 0}
+.piece .go{margin-top:auto;font-size:13.5px}
+.piece .go a{margin-right:12px}
+
+/* pages */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}
+a.page{display:flex;flex-direction:column;background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:10px;overflow:hidden;
+  text-decoration:none;color:var(--text-main);transition:border-color .12s,transform .12s}
+a.page:hover,a.page:focus-visible{border-color:var(--mono-1);transform:translateY(-2px);outline:none}
+a.page .img{aspect-ratio:16/9;background:var(--bg-inset);overflow:hidden;border-bottom:1px solid var(--shade-2)}
+a.page .img img{width:100%;height:100%;object-fit:cover;display:block}
+a.page .img.contain img{object-fit:contain}
+a.page .txt{padding:12px 14px 14px}
+a.page .tag{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+a.page .tag.fpga{color:var(--c-fpga)} a.page .tag.board{color:var(--c-board)} a.page .tag.matrix{color:var(--c-matrix)} a.page .tag.study{color:var(--c-study)}
+a.page h3{margin:2px 0 4px;font-size:17px}
+a.page p{margin:0;font-size:14px}
+
+/* diagram */
 .panel{background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:10px;padding:16px}
-svg{width:100%;height:auto;display:block}
-ul.legend{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;vertical-align:-1px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.card{background:var(--bg-surface);border-radius:10px;padding:14px 16px;border-top:4px solid var(--brand)}
-.card h3{margin:0 0 6px;color:var(--text-high);font-size:16px}
-.card .k{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px}
-.card ul{margin:6px 0 0;padding-left:18px;font-size:14px}
-.card.ca{border-color:var(--c-a)} .card.cb{border-color:var(--c-b)} .card.cc{border-color:var(--c-c)} .card.cd{border-color:var(--c-d)}
+.dgwrap{overflow-x:auto}
+svg.dg{width:100%;height:auto;display:block;min-width:760px}
+.dg text{font:13px system-ui,-apple-system,'Segoe UI',Arial,sans-serif;fill:var(--text-main)}
+.dg .h{fill:var(--text-high);font-weight:600;font-size:14px}
+.dg .dim{fill:var(--text-muted);font-size:12px}
+.dg .box{fill:var(--bg-inset);stroke:var(--shade-2);stroke-width:1.5}
+.dg .box.fpga{stroke:var(--c-fpga)} .dg .box.board{stroke:var(--c-board)} .dg .box.matrix{stroke:var(--c-matrix)}
+.dg .w{stroke:var(--n-300);stroke-width:2;fill:none}
+.dg .t-fpga{fill:var(--c-fpga)} .dg .t-board{fill:var(--c-board)} .dg .t-matrix{fill:var(--c-matrix)}
+.dg a{cursor:pointer} .dg a rect{transition:stroke .12s}
+.dg a:hover rect,.dg a:focus-visible rect{stroke:var(--mono-1);stroke-width:2.5}
+
+/* repo map */
+.tablewrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--shade-2)}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--shade-2);vertical-align:top}
 th{color:var(--text-high);font-weight:600}
-td.n{font-family:var(--mono);text-align:right}
-
-/* ---- SVG: die ---- */
-.diebg{fill:#0f1a18;stroke:var(--n-600);stroke-width:8}
-.seal{fill:none;stroke:#2b3d39;stroke-width:14;stroke-dasharray:30 14}
-.pad{stroke:#000;stroke-width:4}
-.k-pwr{fill:var(--c-pwr)} .k-b{fill:var(--c-b)} .k-a1{fill:var(--c-a)} .k-a2{fill:var(--c-a2)}
-.k-vp{fill:var(--c-vp)} .k-ctl{fill:var(--c-ctl)} .k-ro{fill:var(--c-d)} .k-cb{fill:var(--c-cb)}
-.sw.k-pwr{background:var(--c-pwr)} .sw.k-b{background:var(--c-b)} .sw.k-a1{background:var(--c-a)} .sw.k-a2{background:var(--c-a2)}
-.sw.k-vp{background:var(--c-vp)} .sw.k-ctl{background:var(--c-ctl)} .sw.k-ro{background:var(--c-d)} .sw.k-cb{background:var(--c-cb)}
-.pad:hover{stroke:#fff;stroke-width:10}
-.reg{stroke-width:6;fill-opacity:.10}
-.reg-a{fill:var(--c-a);stroke:var(--c-a)} .reg-b{fill:var(--c-b);stroke:var(--c-b)}
-.reg-c{fill:var(--c-c);stroke:var(--c-c)} .reg-d{fill:var(--c-d);stroke:var(--c-d)}
-.blk{stroke-width:4;fill-opacity:.22}
-.blk-a{fill:var(--brand);stroke:var(--shade-2)} .blk-b{fill:var(--c-b);stroke:var(--c-b)}
-.blk-d{fill:var(--c-d);stroke:var(--c-d)} .blk-cb{fill:var(--c-cb);stroke:var(--c-cb)} .blk-ctl{fill:var(--c-ctl);stroke:var(--c-ctl)}
-.sites{fill:url(#site)} .sitecell{fill:var(--brand);opacity:.55}
-.empty{fill:var(--n-500);opacity:.75}
-.known{fill:var(--accent)}
-.band{stroke:var(--bg-main);stroke-width:14}
-.tag{fill:var(--bg-inset);opacity:.88}
-.dec,.colsw{fill:var(--shade-2);stroke:var(--c-a);stroke-width:3}
-.ppad{fill:#c8a24a;stroke:#6b5420;stroke-width:4}
-.ppad.ref{fill:var(--c-c)}
-.dut{fill:var(--c-c);fill-opacity:.35;stroke:var(--c-c);stroke-width:3}
-.ro{fill:none;stroke:var(--c-d);stroke-width:10;opacity:.55}
-.rlbl{font:700 100px system-ui,Arial,sans-serif}
-.ra{fill:var(--c-a)} .rb{fill:var(--c-b)} .rc{fill:var(--c-c)} .rd{fill:var(--c-d)}
-.slbl{fill:var(--text-high);font:600 72px var(--mono)}
-.slbl.dim{fill:var(--text-muted);font-weight:400}
-.diedim{stroke:var(--n-500);stroke-width:6}
-.dimt{fill:var(--text-muted);font:600 95px system-ui,Arial,sans-serif}
-
-/* ---- SVG: diagrams ---- */
-.t{fill:var(--text-main);font:13px var(--mono)}
-.t.dim{fill:var(--text-muted)} .t.term{fill:var(--text-high);font-weight:700}
-.t.vp{fill:var(--c-vp)} .t.ctl{fill:var(--c-ctl)} .t.bl{fill:var(--c-a);font-weight:700}
-.t.padn{fill:#1a1405;font-weight:700}
-.sbox{fill:var(--bg-surface);stroke:var(--n-500);stroke-width:1.5}
-.dutbox{stroke:var(--c-a);stroke-width:2.5} .swbox{stroke:var(--c-a)} .colbox{stroke:var(--c-a);fill:var(--shade-2)}
-.padbox{stroke:var(--brand);fill:var(--shade-2)} .inst{stroke:var(--c-b)}
-.w{fill:none;stroke:var(--text-main);stroke-width:1.8} .w.thin{stroke-width:2}
-.bus{stroke-width:4} .bus.gf{stroke:var(--c-a)} .bus.gs{stroke:var(--c-a);stroke-dasharray:6 4}
-.sel{stroke:var(--c-ctl);stroke-width:2;stroke-dasharray:5 4}
-.dot{fill:var(--c-a)} .arrh{fill:var(--text-main)}
-.diode{fill:var(--accent);stroke:var(--accent);stroke-width:1.5}
-.needle{stroke:#b9c2c0;stroke-width:3;stroke-linecap:round}
-.dimln{stroke:var(--text-muted);stroke-width:1.2}
-.cryo{fill:#0e2233;stroke:var(--c-b);stroke-width:2;stroke-dasharray:8 5}
-.chip{fill:#c8a24a;stroke:#6b5420}
-footer{margin-top:48px;color:var(--n-500);font-size:12.5px;border-top:1px solid var(--shade-2);padding-top:10px}
-
-nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin:-10px 0 10px}
-nav.toc a{color:var(--text-high);text-decoration:none;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--shade-2)}
-nav.toc a:hover{border-color:var(--brand)}
-.detail{background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:10px;padding:6px 22px 18px;margin-top:16px}
-.detail h3{color:var(--text-high);font-size:16.5px;margin:22px 0 6px}
-.detail h3 .tag{font:600 11px var(--mono);letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:4px;margin-right:8px;vertical-align:2px;color:#0c1311}
-.tag.ta{background:var(--c-a)} .tag.tb{background:var(--c-b)} .tag.tc{background:var(--c-c)} .tag.td{background:var(--c-d)} .tag.tx{background:var(--c-ctl)}
-.detail p{margin:6px 0 10px}
-.detail ol,.detail ul{margin:6px 0 10px;padding-left:22px} .detail li{margin:3px 0}
-.detail table{margin:8px 0 14px;font-size:13.5px}
-.detail td,.detail th{vertical-align:top}
-.detail td.n,.detail th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
-.detail tr.sum td{border-top:2px solid var(--brand);color:var(--text-high);font-weight:600}
-.callout{border-left:3px solid var(--accent);background:var(--bg-inset);padding:8px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
-.callout b{color:var(--text-high)}
-.tw{overflow-x:auto}
-b{color:var(--text-high)}
+td.mono{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--mono-1)}
+ol.start{margin:0;padding-left:22px}
+ol.start li{margin:6px 0}
 </style>
+
+<!-- site-nav:head (tools/docs_nav.py) -->
+<style>
+html{scroll-padding-top:56px}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,17,.93);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--shade-2,#105649);padding-top:env(safe-area-inset-top,0px)}
+.site-nav-in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px}
+.site-brand{font-weight:700;letter-spacing:.3px;color:var(--split-1,#fef0fa);text-decoration:none;white-space:nowrap;
+  font-size:14.5px;padding:11px 0}
+.site-brand span{color:var(--raw-magenta,#d93aa7)}
+.site-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.site-links::-webkit-scrollbar{display:none}
+.site-links a{color:var(--mono-2,#42ae9a);text-decoration:none;font-size:13.5px;white-space:nowrap;
+  padding:12px 10px 10px;border-bottom:2px solid transparent}
+.site-links a:hover{color:var(--mono-1,#36d9bb)}
+.site-links a[aria-current=page]{color:var(--split-1,#fef0fa);border-bottom-color:var(--raw-magenta,#d93aa7)}
+.site-foot{border-top:1px solid var(--shade-2,#105649);margin-top:40px;background:var(--shade-4,#0c1311)}
+.site-foot-in{max-width:1180px;margin:0 auto;padding:22px 20px 34px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 32px;font-size:13.5px}
+.site-foot h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mono-2,#42ae9a)}
+.site-foot ul{list-style:none;margin:0;padding:0}
+.site-foot li{margin:0 0 6px;color:#8c9a96}
+.site-foot li a{color:var(--mono-1,#36d9bb);text-decoration:none}
+.site-foot li a:hover{text-decoration:underline}
+.site-foot li a[aria-current=page]{color:var(--split-1,#fef0fa)}
+.site-foot .muted{color:#8c9a96}
+dialog.site-lb{border:1px solid var(--shade-2,#105649);border-radius:10px;padding:0;background:#0c1311;
+  max-width:96vw;max-height:96vh;color:var(--n-300,#d4d4d4)}
+dialog.site-lb::backdrop{background:rgba(0,0,0,.82)}
+dialog.site-lb img{display:block;max-width:94vw;max-height:84vh;width:auto;height:auto;margin:0 auto;background:#0c1311}
+dialog.site-lb img.paper{background:#fff}
+dialog.site-lb .lb-bar{display:flex;gap:14px;align-items:baseline;padding:9px 14px;font-size:13px}
+dialog.site-lb .lb-cap{flex:1}
+dialog.site-lb a{color:var(--mono-1,#36d9bb)}
+dialog.site-lb button{background:none;border:1px solid var(--shade-2,#105649);color:inherit;border-radius:6px;
+  padding:2px 10px;cursor:pointer;font:inherit}
+</style>
+<!-- /site-nav:head -->
 </head>
 <body>
-<div class="wrap">
-<header>
-  <h1>GF803 <span>Charz</span> · GF180MCU characterization chip</h1>
-  <p class="sub">Concept sketch · wafer.space full slot (1×1) · measurable without a probe card · see <code>dies/matrix/PLAN.md</code> rev 2</p>
-</header>
-<nav class="toc"><a href="#floor">Floorplan</a><a href="#site">Region A · sites</a><a href="#probe">Region C · probe lands</a><a href="#regions">Regions B &amp; D</a><a href="#tests">Test features</a><a href="#bench">Bench setup</a><a href="#pads">Pad budget</a><a href="fpga_die.html">Die 2 · FPGA die →</a><a href="status.html">Build status →</a></nav>
-<div class="callout"><b>Two dies, both full slots (1 × 1).</b> This page is <b>die 1</b>: packaged chip-on-board, measured with bench SMUs and a microcontroller, with optional manual-needle pads. <b>Die 2</b> measures itself and is read out by the iCE40 mezzanine tester: see <a href="fpga_die.html">fpga_die.html</a>. The slots are already paid for; the deliverable is the designs.</div>
+<!-- site-nav (tools/docs_nav.py) -->
+<nav class="site-nav" aria-label="Site"><div class="site-nav-in"><a class="site-brand" href="index.html">GF803 <span>Charz</span></a><div class="site-links"><a href="index.html" title="What is in this repo, where each piece stands, where to start" aria-current=page>Overview</a><a href="fpga_die.html" title="Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester">FPGA die</a><a href="status.html" title="Signoff numbers, every chip run, layout renders">Build status</a><a href="tester_board.html" title="One iCE40 board for COB bring-up and FPGA-die characterization">Tester board</a><a href="matrix_die.html" title="Die 1: switch-matrix DUT array, measured with bench SMUs">Matrix die</a><a href="padring_study.html" title="What if every pad sat on one edge of the FPGA die">Pad-ring study</a></div></div></nav>
+<!-- /site-nav -->
 
-<h2 id="floor">Die floorplan</h2>
-<p class="note">Approximate. Regions are sized to the plan (A ≈ 60%, B ≈ 10%, C ≈ 10%, D ≈ 20% of core). The 74 frame pads are coloured by function: hover a pad for its name. Real pad positions will come from the wafer.space frame template.</p>
-<div class="grid2">
-  <div class="panel"><svg class="die" viewBox="-260 -230 4450 5590" role="img" aria-label="Die floorplan">
-  <defs>
-    <pattern id="site" width="55" height="55" patternUnits="userSpaceOnUse">
-      <rect x="4" y="4" width="47" height="47" class="sitecell"/>
-    </pattern>
-  </defs>
-  <rect class="diebg" x="0" y="0" width="3930" height="5120" rx="6"/>
-  <rect class="seal" x="20" y="20" width="3890" height="5080"/>
-  <rect class="pad k-pwr" x="315" y="58" width="70" height="90"><title>VDD/VSS</title></rect>
-<rect class="pad k-b" x="505" y="58" width="70" height="90"><title>B01 direct structure pin</title></rect>
-<rect class="pad k-b" x="695" y="58" width="70" height="90"><title>B02 direct structure pin</title></rect>
-<rect class="pad k-b" x="885" y="58" width="70" height="90"><title>B03 direct structure pin</title></rect>
-<rect class="pad k-b" x="1075" y="58" width="70" height="90"><title>B04 direct structure pin</title></rect>
-<rect class="pad k-b" x="1265" y="58" width="70" height="90"><title>B05 direct structure pin</title></rect>
-<rect class="pad k-b" x="1455" y="58" width="70" height="90"><title>B06 direct structure pin</title></rect>
-<rect class="pad k-b" x="1645" y="58" width="70" height="90"><title>B07 direct structure pin</title></rect>
-<rect class="pad k-pwr" x="1835" y="58" width="70" height="90"><title>VDD/VSS</title></rect>
-<rect class="pad k-pwr" x="2025" y="58" width="70" height="90"><title>VDD/VSS</title></rect>
-<rect class="pad k-b" x="2215" y="58" width="70" height="90"><title>B08 direct structure pin</title></rect>
-<rect class="pad k-b" x="2405" y="58" width="70" height="90"><title>B09 direct structure pin</title></rect>
-<rect class="pad k-b" x="2595" y="58" width="70" height="90"><title>B10 direct structure pin</title></rect>
-<rect class="pad k-b" x="2785" y="58" width="70" height="90"><title>B11 direct structure pin</title></rect>
-<rect class="pad k-b" x="2975" y="58" width="70" height="90"><title>B12 direct structure pin</title></rect>
-<rect class="pad k-b" x="3165" y="58" width="70" height="90"><title>B13 direct structure pin</title></rect>
-<rect class="pad k-b" x="3355" y="58" width="70" height="90"><title>B14 direct structure pin</title></rect>
-<rect class="pad k-pwr" x="3545" y="58" width="70" height="90"><title>VDD/VSS</title></rect>
-<rect class="pad k-pwr" x="315" y="4972" width="70" height="90"><title>VDD/VSS</title></rect>
-<rect class="pad k-b" x="505" y="4972" width="70" height="90"><title>B21 direct structure pin</title></rect>
-<rect class="pad k-b" x="695" y="4972" width="70" height="90"><title>B22 direct structure pin</title></rect>
-<rect class="pad k-b" x="885" y="4972" width="70" height="90"><title>B23 direct structure pin</title></rect>
-<rect class="pad k-pwr" x="1075" y="4972" width="70" height="90"><title>VDD/VSS</title></rect>
-<rect class="pad k-ctl" x="1265" y="4972" width="70" height="90"><title>SCLK</title></rect>
-<rect class="pad k-ctl" x="1455" y="4972" width="70" height="90"><title>SDI</title></rect>
-<rect class="pad k-ctl" x="1645" y="4972" width="70" height="90"><title>SDO</title></rect>
-<rect class="pad k-ctl" x="1835" y="4972" width="70" height="90"><title>LATCH</title></rect>
-<rect class="pad k-ctl" x="2025" y="4972" width="70" height="90"><title>RSTn</title></rect>
-<rect class="pad k-ro" x="2215" y="4972" width="70" height="90"><title>RO_OUT0</title></rect>
-<rect class="pad k-ro" x="2405" y="4972" width="70" height="90"><title>RO_OUT1</title></rect>
-<rect class="pad k-cb" x="2595" y="4972" width="70" height="90"><title>CBCM_PHI1</title></rect>
-<rect class="pad k-cb" x="2785" y="4972" width="70" height="90"><title>CBCM_PHI2</title></rect>
-<rect class="pad k-cb" x="2975" y="4972" width="70" height="90"><title>CBCM_I1</title></rect>
-<rect class="pad k-cb" x="3165" y="4972" width="70" height="90"><title>CBCM_I2</title></rect>
-<rect class="pad k-pwr" x="3355" y="4972" width="70" height="90"><title>VDD/VSS</title></rect>
-<rect class="pad k-pwr" x="3545" y="4972" width="70" height="90"><title>VDD/VSS</title></rect>
-<rect class="pad k-pwr" x="58" y="315" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-b" x="58" y="561" width="90" height="70"><title>B15 direct structure pin</title></rect>
-<rect class="pad k-b" x="58" y="806" width="90" height="70"><title>B16 direct structure pin</title></rect>
-<rect class="pad k-b" x="58" y="1052" width="90" height="70"><title>B17 direct structure pin</title></rect>
-<rect class="pad k-pwr" x="58" y="1297" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-a1" x="58" y="1543" width="90" height="70"><title>A1 G_F</title></rect>
-<rect class="pad k-a1" x="58" y="1788" width="90" height="70"><title>A1 G_S</title></rect>
-<rect class="pad k-a1" x="58" y="2034" width="90" height="70"><title>A1 D_F</title></rect>
-<rect class="pad k-a1" x="58" y="2279" width="90" height="70"><title>A1 D_S</title></rect>
-<rect class="pad k-pwr" x="58" y="2525" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-a1" x="58" y="2771" width="90" height="70"><title>A1 S_F</title></rect>
-<rect class="pad k-a1" x="58" y="3016" width="90" height="70"><title>A1 S_S</title></rect>
-<rect class="pad k-a1" x="58" y="3262" width="90" height="70"><title>A1 B_F</title></rect>
-<rect class="pad k-a1" x="58" y="3507" width="90" height="70"><title>A1 B_S</title></rect>
-<rect class="pad k-vp" x="58" y="3753" width="90" height="70"><title>VPARK_G</title></rect>
-<rect class="pad k-pwr" x="58" y="3998" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-ro" x="58" y="4244" width="90" height="70"><title>RO_VDD0</title></rect>
-<rect class="pad k-ro" x="58" y="4489" width="90" height="70"><title>RO_VDD1</title></rect>
-<rect class="pad k-pwr" x="58" y="4735" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-pwr" x="3782" y="315" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-b" x="3782" y="561" width="90" height="70"><title>B18 direct structure pin</title></rect>
-<rect class="pad k-b" x="3782" y="806" width="90" height="70"><title>B19 direct structure pin</title></rect>
-<rect class="pad k-b" x="3782" y="1052" width="90" height="70"><title>B20 direct structure pin</title></rect>
-<rect class="pad k-pwr" x="3782" y="1297" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-a2" x="3782" y="1543" width="90" height="70"><title>A2 G_F</title></rect>
-<rect class="pad k-a2" x="3782" y="1788" width="90" height="70"><title>A2 G_S</title></rect>
-<rect class="pad k-a2" x="3782" y="2034" width="90" height="70"><title>A2 D_F</title></rect>
-<rect class="pad k-a2" x="3782" y="2279" width="90" height="70"><title>A2 D_S</title></rect>
-<rect class="pad k-pwr" x="3782" y="2525" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-a2" x="3782" y="2771" width="90" height="70"><title>A2 S_F</title></rect>
-<rect class="pad k-a2" x="3782" y="3016" width="90" height="70"><title>A2 S_S</title></rect>
-<rect class="pad k-a2" x="3782" y="3262" width="90" height="70"><title>A2 B_F</title></rect>
-<rect class="pad k-a2" x="3782" y="3507" width="90" height="70"><title>A2 B_S</title></rect>
-<rect class="pad k-vp" x="3782" y="3753" width="90" height="70"><title>VPARK_D</title></rect>
-<rect class="pad k-pwr" x="3782" y="3998" width="90" height="70"><title>VDD/VSS</title></rect>
-<rect class="pad k-ro" x="3782" y="4244" width="90" height="70"><title>RO_VDD2</title></rect>
-<rect class="pad k-ro" x="3782" y="4489" width="90" height="70"><title>RO_VDD3</title></rect>
-<rect class="pad k-pwr" x="3782" y="4735" width="90" height="70"><title>VDD/VSS</title></rect>
-  <rect class="reg reg-b" x="400" y="400" width="3130" height="440"/>
-<text class="rlbl rb" x="430" y="495" text-anchor="start" >B · direct-pin structures (no switches)</text>
-<rect class="blk blk-b" x="438" y="540" width="368" height="260" rx="14"/>
-<text class="slbl" x="622" y="655" text-anchor="middle" >ref FET</text>
-<text class="slbl dim" x="622" y="745" text-anchor="middle" >3V3</text>
-<rect class="blk blk-b" x="822" y="540" width="368" height="260" rx="14"/>
-<text class="slbl" x="1006" y="655" text-anchor="middle" >ref FET</text>
-<text class="slbl dim" x="1006" y="745" text-anchor="middle" >6V0</text>
-<rect class="blk blk-b" x="1206" y="540" width="368" height="260" rx="14"/>
-<text class="slbl" x="1389" y="655" text-anchor="middle" >MOS</text>
-<text class="slbl dim" x="1389" y="745" text-anchor="middle" >caps</text>
-<rect class="blk blk-b" x="1589" y="540" width="368" height="260" rx="14"/>
-<text class="slbl" x="1773" y="655" text-anchor="middle" >diodes</text>
-<text class="slbl dim" x="1773" y="745" text-anchor="middle" >A / P</text>
-<rect class="blk blk-b" x="1973" y="540" width="368" height="260" rx="14"/>
-<text class="slbl" x="2157" y="655" text-anchor="middle" >BJT</text>
-<text class="slbl dim" x="2157" y="745" text-anchor="middle" >vpnp</text>
-<rect class="blk blk-b" x="2357" y="540" width="368" height="260" rx="14"/>
-<text class="slbl" x="2541" y="655" text-anchor="middle" >thermo</text>
-<text class="slbl dim" x="2541" y="745" text-anchor="middle" >diode</text>
-<rect class="blk blk-b" x="2740" y="540" width="368" height="260" rx="14"/>
-<text class="slbl" x="2924" y="655" text-anchor="middle" >thermo</text>
-<text class="slbl dim" x="2924" y="745" text-anchor="middle" >M1 R</text>
-<rect class="blk blk-b" x="3124" y="540" width="368" height="260" rx="14"/>
-<text class="slbl" x="3308" y="655" text-anchor="middle" >open</text>
-<text class="slbl dim" x="3308" y="745" text-anchor="middle" >pad</text>
-  <rect class="reg reg-a" x="400" y="850" width="3130" height="2580"/>
-<rect class="blk blk-a" x="420" y="860" width="1525" height="2560" rx="10"/>
-<text class="rlbl ra" x="440" y="960" text-anchor="start" >A1 · addressable bank</text>
-<rect class="dec" x="435" y="1010" width="95" height="2240"/>
-<text class="slbl" x="495" y="2130.0" text-anchor="middle" transform="rotate(-90 495 2130.0)">row decode</text>
-<rect class="sites" x="550" y="1010" width="1375" height="2240"/>
-<rect class="empty" x="550" y="1010" width="1375" height="55"><title>empty sites: switch leakage baseline</title></rect>
-<rect class="tag" x="590" y="1220" width="1090" height="110" rx="12"/>
-<text class="slbl" x="610" y="1302" text-anchor="start" >nfet_03v3 W×L + match</text>
-<line class="band" x1="550" y1="1570" x2="1925" y2="1570"/>
-<rect class="empty" x="550" y="1570" width="1375" height="55"><title>empty sites: switch leakage baseline</title></rect>
-<rect class="tag" x="590" y="1780" width="1090" height="110" rx="12"/>
-<text class="slbl" x="610" y="1862" text-anchor="start" >nfet_06v0 W×L + match</text>
-<line class="band" x1="550" y1="2130" x2="1925" y2="2130"/>
-<rect class="empty" x="550" y="2130" width="1375" height="55"><title>empty sites: switch leakage baseline</title></rect>
-<rect class="tag" x="590" y="2340" width="690" height="110" rx="12"/>
-<text class="slbl" x="610" y="2422" text-anchor="start" >nfet_06v0_nvt</text>
-<line class="band" x1="550" y1="2690" x2="1925" y2="2690"/>
-<rect class="empty" x="550" y="2690" width="1375" height="55"><title>empty sites: switch leakage baseline</title></rect>
-<rect class="tag" x="590" y="2900" width="1140" height="110" rx="12"/>
-<text class="slbl" x="610" y="2982" text-anchor="start" >poly / diff R (Kelvin)</text>
-<rect class="known" x="1815" y="3140" width="55" height="55"><title>known-resistor self-test site</title></rect>
-<rect class="colsw" x="550" y="3270" width="1375" height="125"/>
-<text class="slbl" x="1237.5" y="3350" text-anchor="middle" >column sw · Kelvin bank bus</text>
-<rect class="blk blk-a" x="1985" y="860" width="1525" height="2560" rx="10"/>
-<text class="rlbl ra" x="2005" y="960" text-anchor="start" >A2 · addressable bank</text>
-<rect class="dec" x="2000" y="1010" width="95" height="2240"/>
-<text class="slbl" x="2060" y="2130.0" text-anchor="middle" transform="rotate(-90 2060 2130.0)">row decode</text>
-<rect class="sites" x="2115" y="1010" width="1375" height="2240"/>
-<rect class="empty" x="2115" y="1010" width="1375" height="55"><title>empty sites: switch leakage baseline</title></rect>
-<rect class="tag" x="2155" y="1220" width="1090" height="110" rx="12"/>
-<text class="slbl" x="2175" y="1302" text-anchor="start" >pfet_03v3 W×L + match</text>
-<line class="band" x1="2115" y1="1570" x2="3490" y2="1570"/>
-<rect class="empty" x="2115" y="1570" width="1375" height="55"><title>empty sites: switch leakage baseline</title></rect>
-<rect class="tag" x="2155" y="1780" width="1090" height="110" rx="12"/>
-<text class="slbl" x="2175" y="1862" text-anchor="start" >pfet_06v0 W×L + match</text>
-<line class="band" x1="2115" y1="2130" x2="3490" y2="2130"/>
-<rect class="empty" x="2115" y="2130" width="1375" height="55"><title>empty sites: switch leakage baseline</title></rect>
-<rect class="tag" x="2155" y="2340" width="1040" height="110" rx="12"/>
-<text class="slbl" x="2175" y="2422" text-anchor="start" >metal line R (M1–M5)</text>
-<line class="band" x1="2115" y1="2690" x2="3490" y2="2690"/>
-<rect class="empty" x="2115" y="2690" width="1375" height="55"><title>empty sites: switch leakage baseline</title></rect>
-<rect class="tag" x="2155" y="2900" width="1040" height="110" rx="12"/>
-<text class="slbl" x="2175" y="2982" text-anchor="start" >contact · via chains</text>
-<rect class="known" x="3380" y="3140" width="55" height="55"><title>known-resistor self-test site</title></rect>
-<rect class="colsw" x="2115" y="3270" width="1375" height="125"/>
-<text class="slbl" x="2802.5" y="3350" text-anchor="middle" >column sw · Kelvin bank bus</text>
-  <rect class="reg reg-c" x="400" y="3440" width="3130" height="480"/>
-<text class="rlbl rc" x="430" y="3535" text-anchor="start" >C · manual-probe field (80 µm pads, 150 µm pitch)</text>
-<rect class="ppad" x="480" y="3590" width="80" height="80"/>
-<rect class="ppad" x="630" y="3590" width="80" height="80"/>
-<rect class="ppad" x="780" y="3590" width="80" height="80"/>
-<rect class="ppad" x="930" y="3590" width="80" height="80"/>
-<rect class="ppad" x="1080" y="3590" width="80" height="80"/>
-<rect class="ppad" x="1230" y="3590" width="80" height="80"/>
-<rect class="ppad" x="1380" y="3590" width="80" height="80"/>
-<rect class="ppad" x="1530" y="3590" width="80" height="80"/>
-<rect class="ppad" x="1680" y="3590" width="80" height="80"/>
-<rect class="ppad" x="1830" y="3590" width="80" height="80"/>
-<rect class="ppad" x="1980" y="3590" width="80" height="80"/>
-<rect class="ppad" x="2130" y="3590" width="80" height="80"/>
-<rect class="ppad" x="2280" y="3590" width="80" height="80"/>
-<rect class="ppad" x="2430" y="3590" width="80" height="80"/>
-<rect class="ppad" x="2580" y="3590" width="80" height="80"/>
-<rect class="ppad" x="2730" y="3590" width="80" height="80"/>
-<rect class="ppad" x="2880" y="3590" width="80" height="80"/>
-<rect class="ppad" x="3030" y="3590" width="80" height="80"/>
-<rect class="ppad" x="3180" y="3590" width="80" height="80"/>
-<rect class="ppad" x="3330" y="3590" width="80" height="80"/>
-<rect class="dut" x="540" y="3685" width="400" height="40" rx="6"/>
-<rect class="dut" x="1140" y="3685" width="400" height="40" rx="6"/>
-<rect class="dut" x="1740" y="3685" width="400" height="40" rx="6"/>
-<rect class="dut" x="2340" y="3685" width="400" height="40" rx="6"/>
-<rect class="dut" x="2940" y="3685" width="400" height="40" rx="6"/>
-<rect class="ppad" x="480" y="3740" width="80" height="80"/>
-<rect class="ppad" x="630" y="3740" width="80" height="80"/>
-<rect class="ppad" x="780" y="3740" width="80" height="80"/>
-<rect class="ppad" x="930" y="3740" width="80" height="80"/>
-<rect class="ppad" x="1080" y="3740" width="80" height="80"/>
-<rect class="ppad" x="1230" y="3740" width="80" height="80"/>
-<rect class="ppad" x="1380" y="3740" width="80" height="80"/>
-<rect class="ppad" x="1530" y="3740" width="80" height="80"/>
-<rect class="ppad" x="1680" y="3740" width="80" height="80"/>
-<rect class="ppad" x="1830" y="3740" width="80" height="80"/>
-<rect class="ppad" x="1980" y="3740" width="80" height="80"/>
-<rect class="ppad" x="2130" y="3740" width="80" height="80"/>
-<rect class="ppad" x="2280" y="3740" width="80" height="80"/>
-<rect class="ppad" x="2430" y="3740" width="80" height="80"/>
-<rect class="ppad" x="2580" y="3740" width="80" height="80"/>
-<rect class="ppad" x="2730" y="3740" width="80" height="80"/>
-<rect class="ppad" x="2880" y="3740" width="80" height="80"/>
-<rect class="ppad" x="3030" y="3740" width="80" height="80"/>
-<rect class="ppad" x="3180" y="3740" width="80" height="80"/>
-<rect class="ppad" x="3330" y="3740" width="80" height="80"/>
-  <rect class="reg reg-d" x="400" y="3940" width="3130" height="780"/>
-<text class="rlbl rd" x="430" y="4035" text-anchor="start" >D · ring oscillators · CBCM · control</text>
-<rect class="blk blk-d" x="440" y="4090" width="420" height="230" rx="12"/>
-<polyline class="ro" points="470,4150 500,4260 530,4150 560,4260 590,4150 620,4260 650,4150 680,4260 710,4150 740,4260 770,4150 800,4260 830,4150"/>
-<text class="slbl" x="650" y="4215" text-anchor="middle" >7t inv</text>
-<rect class="blk blk-d" x="890" y="4090" width="420" height="230" rx="12"/>
-<polyline class="ro" points="920,4150 950,4260 980,4150 1010,4260 1040,4150 1070,4260 1100,4150 1130,4260 1160,4150 1190,4260 1220,4150 1250,4260 1280,4150"/>
-<text class="slbl" x="1100" y="4215" text-anchor="middle" >7t wire</text>
-<rect class="blk blk-d" x="1340" y="4090" width="420" height="230" rx="12"/>
-<polyline class="ro" points="1370,4150 1400,4260 1430,4150 1460,4260 1490,4150 1520,4260 1550,4150 1580,4260 1610,4150 1640,4260 1670,4150 1700,4260 1730,4150"/>
-<text class="slbl" x="1550" y="4215" text-anchor="middle" >9t inv</text>
-<rect class="blk blk-d" x="440" y="4360" width="420" height="230" rx="12"/>
-<polyline class="ro" points="470,4420 500,4530 530,4420 560,4530 590,4420 620,4530 650,4420 680,4530 710,4420 740,4530 770,4420 800,4530 830,4420"/>
-<text class="slbl" x="650" y="4485" text-anchor="middle" >9t FO4</text>
-<rect class="blk blk-d" x="890" y="4360" width="420" height="230" rx="12"/>
-<polyline class="ro" points="920,4420 950,4530 980,4420 1010,4530 1040,4420 1070,4530 1100,4420 1130,4530 1160,4420 1190,4530 1220,4420 1250,4530 1280,4420"/>
-<text class="slbl" x="1100" y="4485" text-anchor="middle" >osu 9T</text>
-<rect class="blk blk-d" x="1340" y="4360" width="420" height="230" rx="12"/>
-<polyline class="ro" points="1370,4420 1400,4530 1430,4420 1460,4530 1490,4420 1520,4530 1550,4420 1580,4530 1610,4420 1640,4530 1670,4420 1700,4530 1730,4420"/>
-<text class="slbl" x="1550" y="4485" text-anchor="middle" >osu 12T</text>
-<rect class="blk blk-cb" x="1830" y="4090" width="680" height="500" rx="12"/>
-<text class="slbl" x="2170" y="4320" text-anchor="middle" >CBCM</text>
-<text class="slbl dim" x="2170" y="4410" text-anchor="middle" >small-cap cells</text>
-<rect class="blk blk-ctl" x="2540" y="4090" width="970" height="500" rx="12"/>
-<text class="slbl" x="3025" y="4280" text-anchor="middle" >scan chain +</text>
-<text class="slbl" x="3025" y="4370" text-anchor="middle" >address decoder</text>
-<text class="slbl dim" x="3025" y="4460" text-anchor="middle" >SDO loopback · RO mux</text>
-  <line class="diedim" x1="0" y1="-120" x2="3930" y2="-120"/>
-  <text class="dimt" x="1965.0" y="-150" text-anchor="middle" >3.93 mm</text>
-  <line class="diedim" x1="-120" y1="0" x2="-120" y2="5120"/>
-  <text class="dimt" x="-150" y="2560.0" text-anchor="middle" transform="rotate(-90 -150 2560.0)">5.12 mm</text>
-</svg></div>
-  <div>
-    <div class="panel">
-      <strong style="color:var(--text-high)">Frame pad functions</strong>
-      <ul class="legend"><li><span class="sw k-pwr"></span>Power / ground (18)</li>
-<li><span class="sw k-b"></span>Region B direct structures (23)</li>
-<li><span class="sw k-a1"></span>Channel A1 Kelvin G/D/S/B (8)</li>
-<li><span class="sw k-a2"></span>Channel A2 Kelvin G/D/S/B (8)</li>
-<li><span class="sw k-vp"></span>VPARK_G / VPARK_D (2)</li>
-<li><span class="sw k-ctl"></span>Scan / address control (5)</li>
-<li><span class="sw k-ro"></span>RO outputs + RO supplies (6)</li>
-<li><span class="sw k-cb"></span>CBCM clocks + currents (4)</li></ul>
-    </div>
-    <div class="cards" style="margin-top:14px">
-      <div class="card ca"><div class="k">Region A · ~60%</div><h3>Addressable DUT array</h3>
-        <ul><li>Two banks (A1 n-type + resistors, A2 p-type + metal/vias), ~1,500 sites, W×L grids plus matched arrays</li>
-        <li>Gate and drain switched per site; source and bulk shared per bank; everything Kelvin</li>
-        <li><span class="sw" style="background:var(--n-500)"></span>empty-site row per band → leakage baseline</li>
-        <li><span class="sw" style="background:var(--accent)"></span>known-resistor site → self-test at every temperature</li></ul></div>
-      <div class="card cb"><div class="k">Region B · ~10%</div><h3>Direct-pin structures</h3>
-        <ul><li>Wired straight to frame pads, no switches</li>
-        <li>Reference FETs, large MOS caps (LCR), diode leakage, vpnp BJT, open pad</li>
-        <li>On-die thermometers: vpnp diode + Metal1 serpentine</li></ul></div>
-      <div class="card cc"><div class="k">Region C · ~10%</div><h3>Manual-probe field</h3>
-        <ul><li>80 µm pads on a 150 µm grid: any hand-placed needle can land</li>
-        <li>Isolated 4-terminal copies of key structures, to calibrate region A</li><li>LDMOS 10 V devices and vnpn BJT</li></ul></div>
-      <div class="card cd"><div class="k">Region D · ~20%</div><h3>ROs · CBCM · control</h3>
-        <ul><li>6 ring oscillators across 4 GF180 std-cell libraries, each library on its own supply</li>
-        <li>Charge-based capacitance cells for small caps</li>
-        <li>Scan chain + address decoder with SDO readback</li></ul></div>
-    </div>
+<div class="wrap">
+
+<header>
+<h1>GF803 <span>Charz</span></h1>
+<p class="sub">Two GF180MCU characterization dies for the wafer.space gf803 run, and the iCE40 board that tests them. Every layout is generated from Python and signed off with the foundry KLayout DRC and LVS decks. Every board is generated from Python with KiCad 10.</p>
+<div class="chips">
+  <span class="chip hot">gf803 run closes ~2026-12-09</span>
+  <span class="chip">PDK open_pdks 792ef670 · gf180mcuD</span>
+  <span class="chip">signoff = foundry KLayout DRC (deep) + LVS</span>
+  <span class="chip">overview as of 2026-11-28</span>
+</div>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="stand">Where things stand</h2>
+<p class="note">One line per piece. The numbers and their evidence are on the <a href="status.html">build status</a> page.</p>
+<div class="stand">
+  <div class="piece fpga">
+    <div class="k">die 2 · heading to the run</div>
+    <h3>FPGA die</h3>
+    <ul>
+      <li><span class="st ok">✓ signed off</span> v3 chip: KLayout DRC 0, LVS match, timing met at 9 corners</li>
+      <li><span class="st ok">✓ precheck</span> wafer.space precheck: all 6 gates pass</li>
+      <li>52,784 DUTs in the analog band (132 precise switched sites)</li>
+      <li><span class="st run">⟳ next</span> submission</li>
+    </ul>
+    <div class="go"><a href="fpga_die.html">concept →</a><a href="status.html#chipv3">v3 chip →</a><a href="../dies/fpga/PLAN.md">plan</a></div>
+  </div>
+  <div class="piece board">
+    <div class="k">tester · new</div>
+    <h3>Tester board</h3>
+    <ul>
+      <li><span class="st ok">✓ placed</span> 250 parts, 132 × 70 mm, 4 layers</li>
+      <li>Schematic ↔ board parity clean, ERC 0 errors, DRC 0 errors</li>
+      <li>Brings up any mezzanine COB and characterizes the FPGA die</li>
+      <li><span class="st todo">○ to do</span> routing, VS loop sim, BOM</li>
+    </ul>
+    <div class="go"><a href="tester_board.html">board page →</a><a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">plan</a></div>
+  </div>
+  <div class="piece matrix">
+    <div class="k">die 1 · bench chip</div>
+    <h3>Matrix die</h3>
+    <ul>
+      <li><span class="st ok">✓ done</span> switch study and column at transistor level: 0.12–0.15 % error to 1 mA</li>
+      <li><span class="st ok">✓ signed off</span> DUT site cells and a 3 × 2 tile patch</li>
+      <li><span class="st todo">○ next</span> the column (16 sites + switches), then decoder, regions, padframe</li>
+    </ul>
+    <div class="go"><a href="matrix_die.html">concept →</a><a href="status.html#matrix">status →</a><a href="../dies/matrix/PLAN.md">plan</a></div>
   </div>
 </div>
 
-<div class="detail">
-<h3>Why four regions?</h3>
-<p>Each region trades something different. Together they cover every kind of measurement without needing a probe card:</p>
-<ul>
-<li><b>Region A</b> gives <b>volume</b>: about 1,500 devices reached through only 16 pins, enough for full W×L sweeps and real statistics. The price is on-chip switches in the signal path.</li>
-<li><b>Region B</b> gives <b>clean references</b>: a few structures wired straight to pins, so there is nothing between the device and the instrument except package and cable.</li>
-<li><b>Region C</b> gives <b>direct silicon access</b>: big pads a person can hit with a needle under a microscope. No package, no switches, and any terminal can be driven independently.</li>
-<li><b>Region D</b> gives <b>speed and small-capacitance data</b> plus the control logic: ring oscillators, the CBCM capacitance cells, and the scan chain that drives region A.</li>
-</ul>
-<p>The same geometries appear in more than one region on purpose. For example, a minimum-length nfet_03v3 sits in A (through switches), in B (direct pins) and in C (needles). Comparing the three shows exactly what the switches and package add, and lets us correct for it in the thousand-device data.</p>
-<h3>The frame pads</h3>
-<p>The ring of 74 pads around the edge is the wafer.space pad frame: 56 signal pads and 18 power pads. These pads are wire-bonded to the chip-on-board PCB, so they are the only connections used when the chip is packaged. The power pads carry the 5 V supply and ground for the control logic and switch drivers, plus the I/O-ring supplies. Analog pads (region A channels, region B, CBCM currents) use the frame's analog I/O cell, which has ESD protection but no buffer. Control and RO outputs use ordinary digital I/O cells.</p>
-<div class="callout"><b>What's not drawn:</b> the seal ring, the wafer.space ID/QR and logo cells in the corners, and dummy metal fill. All come from the wafer.space template.</div>
+<!-- ============================================================ -->
+<h2 id="pages">Pages</h2>
+<div class="pages">
+  <a class="page" href="fpga_die.html">
+    <div class="img"><img src="img/status/xband_v3_full.png" alt="Layout of the FPGA die's analog band, v3" loading="lazy"></div>
+    <div class="txt"><div class="tag fpga">die 2 · concept</div><h3>FPGA die</h3><p>The die measures itself. Every lane turns a DUT current into a frequency, and an iCE40 counts it. Lane engine, de-embedding, gateware and the agent loop.</p></div>
+  </a>
+  <a class="page" href="status.html">
+    <div class="img"><img src="img/status/chip_full_v3.png" alt="Full-chip layout of the FPGA die, v3" loading="lazy"></div>
+    <div class="txt"><div class="tag fpga">both dies · status</div><h3>Build status</h3><p>What is built and signed off, every full-chip run (v1, v2, v3), the precheck, the pad ring, shared cells, simulations and open items, with layout renders.</p></div>
+  </a>
+  <a class="page" href="tester_board.html">
+    <div class="img"><img src="img/board/oblique.jpg" alt="3D render of the tester board" loading="lazy"></div>
+    <div class="txt"><div class="tag board">tester · board</div><h3>Tester board</h3><p>One iCE40 board for COB bring-up and FPGA-die characterization: a board tour, contact modes, the analog island and mini-SMU, power, pins, schematic and decisions.</p></div>
+  </a>
+  <a class="page" href="matrix_die.html">
+    <div class="img"><img src="img/status/tile.png" alt="Layout of a 3 by 2 patch of matrix-die DUT sites" loading="lazy"></div>
+    <div class="txt"><div class="tag matrix">die 1 · concept</div><h3>Matrix die</h3><p>A switch-matrix DUT array, direct-pin structures, a manual-probe field and ring oscillators, measured packaged with bench SMUs at 300 K, 77 K and 4 K.</p></div>
+  </a>
+  <a class="page" href="padring_study.html">
+    <div class="img contain"><img src="img/padstudy/west_floorplan.png" alt="Floorplan of the FPGA die with every pad on the west edge" loading="lazy"></div>
+    <div class="txt"><div class="tag study">FPGA die · study</div><h3>Pad-ring study</h3><p>What if every pad sat on one edge? Floorplan variants of the FPGA die with a one-sided pad ring.</p></div>
+  </a>
 </div>
 
+<!-- ============================================================ -->
+<h2 id="fit">How the pieces fit</h2>
+<p class="note">Both dies are full 1 × 1 slots on chip-on-board. Click a box to open its page.</p>
+<div class="panel dgwrap">
+<svg class="dg" viewBox="0 0 1120 300" role="img" aria-label="Measurement chains: PC to tester board to mezzanine COB to FPGA die; bench SMUs to chip-on-board to matrix die">
+  <text x="10" y="24" class="h t-fpga">FPGA die · self-measuring</text>
+  <a href="fpga_die.html#agent"><rect x="10" y="40" width="170" height="86" rx="6" class="box"/>
+  <text x="95" y="68" text-anchor="middle" class="h">PC</text>
+  <text x="95" y="88" text-anchor="middle" class="dim">scripts, an LLM agent,</text>
+  <text x="95" y="104" text-anchor="middle" class="dim">a digital twin first</text></a>
+  <path d="M180 83 H240" class="w"/><text x="210" y="76" text-anchor="middle" class="dim">USB</text>
+  <a href="tester_board.html"><rect x="240" y="40" width="330" height="86" rx="6" class="box board"/>
+  <text x="405" y="64" text-anchor="middle" class="h t-board">Tester board</text>
+  <text x="405" y="84" text-anchor="middle" class="dim">FT2232H → iCE40HX4K → 56 × 100 Ω</text>
+  <text x="405" y="102" text-anchor="middle" class="dim">analog island: bias, AVDD, VS monitor, mini-SMU</text>
+  <text x="405" y="118" text-anchor="middle" class="dim">16 MHz TCXO · switched, monitored rails</text></a>
+  <path d="M570 83 H640" class="w"/><text x="605" y="76" text-anchor="middle" class="dim">70-pin</text>
+  <a href="tester_board.html#jobs"><rect x="640" y="40" width="150" height="86" rx="6" class="box"/>
+  <text x="715" y="68" text-anchor="middle" class="h">Mezzanine COB</text>
+  <text x="715" y="88" text-anchor="middle" class="dim">56 signal contacts,</text>
+  <text x="715" y="104" text-anchor="middle" class="dim">6 of them analog</text></a>
+  <path d="M790 83 H850" class="w"/>
+  <a href="fpga_die.html"><rect x="850" y="40" width="260" height="86" rx="6" class="box fpga"/>
+  <text x="980" y="64" text-anchor="middle" class="h t-fpga">FPGA die</text>
+  <text x="980" y="84" text-anchor="middle" class="dim">SPI registers, 12 lane engines,</text>
+  <text x="980" y="102" text-anchor="middle" class="dim">512 ring oscillators, dut_band:</text>
+  <text x="980" y="118" text-anchor="middle" class="dim">52,784 DUTs, current → frequency</text></a>
 
-<h2 id="site">Region A · one addressable site</h2>
-<p class="note">The selected site connects gate and drain to the column buses through separate force and sense T-switches. Every unselected site parks its gate and drain on VPARK, so nothing floats. Column switches then join the bank bus, which goes to 8 frame pads per channel.</p>
-<div class="panel"><svg viewBox="0 0 800 400" role="img" aria-label="One addressable site">
-  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrh"/></marker></defs>
-  <!-- DUT -->
-  <rect class="sbox dutbox" x="40" y="150" width="140" height="110" rx="10"/>
-  <text class="t" x="110" y="198" text-anchor="middle">DUT</text>
-  <text class="t dim" x="110" y="222" text-anchor="middle">nfet_03v3 W/L</text>
-  <!-- terminals -->
-  <polyline class="w" points="80,150 80,70 250,70"/>   <text class="t term" x="64" y="140">G</text>
-  <polyline class="w" points="180,205 250,205"/>        <text class="t term" x="188" y="196">D</text>
-  <polyline class="w" points="80,260 80,345 640,345"/>  <text class="t term" x="64" y="282">S</text>
-  <polyline class="w" points="140,260 140,375 640,375"/> <text class="t term" x="148" y="282">B</text>
-  <text class="t dim" x="300" y="338">S_F / S_S  shared per bank (Kelvin)</text>
-  <text class="t dim" x="300" y="368">B  shared per bank</text>
-  <!-- switch clusters -->
-  <rect class="sbox swbox" x="250" y="35" width="180" height="85" rx="8"/>
-  <text class="t" x="262" y="58">force T-sw → G_F</text><text class="t" x="262" y="80">sense T-sw → G_S</text><text class="t vp" x="262" y="104">park → VPARK_G</text>
-  <rect class="sbox swbox" x="250" y="165" width="180" height="85" rx="8"/>
-  <text class="t" x="262" y="188">force T-sw → D_F</text><text class="t" x="262" y="210">sense T-sw → D_S</text><text class="t vp" x="262" y="234">park → VPARK_D</text>
-  <!-- select -->
-  <line class="sel" x1="340" y1="120" x2="340" y2="165"/>
-  <text class="t ctl" x="350" y="148">sel = row ∧ col</text>
-  <!-- column buses -->
-  <line class="bus gf" x1="480" y1="40" x2="480" y2="290"/><line class="bus gs" x1="505" y1="40" x2="505" y2="290"/>
-  <line class="bus gf" x1="555" y1="40" x2="555" y2="290"/><line class="bus gs" x1="580" y1="40" x2="580" y2="290"/>
-  <text class="t bl" x="480" y="14" text-anchor="middle">G_F</text><text class="t bl" x="505" y="30" text-anchor="middle">G_S</text>
-  <text class="t bl" x="555" y="14" text-anchor="middle">D_F</text><text class="t bl" x="580" y="30" text-anchor="middle">D_S</text>
-  <line class="w" x1="430" y1="54" x2="480" y2="54"/><circle class="dot" cx="480" cy="54" r="4"/>
-  <line class="w" x1="430" y1="76" x2="505" y2="76"/><circle class="dot" cx="505" cy="76" r="4"/>
-  <line class="w" x1="430" y1="184" x2="555" y2="184"/><circle class="dot" cx="555" cy="184" r="4"/>
-  <line class="w" x1="430" y1="206" x2="580" y2="206"/><circle class="dot" cx="580" cy="206" r="4"/>
-  <text class="t dim" x="530" y="110" text-anchor="middle" transform="rotate(-90 530 110)">column bus · ~55 sites</text>
-  <!-- column switch + bank bus -->
-  <rect class="sbox colbox" x="460" y="290" width="140" height="34" rx="6"/>
-  <text class="t" x="530" y="312" text-anchor="middle">column T-switches</text>
-  <line class="w" x1="600" y1="307" x2="655" y2="307" marker-end="url(#arr)"/>
-  <rect class="sbox padbox" x="660" y="270" width="125" height="120" rx="8"/>
-  <text class="t" x="722" y="300" text-anchor="middle">bank bus</text>
-  <text class="t dim" x="722" y="322" text-anchor="middle">→ 8 frame pads</text>
-  <text class="t dim" x="722" y="344" text-anchor="middle">G D S B</text>
-  <text class="t dim" x="722" y="366" text-anchor="middle">× force/sense</text>
-  <line class="w" x1="640" y1="345" x2="658" y2="345"/><line class="w" x1="640" y1="375" x2="658" y2="375"/>
-</svg></div>
+  <text x="10" y="184" class="h t-matrix">Matrix die · bench chip</text>
+  <a href="matrix_die.html#bench"><rect x="10" y="200" width="250" height="78" rx="6" class="box"/>
+  <text x="135" y="228" text-anchor="middle" class="h">Bench SMUs + a microcontroller</text>
+  <text x="135" y="248" text-anchor="middle" class="dim">optional manual needles</text>
+  <text x="135" y="264" text-anchor="middle" class="dim">300 K · 77 K · 4 K</text></a>
+  <path d="M260 239 H330" class="w"/>
+  <a href="matrix_die.html#pads"><rect x="330" y="200" width="200" height="78" rx="6" class="box"/>
+  <text x="430" y="228" text-anchor="middle" class="h">Chip-on-board</text>
+  <text x="430" y="248" text-anchor="middle" class="dim">its own adapter,</text>
+  <text x="430" y="264" text-anchor="middle" class="dim">DVDD 5 V, 41 analog pins</text></a>
+  <path d="M530 239 H600" class="w"/>
+  <a href="matrix_die.html"><rect x="600" y="200" width="300" height="78" rx="6" class="box matrix"/>
+  <text x="750" y="224" text-anchor="middle" class="h t-matrix">Matrix die</text>
+  <text x="750" y="244" text-anchor="middle" class="dim">switch-matrix DUT array with Kelvin sense,</text>
+  <text x="750" y="260" text-anchor="middle" class="dim">direct-pin structures, probe field, ROs</text></a>
+  <text x="920" y="232" class="dim">Not on the tester</text>
+  <text x="920" y="248" class="dim">board: 5 V I/O and</text>
+  <text x="920" y="264" class="dim">41 analog pins.</text>
+</svg>
+</div>
 
-<div class="detail">
-<h3><span class="tag ta">Region A</span>What a "site" is</h3>
-<p>A site is one device under test (DUT) plus the small switch cluster that connects it to the outside world. Sites sit on a regular grid (about 55 µm pitch), organised in columns. Each bank (A1 and A2) has roughly 1,000 site slots, about 40 rows × 25 columns.</p>
-
-<h3>How one measurement works, step by step</h3>
-<ol>
-<li><b>Address.</b> The microcontroller shifts a control word into the chip (SCLK/SDI) naming the row and column of the site to measure in bank A1 and/or A2, then pulses LATCH so the selection changes all at once.</li>
-<li><b>Connect.</b> The row decoder and column select together turn on only that site's switches. Its gate joins the bank's G_F/G_S lines, its drain joins D_F/D_S. Source and bulk are already shared by the whole bank on S_F/S_S and B_F/B_S.</li>
-<li><b>Park everything else.</b> Every other site's gate and drain are switched to VPARK_G / VPARK_D (normally 0 V), so they are all firmly off and nothing floats.</li>
-<li><b>Measure.</b> One SMU forces and senses the gate, another forces and senses the drain, and source/bulk go to ground or a third SMU. A normal Id–Vg or Id–Vd sweep runs exactly as if the device were on its own pins.</li>
-<li><b>Next.</b> Shift in the next address. One sweep takes about 1–2 s, so a full bank of about 1,000 sites takes roughly 30 minutes per test per temperature.</li>
+<!-- ============================================================ -->
+<h2 id="start">Where to start</h2>
+<ol class="start">
+  <li><b>New here:</b> read the <a href="fpga_die.html">FPGA die concept</a> first. It is the die going to the run, and it explains why a cheap tester is enough.</li>
+  <li><b>What is done:</b> see <a href="status.html">build status</a>. It has every signoff number and run, and what is left before submission.</li>
+  <li><b>The hardware that reads the die:</b> see the <a href="tester_board.html">tester board</a>. Its <a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">PLAN.md</a> has the decision log.</li>
+  <li><b>The other die:</b> see the <a href="matrix_die.html">matrix die concept</a> and its plan's decision log (<code>dies/matrix/PLAN.md</code> §10).</li>
+  <li><b>Working in the repo:</b> see the <a href="../README.md">README</a> (setup, Docker services, commands) and <code>CLAUDE.md</code> (signoff rules and gotchas already paid for).</li>
 </ol>
 
-<h3>Kelvin (force / sense) connections</h3>
-<p>Each terminal has two wires. The <b>force</b> wire carries the current; the <b>sense</b> wire carries almost none and only measures voltage. A current through the switches (a few hundred ohms) and long buses drops voltage on the force wire, but the SMU watches the sense wire and raises its output until the voltage at the device itself is correct. The switch resistance therefore drops out of the measurement. This is what makes data through switches trustworthy.</p>
+<!-- ============================================================ -->
+<h2 id="repo">The repo</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Folder</th><th>What</th><th>Read first</th></tr></thead>
+<tbody>
+<tr><td class="mono">charzlib/</td><td>Shared, die-agnostic Python: layers and rules tagged with deck rule IDs, the on-grid FET generator, switches, routing, KLayout DRC / LVS wrappers. Neither die imports from the other; shared code moves here.</td><td><a href="../README.md">README</a> (layout)</td></tr>
+<tr><td class="mono">dies/fpga/</td><td>Die 2: <code>gen/</code> (dut_band analog macro), <code>rtl/</code> + <code>tb/</code> (digital core), <code>asic/</code> (LibreLane chip), <code>sim/</code></td><td><a href="../dies/fpga/PLAN.md">PLAN.md</a></td></tr>
+<tr><td class="mono">dies/matrix/</td><td>Die 1: <code>gen/</code> (layout generators), <code>sim/</code> (switch and column studies)</td><td><a href="../dies/matrix/PLAN.md">PLAN.md</a> (§10 decisions)</td></tr>
+<tr><td class="mono">boards/</td><td>Tester PCBs, generated with KiCad 10's python on the host (not Docker). The KiCad projects are committed design files.</td><td><a href="../boards/README.md">boards/README.md</a></td></tr>
+<tr><td class="mono">docs/</td><td>These pages. Chip images come from <code>tools/render_docs.py</code> (KLayout, eda container) and board images from <code>boards/gen/board_docs.py</code> (KiCad). <code>tools/docs_nav.py</code> writes the navigation and checks every link.</td><td>this page</td></tr>
+<tr><td class="mono">tools/</td><td>The two container images (<code>eda</code>, <code>spice</code>), doc renderers, the navigation script</td><td><a href="../README.md">README</a> (setup)</td></tr>
+<tr><td class="mono">build/</td><td>Generated output, gitignored. Committed results are small summaries next to the scripts that made them.</td><td>—</td></tr>
+</tbody></table></div>
 
-<h3>T-switches and leakage</h3>
-<p>An "off" switch is not perfect: it leaks a tiny current. With hundreds of parked sites hanging on one bus, those leaks add up and can swamp the current of the one device being measured (subthreshold currents can be picoamps). Three things deal with it:</p>
-<ul>
-<li><b>T-switch:</b> two switches in series, with the middle node tied to the park voltage whenever the switch is off. Leakage from the bus has to cross two off switches, and the middle node holds the voltage across the second one near zero, so almost nothing gets through.</li>
-<li><b>Hierarchy:</b> sites connect to a column bus, and only the selected column connects to the bank bus. The bank bus sees about 25 column switches instead of about 1,000 site switches.</li>
-<li><b>Empty sites</b> (grey rows in the floorplan): sites with the full switch cluster but no device. Measuring one gives the background current of the path, which is subtracted from the real measurement.</li>
+</div>
+
+<!-- site-nav:foot (tools/docs_nav.py) -->
+<footer class="site-foot"><div class="site-foot-in">
+<div><h4>Pages</h4><ul>
+<li><a href="index.html" aria-current=page>Overview</a> <span class="muted">· What is in this repo, where each piece stands, where to start</span></li>
+<li><a href="fpga_die.html">FPGA die</a> <span class="muted">· Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester</span></li>
+<li><a href="status.html">Build status</a> <span class="muted">· Signoff numbers, every chip run, layout renders</span></li>
+<li><a href="tester_board.html">Tester board</a> <span class="muted">· One iCE40 board for COB bring-up and FPGA-die characterization</span></li>
+<li><a href="matrix_die.html">Matrix die</a> <span class="muted">· Die 1: switch-matrix DUT array, measured with bench SMUs</span></li>
+<li><a href="padring_study.html">Pad-ring study</a> <span class="muted">· What if every pad sat on one edge of the FPGA die</span></li>
+</ul></div>
+<div><h4>Plans and notes in the repo</h4><ul>
+<li><a href="../README.md">README</a> <span class="muted">· <code>README.md</code></span></li>
+<li><a href="../dies/fpga/PLAN.md">FPGA die plan</a> <span class="muted">· <code>dies/fpga/PLAN.md</code></span></li>
+<li><a href="../dies/matrix/PLAN.md">Matrix die plan</a> <span class="muted">· <code>dies/matrix/PLAN.md</code></span></li>
+<li><a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">Tester board plan</a> <span class="muted">· <code>boards/mezz70-ice40-charz-bringup/PLAN.md</code></span></li>
+<li><a href="../boards/README.md">Boards README</a> <span class="muted">· <code>boards/README.md</code></span></li>
 </ul>
-<p>Expected background at room temperature is about 1–10 pA. At 77 K and 4 K leakage falls by orders of magnitude, so the cryo data gets cleaner, not dirtier.</p>
-
-<h3>Self-test</h3>
-<p>One site per bank (magenta) holds a known resistor. Measuring it at each temperature proves that addressing, switches and buses all work before anyone trusts the transistor data. The control chain also reads back on SDO, see region D.</p>
-
-<h3>Limits of region A</h3>
-<ul>
-<li><b>Voltage:</b> 0–5 V. The switches are 6 V thick-oxide devices driven from 5 V logic. Full 6 V testing of 6 V devices happens in regions B and C.</li>
-<li><b>Current:</b> about 10 mA per site. The force switches are sized for it; bigger devices go to region B.</li>
-<li><b>Very low currents:</b> below about 10 pA at room temperature, trust region B/C data more.</li>
-</ul>
-
-<h3>Draft allocation of sites</h3>
-<p>"W×L grid" means every combination of the listed widths and lengths. "Matched arrays" are many identical copies of one geometry, used to measure random variation between supposedly identical transistors (mismatch). The numbers are a starting point; there is spare room.</p>
-<div class="tw"><table>
-<tr><th>Bank</th><th>Group</th><th>Geometries</th><th class="n">Copies</th><th class="n">Sites</th></tr>
-<tr><td>A1</td><td>nfet_03v3 grid</td><td>W {0.22, 0.5, 1, 2, 5, 10} × L {0.28, 0.35, 0.5, 1, 2, 5, 10, 20} µm = 48</td><td class="n">4</td><td class="n">192</td></tr>
-<tr><td>A1</td><td>nfet_03v3 matched</td><td>3 geometries (min, 1/1, 10/1 µm)</td><td class="n">64</td><td class="n">192</td></tr>
-<tr><td>A1</td><td>nfet_06v0 grid</td><td>W {0.3, 1, 2, 5, 10} × L {0.7, 1, 2, 5, 10, 20} = 30</td><td class="n">4</td><td class="n">120</td></tr>
-<tr><td>A1</td><td>nfet_06v0 matched</td><td>2 geometries</td><td class="n">64</td><td class="n">128</td></tr>
-<tr><td>A1</td><td>nfet_06v0_nvt (native)</td><td>W {1, 5, 10} × L {1.8, 3, 5, 10, 20} = 15</td><td class="n">2</td><td class="n">30</td></tr>
-<tr><td>A1</td><td>Poly / diffusion / well resistors (Kelvin)</td><td>10 types × 3 widths = 30</td><td class="n">2</td><td class="n">60</td></tr>
-<tr><td>A2</td><td>pfet_03v3 grid</td><td>same 48 as nfet_03v3</td><td class="n">4</td><td class="n">192</td></tr>
-<tr><td>A2</td><td>pfet_03v3 matched</td><td>3 geometries</td><td class="n">64</td><td class="n">192</td></tr>
-<tr><td>A2</td><td>pfet_06v0 grid</td><td>W {0.3, 1, 2, 5, 10} × L {0.5, 0.7, 1, 2, 5, 10, 20} = 35</td><td class="n">4</td><td class="n">140</td></tr>
-<tr><td>A2</td><td>pfet_06v0 matched</td><td>2 geometries</td><td class="n">64</td><td class="n">128</td></tr>
-<tr><td>A2</td><td>Metal line resistance</td><td>M1–M5 × widths {min, 2×, 10×}, Kelvin</td><td class="n">2</td><td class="n">30</td></tr>
-<tr><td>A2</td><td>Contact and via chains</td><td>contact to poly/N+/P+, via1–via4, ~100–1,000 links each</td><td class="n">2</td><td class="n">28</td></tr>
-<tr><td>both</td><td>Empty sites + known-R sites</td><td>one empty row per group, one known-R per bank</td><td class="n">–</td><td class="n">~100</td></tr>
-<tr class="sum"><td colspan="4">Total (of ~2,000 slots across both banks)</td><td class="n">~1,530</td></tr>
-</table></div>
-<p>Resistors and chains use the site the same way a transistor does: one end on the drain force/sense switches, the other end on the bank's shared source force/sense lines, giving a full 4-wire measurement. Minimum lengths and widths above are from memory of the GF180MCU design rules and will be checked against the PDK.</p>
-</div>
-
-
-<h2 id="probe">Region C · probe lands</h2>
-<p class="note">Drawn at 1 px = 1 µm. Each device gets its own G/D/S/B row of pads, with the device in the 70 µm strip below. Small gates carry a minimum-size N+/P-sub antenna diode (magenta). One diode-only pad per die lets that diode's leakage be measured and subtracted. Compare MPW-5: 40 µm pads on a 60 × 80 µm grid, built for a probe card that doesn't exist here.</p>
-<div class="panel"><svg viewBox="0 0 800 360" role="img" aria-label="Manual probe lands">
-<defs><marker id="arr2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrh"/></marker></defs>
-<rect class="ppad" x="60" y="70" width="80" height="80"/>
-<text class="t padn" x="100" y="116" text-anchor="middle">G1</text>
-<rect class="ppad" x="210" y="70" width="80" height="80"/>
-<text class="t padn" x="250" y="116" text-anchor="middle">D1</text>
-<rect class="ppad" x="360" y="70" width="80" height="80"/>
-<text class="t padn" x="400" y="116" text-anchor="middle">S1</text>
-<rect class="ppad" x="510" y="70" width="80" height="80"/>
-<text class="t padn" x="550" y="116" text-anchor="middle">B1</text>
-<rect class="ppad" x="60" y="220" width="80" height="80"/>
-<text class="t padn" x="100" y="266" text-anchor="middle">G2</text>
-<rect class="ppad" x="210" y="220" width="80" height="80"/>
-<text class="t padn" x="250" y="266" text-anchor="middle">D2</text>
-<rect class="ppad" x="360" y="220" width="80" height="80"/>
-<text class="t padn" x="400" y="266" text-anchor="middle">S2</text>
-<rect class="ppad" x="510" y="220" width="80" height="80"/>
-<text class="t padn" x="550" y="266" text-anchor="middle">B2</text>
-<rect class="dut" x="285" y="165" width="80" height="40" rx="5"/>
-<text class="t" x="325" y="191" text-anchor="middle">DUT1</text>
-<polyline class="w thin" points="100,150 100,185 295,185 295,185"/>
-<polyline class="w thin" points="250,150 250,159 315,159 315,165"/>
-<polyline class="w thin" points="400,150 400,159 335,159 335,165"/>
-<polyline class="w thin" points="550,150 550,185 355,185 355,185"/>
-<path class="diode" d="M155,155 l14,0 l-7,11 z M155,166 l14,0"/>
-<rect class="dut" x="285" y="315" width="80" height="40" rx="5"/>
-<text class="t" x="325" y="341" text-anchor="middle">DUT2</text>
-<polyline class="w thin" points="100,300 100,335 295,335 295,335"/>
-<polyline class="w thin" points="250,300 250,309 315,309 315,315"/>
-<polyline class="w thin" points="400,300 400,309 335,309 335,315"/>
-<polyline class="w thin" points="550,300 550,335 355,335 355,335"/>
-<path class="diode" d="M155,305 l14,0 l-7,11 z M155,316 l14,0"/>
-<rect class="ppad ref" x="660" y="70" width="80" height="80"/>
-<text class="t padn" x="700" y="116" text-anchor="middle">Dref</text>
-<text class="t dim" x="700" y="172" text-anchor="middle">diode-only pad</text>
-<text class="t dim" x="700" y="190" text-anchor="middle">(leakage subtract)</text>
-<line class="needle" x1="40" y1="8" x2="100" y2="110"/>
-<line class="needle" x1="190" y1="8" x2="250" y2="110"/>
-<line class="needle" x1="460" y1="8" x2="400" y2="110"/>
-<line class="needle" x1="610" y1="8" x2="550" y2="110"/>
-<line class="dimln" x1="60" y1="388" x2="140" y2="388" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
-<text class="t dim" x="100" y="382" text-anchor="middle">80 µm</text>
-<line class="dimln" x1="210" y1="388" x2="360" y2="388" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
-<text class="t dim" x="285" y="382" text-anchor="middle">150 µm pitch</text>
-<line class="dimln" x1="35" y1="150" x2="35" y2="220" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
-<text class="t dim" x="28" y="185" text-anchor="middle" transform="rotate(-90 28 185)">70 µm strip</text>
-</svg></div>
-
-<div class="detail">
-<h3><span class="tag tc">Region C</span>Why 80 µm pads on a 150 µm grid</h3>
-<p>The MPW-5 tile used 40 µm pads on a 60 × 80 µm grid. That density only works with a custom multi-needle probe card that lands on a whole row at once. Without one, each needle is placed by hand with a micromanipulator under a microscope. 80 µm pads are easy targets for standard tungsten needles, and 150 µm spacing leaves room for four manipulators to come in from different sides without hitting each other. This works on any manual probe station, room temperature or cryogenic.</p>
-
-<h3>What is in the field (draft, 10 structures × 4 pads + 1 reference)</h3>
-<div class="tw"><table>
-<tr><th>#</th><th>Structure</th><th>Pads</th><th>Why it is here and not in A</th></tr>
-<tr><td>1</td><td>nfet_03v3, Lmin, isolated</td><td>G D S B</td><td>Same geometry as array/B sites: the "no switches, no package" reference</td></tr>
-<tr><td>2</td><td>pfet_03v3, Lmin, isolated</td><td>G D S B</td><td>Same, for p-type</td></tr>
-<tr><td>3</td><td>nfet_03v3, L = 10 µm</td><td>G D S B</td><td>Long-channel reference for mobility extraction</td></tr>
-<tr><td>4</td><td>nfet_06v0, Lmin</td><td>G D S B</td><td>Full 0–6 V range (region A stops at 5 V)</td></tr>
-<tr><td>5</td><td>pfet_06v0, Lmin</td><td>G D S B</td><td>Same, for p-type</td></tr>
-<tr><td>6</td><td>nfet_06v0_nvt</td><td>G D S B</td><td>Native device with Vt ≈ 0 V; independent body bias</td></tr>
-<tr><td>7</td><td>nfet_10v0_asym (LDMOS)</td><td>G D S B</td><td>10 V drain is beyond anything the switches or the 5 V frame can carry</td></tr>
-<tr><td>8</td><td>pfet_10v0_asym (LDMOS)</td><td>G D S B</td><td>Same</td></tr>
-<tr><td>9</td><td>vnpn BJT</td><td>E B C Sub</td><td>All four terminals independent</td></tr>
-<tr><td>10</td><td>Kelvin poly resistor</td><td>F+ S+ S− F−</td><td>Calibration resistor for the needle setup itself</td></tr>
-<tr><td>–</td><td>Diode-only pad (Dref)</td><td>1</td><td>Measures the gate-protection diode's leakage so it can be subtracted</td></tr>
-</table></div>
-
-<h3>"Isolated" means every terminal is independent</h3>
-<p>In region A the source and bulk are shared by a whole bank. Here every terminal has its own pad, so we can sweep the body voltage (body effect), measure source and drain junction leakage separately, and swap source and drain to check symmetry.</p>
-
-<h3>The magenta diode on each gate</h3>
-<p>While the chip is made, each metal layer is etched with a plasma that charges any large piece of metal. A big pad attached to a tiny gate can collect enough charge to damage the gate oxide before the chip is finished (the "antenna effect"). A tiny diode from the gate to the substrate gives that charge a harmless path out. During measurement it is reverse-biased and leaks only femtoamps. The rule that comes with it: <b>keep these gates above about −0.3 V relative to the substrate</b>, or the diode turns on. Normal measurements never do this, including pfets, which are measured with source and well at +VDD and the gate swept from 0 up.</p>
-</div>
-
-
-<h2 id="regions">Regions B &amp; D in detail</h2>
-<p class="note">Direct-pin structures, ring oscillators, CBCM capacitance cells, and the control logic that drives everything.</p>
-
-<div class="detail">
-<h3><span class="tag tb">Region B</span>Direct-pin structures: how the 23 pins are used</h3>
-<p>These structures are wired straight to frame pads: no switches, no address. They exist for measurements where even a well-behaved switch would get in the way, like femtoamp diode leakage and large-capacitance CV. They also give the "truth" that region A is compared against.</p>
-<div class="tw"><table>
-<tr><th>Structure</th><th class="n">Pins</th><th>Notes</th></tr>
-<tr><td>Thermometer: vpnp diode</td><td class="n">2</td><td>Emitter force and sense. Forward voltage changes about −2 mV/K, accurate down to roughly 20 K</td></tr>
-<tr><td>Thermometer: Metal1 serpentine, 4-wire</td><td class="n">4</td><td>Metal resistance falls steadily with temperature; used where the diode stops being useful</td></tr>
-<tr><td>Reference nfet_03v3 + pfet_03v3 (Lmin)</td><td class="n">4</td><td>G and D each. Same geometry as array sites</td></tr>
-<tr><td>Reference nfet_06v0 + pfet_06v0 (Lmin)</td><td class="n">4</td><td>G and D each, full 0–6 V range</td></tr>
-<tr><td>Reference source/bulk, n side and p side</td><td class="n">2</td><td>Shared by the reference FETs</td></tr>
-<tr><td>Large MOS caps, nmos + pmos 3V3 (≈100 × 100 µm, ≈40 pF)</td><td class="n">2</td><td>Big enough for an LCR meter through the package; the other plate is substrate / n-well</td></tr>
-<tr><td>Diode pair: area + perimeter (nd2ps)</td><td class="n">2</td><td>Reverse leakage at the femtoamp level</td></tr>
-<tr><td>vpnp BJT 10 × 10 µm</td><td class="n">2</td><td>Emitter and base; collector is the substrate</td></tr>
-<tr><td>Open pad (bonded, connected to nothing)</td><td class="n">1</td><td>Measures package and board leakage and capacitance, to subtract from everything else</td></tr>
-<tr class="sum"><td>Total</td><td class="n">23</td><td></td></tr>
-</table></div>
-<p>The on-die thermometers matter more than they look. In a cryostat the cold stage is not the chip, and a chip running ROs or switching current can be several kelvin warmer than the sensor on the board. Reading temperature on the die itself takes that error out.</p>
-
-<h3><span class="tag td">Region D</span>Ring oscillators</h3>
-<p>A ring oscillator is an odd number of inverters in a loop. It oscillates at a frequency set purely by how fast each gate switches, so measuring the frequency gives the gate delay with nothing but a frequency counter. Each RO here follows the MPW-5 / cryo-gen design: an enable NAND, a chain of inverters, and a divider (÷2<sup>k</sup>) that slows the output below about 10 MHz so it survives the package, cables and cryostat wiring.</p>
-<div class="tw"><table>
-<tr><th>RO</th><th>Cells</th><th>Supply pin</th><th>What it shows</th></tr>
-<tr><td>7t inv</td><td>gf180mcu_fd_sc_mcu7t5v0 inverters</td><td>RO_VDD0</td><td>Gate delay of the dense 7-track library</td></tr>
-<tr><td>7t wire</td><td>same, with a long Metal2/3 wire between stages</td><td>RO_VDD0</td><td>Interconnect delay; metal resistance drops a lot at cryo, so this RO speeds up differently</td></tr>
-<tr><td>9t inv</td><td>gf180mcu_fd_sc_mcu9t5v0 inverters</td><td>RO_VDD1</td><td>Gate delay of the 9-track library</td></tr>
-<tr><td>9t FO4</td><td>same, each stage driving 4 loads</td><td>RO_VDD1</td><td>"FO4 delay", the standard speed figure used to compare processes</td></tr>
-<tr><td>osu 9T</td><td>gf180mcu_osu_sc 9-track (3.3 V)</td><td>RO_VDD2</td><td>Open-source library comparison</td></tr>
-<tr><td>osu 12T</td><td>gf180mcu_osu_sc 12-track (3.3 V)</td><td>RO_VDD3</td><td>Same</td></tr>
-</table></div>
-<p>Each library has its own supply pin, so its supply can be swept (for example 1.8 V up to its rated 3.3 V or 5 V) and its current measured on its own. Frequency gives delay per stage = 1 / (2 · N · f). Current divided by frequency gives energy per transition. Each RO is enabled from the scan chain, and a small digital mux sends any two of them to RO_OUT0 and RO_OUT1.</p>
-
-<h3><span class="tag td">Region D</span>CBCM: measuring femtofarads with a DC ammeter</h3>
-<p>Charge-Based Capacitance Measurement uses two identical tiny inverter-like circuits. One drives the capacitor under test; the other drives nothing (the reference). Two non-overlapping clocks (φ1, φ2) charge and discharge both, over and over. Each cycle the test branch draws a little extra charge, C·V, from its supply, so its average current is higher by C·V·f. Measure the two supply currents (I1 and I2) with SMUs and</p>
-<p style="text-align:center;font-family:var(--mono);color:var(--text-high)">C = (I2 − I1) / (V · f)</p>
-<p>This reaches sub-femtofarad resolution with ordinary DC instruments, so it works through the package where an LCR meter would only see cable capacitance. Draft cell list, selected from the scan chain:</p>
-<ul>
-<li>Gate overlap / fringe capacitance for nfet/pfet 3V3 and 6V0 (finger structures, like MPW-5's "moscapovl").</li>
-<li>Metal coupling: M1–M1 comb, M1–M2, M2–M3, M3–M4, M4–M5 crossovers, poly–M1. These are the parasitics every layout extraction relies on.</li>
-<li>Optional: a few small MIM perimeter cells (main MIM data comes from RLCM).</li>
-<li>One empty cell, to measure the offset between the two branches.</li>
-</ul>
-
-<h3><span class="tag tx">Region D</span>Control logic: scan chain and address decoder</h3>
-<p>Everything selectable on the chip is set by one long shift register, loaded serially from a microcontroller:</p>
-<div class="tw"><table>
-<tr><th>Field (draft)</th><th class="n">Bits</th><th>Purpose</th></tr>
-<tr><td>A1 row, column, enable</td><td class="n">6 + 5 + 1</td><td>Which site bank A1 connects (up to 64 × 32)</td></tr>
-<tr><td>A2 row, column, enable</td><td class="n">6 + 5 + 1</td><td>Same for bank A2</td></tr>
-<tr><td>RO enables</td><td class="n">6</td><td>Turn each ring oscillator on or off</td></tr>
-<tr><td>RO_OUT0 / RO_OUT1 select</td><td class="n">3 + 3</td><td>Which RO goes to each output pin</td></tr>
-<tr><td>CBCM select</td><td class="n">4</td><td>Which capacitance cell is active</td></tr>
-<tr><td>Test modes</td><td class="n">2</td><td>"all parked" (nothing selected) and loopback</td></tr>
-<tr class="sum"><td>Total</td><td class="n">42</td><td></td></tr>
-</table></div>
-<ol>
-<li><b>Shift:</b> clock 42 bits in on SDI with SCLK. The outputs don't change yet, so nothing glitches while bits move through.</li>
-<li><b>Verify:</b> the previous word comes out on SDO as the new one goes in. Comparing it with what was sent proves the chain works, which matters at 4 K where it has never been characterised.</li>
-<li><b>Apply:</b> pulse LATCH and the whole word takes effect at once.</li>
-<li><b>Reset:</b> RSTn returns everything to a safe state: all sites parked, all ROs off.</li>
-</ol>
-<p>The logic is built only from transistors and metal, with no resistors or BJTs, because those change drastically at cryo temperatures. It runs slowly (≤1 MHz, ≤100 kHz at 4 K), since speed doesn't matter here and margin does.</p>
-</div>
-
-
-<h2 id="tests">Test features</h2>
-<div class="cards">
-  <div class="card ca"><div class="k">Transistors</div><h3>nfet/pfet 3V3 · 6V0 · NVT · LDMOS</h3>
-    <ul><li>Id–Vg (linear and saturation), Id–Vd families, gate leakage</li><li>Vt, subthreshold slope, DIBL, mobility, mismatch (Pelgrom)</li></ul></div>
-  <div class="card cb"><div class="k">Passives</div><h3>Resistors · line &amp; via chains</h3>
-    <ul><li>poly / diffusion / well R, Kelvin, R vs T</li><li>M1–M5 lines, contact and via1–4 chains, Greek cross</li></ul></div>
-  <div class="card cc"><div class="k">Junctions</div><h3>Diodes · BJTs</h3>
-    <ul><li>Area/perimeter diode pairs of every junction type, plus Schottky</li><li>vpnp/vnpn Gummel plots and β vs T</li></ul></div>
-  <div class="card cd"><div class="k">Capacitance &amp; speed</div><h3>MOS caps · CBCM · ROs</h3>
-    <ul><li>Large MOS caps by LCR; finger/overlap caps by CBCM</li><li>RO frequency and current vs VDD per library</li><li>MIM: skipped, RLCM covers it</li></ul></div>
-</div>
-
-<div class="detail">
-<h3>What each test is, and what it tells us</h3>
-<div class="tw"><table>
-<tr><th>Test</th><th>How</th><th>What we learn</th></tr>
-<tr><td><b>Id–Vg, linear</b></td><td>Drain at a small fixed voltage (≈0.1 V), sweep the gate</td><td>Threshold voltage (Vt), carrier mobility, and how sharply the transistor turns on (subthreshold slope, in mV per decade of current)</td></tr>
-<tr><td><b>Id–Vg, saturation</b></td><td>Drain at full VDD, sweep the gate</td><td>On-current, off-current, and DIBL: how much Vt drops when the drain is high</td></tr>
-<tr><td><b>Id–Vd family</b></td><td>Step the gate, sweep the drain</td><td>Output resistance (gain for analog design), saturation behaviour, and the "kink" that appears at cryo temperatures</td></tr>
-<tr><td><b>Gate leakage</b></td><td>Current into the gate vs gate voltage</td><td>Oxide quality; sets the floor for sample-and-hold circuits</td></tr>
-<tr><td><b>Body effect</b></td><td>Repeat Id–Vg at several bulk voltages (B and C structures)</td><td>How Vt shifts with source-to-body voltage</td></tr>
-<tr><td><b>Mismatch</b></td><td>Same test on 64 identical copies; plot ΔVt spread vs 1/√(W·L)</td><td>The Pelgrom coefficient: the number designers use to size matched transistor pairs</td></tr>
-<tr><td><b>Resistors</b></td><td>4-wire R at each temperature</td><td>Sheet resistance and temperature coefficient for every resistor type; shows "freeze-out" at cryo</td></tr>
-<tr><td><b>Lines and via chains</b></td><td>4-wire R</td><td>Metal sheet resistance, contact and via resistance, and opens (a broken chain) as a basic yield check</td></tr>
-<tr><td><b>Diodes</b></td><td>Forward and reverse I–V on area/perimeter pairs</td><td>Ideality and saturation current; comparing a square diode with a long thin one splits leakage into an area part and an edge part</td></tr>
-<tr><td><b>BJTs</b></td><td>Gummel plot: Ic and Ib vs Vbe</td><td>Current gain β, and Vbe vs temperature, which bandgap voltage references depend on</td></tr>
-<tr><td><b>MOS capacitors</b></td><td>LCR meter, C vs V at ~100 kHz</td><td>Oxide thickness, flat-band voltage, overlap capacitance</td></tr>
-<tr><td><b>CBCM</b></td><td>Two clocks in, compare two DC currents</td><td>Femtofarad-level capacitances: gate overlap, metal-to-metal coupling</td></tr>
-<tr><td><b>Ring oscillators</b></td><td>Frequency and supply current vs VDD</td><td>Delay per logic gate and energy per switching event, for each std-cell library at each temperature</td></tr>
-</table></div>
-<p>Every test runs at <b>300 K</b> first, where results can be compared directly with the existing GF180MCU simulation models, then at <b>77 K</b> (liquid nitrogen) and <b>4 K</b> (liquid helium), where no models exist yet. Producing that cryo data is the main point of the chip.</p>
-</div>
-
-
-<h2 id="bench">Bench setup</h2>
-<p class="note">No probe card needed: the packaged part sits on the wafer.space chip-on-board board, and everything runs from ordinary lab instruments.</p>
-<div class="panel"><svg viewBox="0 0 800 210" role="img" aria-label="Bench setup">
-  <defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrh"/></marker></defs>
-  <rect class="cryo" x="10" y="20" width="250" height="170" rx="14"/>
-  <text class="t dim" x="135" y="44" text-anchor="middle">cryostat / LN₂ / LHe dip</text>
-  <text class="t dim" x="135" y="180" text-anchor="middle">300 K → 77 K → 4 K</text>
-  <rect class="sbox" x="40" y="65" width="190" height="90" rx="8"/>
-  <rect class="chip" x="105" y="85" width="40" height="50" rx="3"/>
-  <text class="t" x="190" y="105" text-anchor="middle">CoB</text><text class="t dim" x="190" y="125" text-anchor="middle">board</text>
-  <line class="w" x1="260" y1="110" x2="320" y2="110" marker-end="url(#arr3)"/>
-  <rect class="sbox swbox" x="325" y="55" width="180" height="110" rx="8"/>
-  <text class="t" x="415" y="85" text-anchor="middle">adapter PCB</text>
-  <text class="t dim" x="415" y="108" text-anchor="middle">4 Kelvin pairs, triax</text>
-  <text class="t dim" x="415" y="128" text-anchor="middle">guarded · thermo socket</text>
-  <line class="w" x1="505" y1="80" x2="580" y2="35" marker-end="url(#arr3)"/>
-  <line class="w" x1="505" y1="105" x2="580" y2="90" marker-end="url(#arr3)"/>
-  <line class="w" x1="505" y1="125" x2="580" y2="140" marker-end="url(#arr3)"/>
-  <line class="w" x1="505" y1="150" x2="580" y2="190" marker-end="url(#arr3)"/>
-  <rect class="sbox inst" x="585" y="15" width="200" height="38" rx="6"/><text class="t" x="685" y="39" text-anchor="middle">SMU × 2–4</text>
-  <rect class="sbox inst" x="585" y="70" width="200" height="38" rx="6"/><text class="t" x="685" y="94" text-anchor="middle">MCU · SPI scan chain</text>
-  <rect class="sbox inst" x="585" y="122" width="200" height="38" rx="6"/><text class="t" x="685" y="146" text-anchor="middle">LCR meter</text>
-  <rect class="sbox inst" x="585" y="172" width="200" height="34" rx="6"/><text class="t" x="685" y="194" text-anchor="middle">freq counter / scope</text>
-</svg></div>
-
-<div class="detail">
-<h3>The pieces</h3>
-<ul>
-<li><b>CoB board:</b> the wafer.space chip-on-board PCB. The die is glued and wire-bonded directly to it, so there is no separate package.</li>
-<li><b>Adapter PCB</b> (we design it): mates with the CoB board and fans the important signals out to good connectors. The 4 Kelvin pairs per channel run on guarded/triax lines so cable leakage doesn't spoil picoamp readings. It also holds a socket for a calibrated commercial temperature sensor, to cross-check the on-die thermometers.</li>
-<li><b>SMUs × 2–4</b> (source-measure units): each can force a voltage and measure a current, or the reverse, with remote sense. Two is the minimum (gate + drain); a third and fourth add source/bulk or the CBCM currents. Any Keithley 24xx/26xx, Keysight B29xx or similar works.</li>
-<li><b>MCU:</b> any small microcontroller board (RP2040-class) that clocks the 42-bit control word in and reads SDO back, commanded by the same Python script that runs the SMUs.</li>
-<li><b>LCR meter:</b> for the large MOS caps in region B.</li>
-<li><b>Frequency counter or oscilloscope:</b> for RO_OUT0/1.</li>
-</ul>
-
-<h3>Temperature steps</h3>
-<ol>
-<li><b>300 K, on the bench.</b> Everything first, and compared against the GF180MCU simulation models. If something disagrees here, it's our setup, not physics.</li>
-<li><b>77 K.</b> The board dipped in liquid nitrogen, or in a cryostat.</li>
-<li><b>4 K.</b> A liquid-helium dip-stick or a closed-cycle cryocooler.</li>
-<li><b>Optional hot point (~125 °C)</b> on a hotplate or thermal chuck.</li>
-</ol>
-<p>At each temperature the run starts with the self-tests: SDO loopback, then the known-resistor sites, then the thermometers. Only then does the main sweep start. All data is saved with the same file-naming scheme as Google's sky130 raw-data repository, so existing analysis notebooks work on GF180 data unchanged.</p>
-</div>
-
-
-<h2 id="pads">Signal pad budget (56)</h2>
-<div class="panel"><table>
-<tr><th>Function</th><th style="text-align:right">Pins</th></tr>
-<tr><td><span class="sw k-a1"></span>Channel A1 — G, D, S, B × force/sense</td><td class="n">8</td></tr>
-<tr><td><span class="sw k-a2"></span>Channel A2 — G, D, S, B × force/sense</td><td class="n">8</td></tr>
-<tr><td><span class="sw k-vp"></span>VPARK_G, VPARK_D</td><td class="n">2</td></tr>
-<tr><td><span class="sw k-ctl"></span>SCLK, SDI, SDO, LATCH, RSTn</td><td class="n">5</td></tr>
-<tr><td><span class="sw k-ro"></span>RO outputs (2) + RO supplies (4)</td><td class="n">6</td></tr>
-<tr><td><span class="sw k-cb"></span>CBCM φ1, φ2, I1, I2</td><td class="n">4</td></tr>
-<tr><td><span class="sw k-b"></span>Region B direct structures, including thermometers</td><td class="n">23</td></tr>
-</table></div>
-
-<div class="detail">
-<p>The full slot has 74 frame pads: 56 signal and 18 power. The table above shows the 56 signal pads. Region B's 23 are itemised under <a href="#regions" style="color:var(--c-b)">Regions B and D</a>. The 18 power pads are spread evenly around the ring (grey in the floorplan) so every side has a low-resistance supply and ground for the logic and switch drivers.</p>
-<p>Region C uses no frame pads at all: its structures are reached only by needles. Channels A1 and A2 sit on opposite sides of the die, next to their banks, to keep the bus wires short.</p>
-</div>
-
-
-<footer>Generated concept page · palette from evezor_ide <code>style.css</code> · not to scale except the probe-lands drawing</footer>
-</div>
+<p class="muted" style="margin:12px 0 0">Navigation written by <code>tools/docs_nav.py</code>. Click an image to enlarge it.</p></div>
+</div></footer>
+<script>
+(function(){
+  var IMG=/\.(png|jpe?g|svg|webp|gif)$/i, d=null;
+  function open(a){
+    if(!d){
+      d=document.createElement('dialog');d.className='site-lb';
+      d.innerHTML='<img alt=""><div class="lb-bar"><span class="lb-cap"></span>'+
+        '<a target="_blank" rel="noopener">full size ↗</a><button type="button">close</button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click',function(e){if(e.target===d||e.target.tagName==='BUTTON')d.close();});
+    }
+    var img=d.querySelector('img'), fig=a.closest('figure'), cap=fig&&fig.querySelector('figcaption');
+    var inner=a.querySelector('img');
+    img.src=a.getAttribute('href');img.alt=inner?inner.alt:'';
+    img.className=/\.svg$/i.test(a.getAttribute('href'))?'paper':'';
+    d.querySelector('.lb-cap').textContent=cap?cap.textContent:(inner?inner.alt:'');
+    d.querySelector('.lb-bar a').href=a.getAttribute('href');
+    d.showModal();
+  }
+  document.addEventListener('click',function(e){
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||!a.querySelector('img')||!IMG.test(a.getAttribute('href').split('#')[0])||!window.HTMLDialogElement)return;
+    e.preventDefault();open(a);
+  });
+})();
+</script>
+<!-- /site-nav:foot -->
 </body>
 </html>

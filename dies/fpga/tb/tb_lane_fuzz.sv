@@ -2,40 +2,79 @@
 // at random every few cycles (much faster than SPI can), for many cycles. Checks on every
 // clk cycle that the hard interlocks hold whatever the inputs do:
 //   PRE & FSEL never 1; PRE/PREB, FSEL/FSELB, SSEL/SSELB complementary;
-//   ROW/COL one-hot-or-zero and driven together; >= 2 all-zero cycles before any site
+//   every select group (v1 ROW/COL, v2 RA/RB/CA/CB) one-hot-or-zero and all driven
+//   together; >= 2 all-zero cycles before any site
 //   is driven; PRE rises only after FSEL has been 0 for >= 2 cycles and vice versa;
 //   the SINGLE trip pulse rises only on a clk edge (except in the timestep where the
 //   mode itself is rewritten: the lane-signal mux switching, a reconfiguration artefact).
 // Reset is asserted asynchronously and released just after a clk edge, as the reset
 // synchronizer in chip_core does; cycles in reset count as "off" for break-before-make.
+// -DFUZZ_SITE (with the v2/v3 crossbar build): the engine runs as a switched-site lane
+// (SITE = 1, PLAN.md F16): groups ROW[XB_SITE_ROWS], COL[2], and the rest of the bus stays 0.
 // Prints "TB_SUMMARY pass=<n> fail=<n>".
 `timescale 1ns/1ps
 `default_nettype none
+`include "fpga_defines.vh"
 
 module tb_lane_fuzz;
-    localparam R = 32;
+    localparam R = `ROWS_PER_LANE;
+    localparam SW = `LANE_SEL_W;
     localparam integer CYCLES = 200000;
 
     reg clk = 1'b0, rst_n = 1'b0;
     always #20 clk = ~clk;
 
-    reg  [4:0] row; reg col, sel, pol, fsel, ssel, cen; reg [1:0] mode; reg [7:0] tpre;
+    reg  [7:0] row; reg [5:0] col; reg sel, pol, fsel, ssel, cen; reg [1:0] mode; reg [7:0] tpre;
     reg  restart = 0, sync_pulse = 0, clr_done = 0, cmp = 0;
-    wire [R-1:0] row_oh; wire [1:0] col_oh;
+    wire [SW-1:0] sel_oh;
     wire w_fsel, w_fselb, w_ssel, w_sselb, w_pre, w_preb, w_cen, sig, single, armed, busy, done;
 
-    fc_lane_engine #(.R(R), .BBM(2)) dut (
+`ifdef FUZZ_SITE
+    localparam SITE = 1;
+`else
+    localparam SITE = 0;
+`endif
+    fc_lane_engine #(.R(R), .BBM(2), .SW(SW), .SITE(SITE)) dut (
         .clk(clk), .rst_n(rst_n),
         .cfg_row(row), .cfg_col(col), .cfg_sel(sel), .cfg_pol(pol), .cfg_mode(mode),
         .cfg_fsel(fsel), .cfg_ssel(ssel), .cfg_cen(cen), .cfg_tpre(tpre),
         .restart(restart), .sync_pulse(sync_pulse), .clr_done(clr_done), .cmp(cmp),
-        .row_oh(row_oh), .col_oh(col_oh), .fsel(w_fsel), .fselb(w_fselb),
+        .sel_oh(sel_oh), .fsel(w_fsel), .fselb(w_fselb),
         .ssel(w_ssel), .sselb(w_sselb), .pre(w_pre), .preb(w_preb), .cen(w_cen),
         .sig(sig), .single(single), .armed(armed), .busy(busy), .done(done));
 
     integer viol = 0, n_rel = 0, n_trip = 0, n_tgl = 0, n_site = 0, n_pre_on = 0, n_fsel_on = 0;
-    integer site_zero = 0, pre_zero = 0, fsel_zero = 0, cyc, ones, r;
-    reg [R+1:0] site_prev = 0;
+    integer site_zero = 0, pre_zero = 0, fsel_zero = 0, cyc;
+    reg [SW-1:0] site_prev = 0;
+
+    // 0: all groups zero; 1: every group exactly one-hot; 2: anything else
+    function integer sel_state(input [SW-1:0] v);
+        integer q, base, g, n, n_one, n_zero;
+        integer gw [0:3];
+        begin
+`ifdef FUZZ_SITE
+            gw[0] = `XB_SITE_ROWS; gw[1] = 2; gw[2] = 0; gw[3] = 0;
+            n = 2;
+`elsif DUT_BAND_XBAR
+            gw[0] = `XB_NA; gw[1] = `XB_NB; gw[2] = `XB_NCA; gw[3] = `XB_NCB;
+            n = 4;
+`else
+            gw[0] = R; gw[1] = 2; gw[2] = 0; gw[3] = 0;
+            n = 2;
+`endif
+            base = 0; n_one = 0; n_zero = 0;
+            for (g = 0; g < n; g = g + 1) begin
+                q = 0;
+                for (integer b = 0; b < gw[g]; b = b + 1) q = q + v[base + b];
+                if (q == 1) n_one = n_one + 1;
+                if (q == 0) n_zero = n_zero + 1;
+                base = base + gw[g];
+            end
+            q = 0;
+            for (integer b = base; b < SW; b = b + 1) q = q + v[b];   // bits past the groups
+            sel_state = (q != 0) ? 2 : (n_zero == n) ? 0 : (n_one == n) ? 1 : 2;
+        end
+    endfunction
     reg pre_prev = 0, fsel_prev = 0, sig_prev = 0, tgl_prev = 0;
     real t_cfg = -1.0;
 
@@ -65,9 +104,13 @@ module tb_lane_fuzz;
                 7: restart = 1;
                 default: ;
             endcase
+`ifdef FUZZ_SITE
+            // mostly valid site addresses (rows 0..33, columns 0..1), some just out of range
+            if (($urandom % 8) != 0) begin row = row % 40; col = col % 3; end
+`endif
             if (cyc % 50000 == 25000) begin                   // an asynchronous reset now and then
                 #3 rst_n = 0; #1;
-                if (w_pre | w_fsel | w_ssel | w_cen | (|row_oh) | (|col_oh) | sig)
+                if (w_pre | w_fsel | w_ssel | w_cen | (|sel_oh) | sig)
                     err("outputs not off 1 ns after async reset");
                 @(posedge clk); @(posedge clk); #1 rst_n = 1;
             end
@@ -96,7 +139,7 @@ module tb_lane_fuzz;
     end
 
     always @(negedge clk) if (!rst_n) begin
-        if (w_pre | w_fsel | w_ssel | w_cen | (|row_oh) | (|col_oh)) err("outputs on during reset");
+        if (w_pre | w_fsel | w_ssel | w_cen | (|sel_oh)) err("outputs on during reset");
         site_zero = site_zero + 1; pre_zero = pre_zero + 1; fsel_zero = fsel_zero + 1;
         site_prev = 0; pre_prev = 0; fsel_prev = 0;
     end else begin
@@ -104,18 +147,15 @@ module tb_lane_fuzz;
         if (w_fsel !== ~w_fselb) err("FSEL/FSELB");
         if (w_ssel !== ~w_sselb) err("SSEL/SSELB");
         if (w_pre & w_fsel)      err("PRE and FSEL both on");
-        ones = 0;
-        for (r = 0; r < R; r = r + 1) ones = ones + row_oh[r];
-        if (ones > 1 || (col_oh == 2'b11)) err("not one-hot");
-        if (ones != (col_oh[0] + col_oh[1])) err("ROW/COL not driven together");
-        if ({row_oh, col_oh} != 0) begin
+        if (sel_state(sel_oh) == 2) err("select groups not one-hot / not driven together");
+        if (sel_oh != 0) begin
             if (site_prev == 0) begin
                 if (site_zero < 2) err("site on without 2 zero cycles");
                 n_site = n_site + 1;
-            end else if (site_prev != {row_oh, col_oh}) err("site changed without break");
+            end else if (site_prev != sel_oh) err("site changed without break");
             site_zero = 0;
         end else site_zero = site_zero + 1;
-        site_prev = {row_oh, col_oh};
+        site_prev = sel_oh;
         if (w_pre && !pre_prev) begin
             n_pre_on = n_pre_on + 1;
             if (fsel_zero < 2) err("PRE on too soon after FSEL");

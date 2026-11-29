@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GF803 Charz — tester board</title>
+<style>
+:root{
+  --raw-green:#068770; --raw-magenta:#d93aa7;
+  --shade-2:#105649; --shade-3:#12302b; --shade-4:#0c1311;
+  --mono-1:#36d9bb; --mono-2:#42ae9a; --ds-2:#dc7647; --ds-3:#bee36d; --ds-4:#3ea9da;
+  --split-1:#fef0fa; --split-2:#fbbea2; --split-3:#768ae5; --square-1:#c5acfb;
+  --n-300:#d4d4d4; --n-500:#6b6b6b; --n-600:#484848; --n-700:#303030; --n-800:#1a1a1a;
+
+  --bg-main:var(--n-800); --bg-surface:var(--shade-3); --bg-inset:var(--shade-4);
+  --text-high:var(--split-1); --text-main:var(--n-300); --text-muted:var(--mono-2);
+  --brand:var(--raw-green); --accent:var(--raw-magenta);
+  --ok:var(--ds-3); --fail:var(--ds-2); --run:var(--ds-4); --todo:var(--n-500);
+  --c-isl:var(--mono-1); --c-fpga:var(--ds-4); --c-die:var(--raw-magenta); --c-grd:var(--ds-3); --c-pwr:var(--ds-2);
+  --mono:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-main);color:var(--text-main);font:15px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 60px}
+header{border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:22px}
+h1{color:var(--text-high);font-size:28px;margin:0 0 4px;letter-spacing:.3px}
+h1 span{color:var(--accent)}
+h2{color:var(--text-high);font-size:19px;margin:48px 0 6px;border-left:4px solid var(--brand);padding-left:10px}
+h3{color:var(--text-high);font-size:16px;margin:22px 0 6px}
+.sub{color:var(--text-muted);margin:0;max-width:880px}
+p.note{color:var(--text-muted);font-size:13.5px;margin:4px 0 14px;max-width:940px}
+p{max-width:940px}
+code{font-family:var(--mono);font-size:.88em;color:var(--mono-1)}
+a{color:var(--mono-1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:12.5px;background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:999px;padding:2px 10px}
+.chip.hot{border-color:var(--accent);color:var(--text-high)}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;margin:0 0 8px}
+nav.toc a{text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.kpi{background:var(--bg-surface);border-radius:10px;padding:12px 14px;border-top:4px solid var(--shade-2)}
+.kpi .k{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px}
+.kpi .v{font-size:26px;font-weight:650;color:var(--text-high);line-height:1.2;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12.5px}
+.kpi.ok{border-top-color:var(--ok)} .kpi.run{border-top-color:var(--run)} .kpi.todo{border-top-color:var(--n-500)}
+.st{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:0 7px;white-space:nowrap;border:1px solid}
+.st.ok{color:var(--ok);border-color:var(--ok)} .st.fail{color:var(--fail);border-color:var(--fail)}
+.st.run{color:var(--run);border-color:var(--run)} .st.todo{color:var(--n-300);border-color:var(--n-500)}
+
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--shade-2);vertical-align:top}
+th{color:var(--text-high);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.mono{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.panel{background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:10px;padding:16px;margin-bottom:14px}
+.callout{background:var(--bg-surface);border:1px solid var(--shade-2);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin:14px 0;max-width:none}
+.callout b{color:var(--text-high)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--shade-2);background:var(--bg-inset)}
+figcaption{font-size:13px;color:var(--text-muted);margin-top:6px}
+figcaption b{color:var(--text-high)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:var(--bg-surface);border-radius:10px;padding:14px 16px;border-top:4px solid var(--brand)}
+.card h3{margin:0 0 6px;color:var(--text-high);font-size:16px}
+.card p{margin:0;font-size:14px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.card.isl{border-color:var(--c-isl)} .card.fpga{border-color:var(--c-fpga)} .card.die{border-color:var(--c-die)} .card.pwr{border-color:var(--c-pwr)} .card.grd{border-color:var(--c-grd)}
+pre{background:var(--bg-inset);border:1px solid var(--shade-2);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.5 var(--mono);color:var(--n-300)}
+ul.checks{list-style:none;padding:0;margin:0}
+ul.checks li{padding:8px 0;border-bottom:1px solid var(--shade-2)}
+ul.checks li .st{margin-right:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:8px 0 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+footer.page{margin-top:40px;font-size:12.5px;color:var(--text-muted)}
+
+/* ---- the board with hotspots (positions in % of the TOP_WINDOW, boards/gen/board_docs.py) ---- */
+.hsmap{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--shade-2);background:var(--bg-inset)}
+.hsmap img{display:block;width:100%;height:auto}
+.hs{position:absolute;border:1.5px solid transparent;border-radius:4px;text-decoration:none;color:var(--text-high)}
+.hs b{position:absolute;left:0;bottom:100%;font-size:11.5px;font-weight:600;white-space:nowrap;background:rgba(12,19,17,.88);
+  padding:0 5px;border-radius:3px;opacity:0;pointer-events:none}
+.hs i{position:absolute;left:0;top:calc(100% + 4px);width:260px;font-style:normal;font-size:12.5px;line-height:1.4;
+  background:var(--bg-inset);border:1px solid var(--shade-2);border-radius:6px;padding:7px 9px;color:var(--text-main);
+  opacity:0;pointer-events:none;z-index:3;transition:opacity .12s}
+.hs.isl{--hc:var(--c-isl)} .hs.die{--hc:var(--c-die)} .hs.dig{--hc:var(--c-fpga)}
+.hs:hover,.hs:focus-visible{border-color:var(--hc);background:color-mix(in srgb,var(--hc) 14%,transparent);z-index:4;outline:none}
+.hs:hover b,.hs:focus-visible b,.hs:hover i,.hs:focus-visible i{opacity:1}
+.hsmap.all .hs{border-color:var(--hc)}
+.hsmap.all .hs b{opacity:1}
+.hs.flip i{left:auto;right:0}
+.hs.up i{top:auto;bottom:calc(100% + 22px)}
+.maptools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:13px;margin:10px 0 0}
+.maptools label{cursor:pointer;user-select:none}
+
+/* ---- schematic gallery ---- */
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sheet{background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.sheet a.thumb{display:block;background:#fff;aspect-ratio:16/9;overflow:hidden}
+.sheet a.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.sheet .meta{padding:9px 12px;font-size:13.5px}
+.sheet .meta b{color:var(--text-high)}
+.sheet .meta .muted{color:var(--text-muted);font-size:12.5px}
+
+/* ---- diagrams ---- */
+svg.dg{width:100%;height:auto;display:block}
+.dgwrap{overflow-x:auto}
+.dgwrap svg.dg{min-width:760px}
+.dg text{font:13px system-ui,-apple-system,'Segoe UI',Arial,sans-serif;fill:var(--text-main)}
+.dg .h{fill:var(--text-high);font-weight:600;font-size:14px}
+.dg .dim{fill:var(--text-muted);font-size:12px}
+.dg .sm{font-size:12px}
+.dg .w{stroke:var(--n-300);stroke-width:2;fill:none}
+.dg .w.isl{stroke:var(--c-isl)} .dg .w.fpga{stroke:var(--c-fpga)} .dg .w.die{stroke:var(--c-die)} .dg .w.grd{stroke:var(--c-grd)} .dg .w.pwr{stroke:var(--c-pwr)}
+.dg .box{fill:var(--bg-inset);stroke:var(--shade-2);stroke-width:1.5}
+.dg .box.isl{stroke:var(--c-isl)} .dg .box.fpga{stroke:var(--c-fpga)} .dg .box.die{stroke:var(--c-die)} .dg .box.grd{stroke:var(--c-grd)} .dg .box.pwr{stroke:var(--c-pwr)}
+.dg .res{fill:var(--bg-inset);stroke:var(--n-300);stroke-width:1.6}
+.dg .pad{fill:var(--c-die)}
+.dg .pin{fill:var(--bg-main);stroke:var(--n-300);stroke-width:1.6}
+.dg .amp{fill:var(--bg-inset);stroke:var(--n-300);stroke-width:1.8}
+.dg .dot{fill:var(--n-300)}
+.dg .t-isl{fill:var(--c-isl)} .dg .t-fpga{fill:var(--c-fpga)} .dg .t-die{fill:var(--c-die)} .dg .t-grd{fill:var(--c-grd)} .dg .t-pwr{fill:var(--c-pwr)}
+.dg .gnd{stroke:var(--n-300);stroke-width:1.6;fill:none}
+</style>
+
+<!-- site-nav:head (tools/docs_nav.py) -->
+<style>
+html{scroll-padding-top:56px}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,17,.93);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--shade-2,#105649);padding-top:env(safe-area-inset-top,0px)}
+.site-nav-in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px}
+.site-brand{font-weight:700;letter-spacing:.3px;color:var(--split-1,#fef0fa);text-decoration:none;white-space:nowrap;
+  font-size:14.5px;padding:11px 0}
+.site-brand span{color:var(--raw-magenta,#d93aa7)}
+.site-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.site-links::-webkit-scrollbar{display:none}
+.site-links a{color:var(--mono-2,#42ae9a);text-decoration:none;font-size:13.5px;white-space:nowrap;
+  padding:12px 10px 10px;border-bottom:2px solid transparent}
+.site-links a:hover{color:var(--mono-1,#36d9bb)}
+.site-links a[aria-current=page]{color:var(--split-1,#fef0fa);border-bottom-color:var(--raw-magenta,#d93aa7)}
+.site-foot{border-top:1px solid var(--shade-2,#105649);margin-top:40px;background:var(--shade-4,#0c1311)}
+.site-foot-in{max-width:1180px;margin:0 auto;padding:22px 20px 34px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 32px;font-size:13.5px}
+.site-foot h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mono-2,#42ae9a)}
+.site-foot ul{list-style:none;margin:0;padding:0}
+.site-foot li{margin:0 0 6px;color:#8c9a96}
+.site-foot li a{color:var(--mono-1,#36d9bb);text-decoration:none}
+.site-foot li a:hover{text-decoration:underline}
+.site-foot li a[aria-current=page]{color:var(--split-1,#fef0fa)}
+.site-foot .muted{color:#8c9a96}
+dialog.site-lb{border:1px solid var(--shade-2,#105649);border-radius:10px;padding:0;background:#0c1311;
+  max-width:96vw;max-height:96vh;color:var(--n-300,#d4d4d4)}
+dialog.site-lb::backdrop{background:rgba(0,0,0,.82)}
+dialog.site-lb img{display:block;max-width:94vw;max-height:84vh;width:auto;height:auto;margin:0 auto;background:#0c1311}
+dialog.site-lb img.paper{background:#fff}
+dialog.site-lb .lb-bar{display:flex;gap:14px;align-items:baseline;padding:9px 14px;font-size:13px}
+dialog.site-lb .lb-cap{flex:1}
+dialog.site-lb a{color:var(--mono-1,#36d9bb)}
+dialog.site-lb button{background:none;border:1px solid var(--shade-2,#105649);color:inherit;border-radius:6px;
+  padding:2px 10px;cursor:pointer;font:inherit}
+</style>
+<!-- /site-nav:head -->
+</head>
+<body>
+<!-- site-nav (tools/docs_nav.py) -->
+<nav class="site-nav" aria-label="Site"><div class="site-nav-in"><a class="site-brand" href="index.html">GF803 <span>Charz</span></a><div class="site-links"><a href="index.html" title="What is in this repo, where each piece stands, where to start">Overview</a><a href="fpga_die.html" title="Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester">FPGA die</a><a href="status.html" title="Signoff numbers, every chip run, layout renders">Build status</a><a href="tester_board.html" title="One iCE40 board for COB bring-up and FPGA-die characterization" aria-current=page>Tester board</a><a href="matrix_die.html" title="Die 1: switch-matrix DUT array, measured with bench SMUs">Matrix die</a><a href="padring_study.html" title="What if every pad sat on one edge of the FPGA die">Pad-ring study</a></div></div></nav>
+<!-- /site-nav -->
+
+<div class="wrap">
+
+<header>
+<h1>GF803 <span>tester board</span> · mezz70-ice40-charz-bringup</h1>
+<p class="sub">One iCE40 board for two jobs: bring-up of any wafer.space die on the 70-pin mezzanine COB, and characterization of the gf803 FPGA die. The design is generated from Python: the schematic is written first and the board is placed from it.</p>
+<div class="chips">
+  <span class="chip hot">as of 2026-11-28 · placed, not routed</span>
+  <span class="chip">132 × 70 mm · 4 layers · NextPCB standard</span>
+  <span class="chip">250 parts · 301 nets · 11 sheets</span>
+  <span class="chip">design notes: <a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">PLAN.md</a> · <a href="../boards/mezz70-ice40-charz-bringup/README.md">README.md</a></span>
+  <span class="chip">generator: <code>boards/gen/charz_bringup_board.py</code></span>
+  <span class="chip">replaces lga_tests' bring-up board and charz tester v2</span>
+</div>
+</header>
+
+<nav class="toc">
+  <a href="#glance">At a glance</a><a href="#tour">Board tour</a><a href="#jobs">Two jobs</a><a href="#modes">Contact modes</a><a href="#island">Analog island</a><a href="#smu">mini-SMU</a><a href="#power">Power</a><a href="#pins">Pins and I²C</a><a href="#closeups">Close-ups</a><a href="#schematic">Schematic</a><a href="#decisions">Decisions</a><a href="#todo">Before ordering</a><a href="#regen">Regenerate</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="glance">At a glance</h2>
+<p class="note">Numbers from the generator's last run (<code>boards/mezz70-ice40-charz-bringup/facts.json</code>, <code>renders/drc.json</code>, <code>renders/erc.json</code>), checked with kicad-cli 10.0.3.</p>
+<div class="kpis">
+  <div class="kpi ok"><div class="k">Schematic ↔ board</div><div class="v">match</div><div class="d"><span class="st ok">✓ parity 0</span> 1014 pins checked against the netlist</div></div>
+  <div class="kpi ok"><div class="k">ERC</div><div class="v">0 errors</div><div class="d"><span class="st ok">✓</span> 2 pin-to-pin warnings, the same 2 as the bring-up board</div></div>
+  <div class="kpi ok"><div class="k">DRC (placement)</div><div class="v">0 errors</div><div class="d"><span class="st ok">✓</span> 42 warnings: 41 silkscreen, 1 isolated copper</div></div>
+  <div class="kpi ok"><div class="k">Placement</div><div class="v">0 overlaps</div><div class="d"><span class="st ok">✓</span> no courtyard overlaps, nothing under the COB or off the board</div></div>
+  <div class="kpi ok"><div class="k">FPGA pins</div><div class="v">100 / 107</div><div class="d">bring-up's 93 + 7 for the analog island</div></div>
+  <div class="kpi todo"><div class="k">Routing</div><div class="v">not started</div><div class="d"><span class="st todo">○ to do</span> 499 unconnected; <code>--route</code> takes hours</div></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="tour">Board tour</h2>
+<p class="note">3D render of the top (KiCad 10, high quality). Hover or tap a block for what it is. Left of the COB is the new analog island, and from the COB rightwards is the bring-up board, moved 32 mm right. The contact-mode switches sit on the back, between the COB and the resistor column (<a href="#closeups">close-up</a>).</p>
+<div class="hsmap" id="hsmap">
+  <img src="img/board/top.jpg" alt="Top render of the tester board: analog island on the left, mezzanine COB receptacle, 100 ohm resistor column, iCE40 FPGA, FT2232H and USB-C on the right" width="2400" height="1433">
+  <a class="hs isl" href="#power" style="left:2.88%;top:12.77%;width:26.62%;height:11.33%"><b>Island power</b><i>MT3608 boost to 7.9 V, then LP2985-5.0 → +5V0A for the SMU, ADC, reference and switches</i></a>
+  <a class="hs isl" href="#power" style="left:2.88%;top:24.58%;width:14.39%;height:11.33%"><b>+5V9B</b><i>AMS1117-ADJ at 5.92 V for the bias buffers, which also carry the VS load</i></a>
+  <a class="hs isl" href="#island" style="left:20.86%;top:24.82%;width:11.51%;height:10.84%"><b>AVDD</b><i>Die AVDD: TPS22918 switch from +3V3, 0.5 Ω shunt, INA226 at 0x43</i></a>
+  <a class="hs isl" href="#island" style="left:3.60%;top:36.39%;width:13.67%;height:15.42%"><b>ADC, ref</b><i>ADS1220 24-bit ADC on a REF5040 4.096 V reference, four 1 k / 1 nF input filters</i></a>
+  <a class="hs isl" href="#island" style="left:17.27%;top:38.07%;width:6.76%;height:10.12%"><b>DAC</b><i>MCP4728 4-channel DAC on +3V3A: VG, VD, VS and the SMU set point</i></a>
+  <a class="hs isl" href="#island" style="left:8.20%;top:53.25%;width:12.37%;height:13.73%"><b>Bias buffers</b><i>TLV9154 unity followers on +5V9B; a 2N7002 holds VS at 0 V until the gateware releases it</i></a>
+  <a class="hs isl up" href="#island" style="left:6.47%;top:67.23%;width:7.91%;height:9.88%"><b>VS monitor</b><i>1 Ω shunt and INA226 at 0x42 on the VS force path (82 mA full scale)</i></a>
+  <a class="hs isl" href="#smu" style="left:20.14%;top:56.14%;width:12.66%;height:12.53%"><b>mini-SMU</b><i>OPA392 TIA and Kelvin buffer, TMUX1112 guarded range switches; the GUARD pour goes here after routing</i></a>
+  <a class="hs isl up" href="#smu" style="left:15.11%;top:71.08%;width:9.78%;height:10.12%"><b>Ranges</b><i>TCA9534 at 0x20 drives the range switches and DAC LDAC; CAL solder jumper (1 MΩ to GND)</i></a>
+  <a class="hs isl up" href="#island" style="left:7.63%;top:90.12%;width:20.22%;height:3.86%"><b>Island test points</b><i>AVDD, VG, VD, VS, GUARD, VREF, 5V0A, 5V9B, 7V9, GND. None on FORCE or SENSE: a bare pad leaks</i></a>
+  <a class="hs die" href="#jobs" style="left:32.95%;top:40.72%;width:10.43%;height:19.88%"><b>COB receptacle</b><i>HC-PBB40C-70DS receptacle for the 1 × 1 mezzanine COB: 56 signal contacts plus rails</i></a>
+  <a class="hs die" href="#island" style="left:35.40%;top:62.05%;width:1.94%;height:3.13%"><b>TMP117</b><i>Board temperature next to the COB, I²C 0x48</i></a>
+  <a class="hs die" href="#jobs" style="left:47.77%;top:26.27%;width:2.30%;height:48.92%"><b>100 Ω column</b><i>56 × 100 Ω series resistors, every contact to its own FPGA pin</i></a>
+  <a class="hs die up" href="#power" style="left:29.35%;top:66.75%;width:18.27%;height:22.65%"><b>DUT rails</b><i>Core and I/O die rails: TPS22918 switch, 0.5 Ω shunt and INA226 (0x40, 0x41) each, from +3V3</i></a>
+  <a class="hs die up" href="#power" style="left:32.81%;top:90.12%;width:7.84%;height:3.61%"><b>Rail test points</b><i>DUT_CORE, DUT_IO, GND</i></a>
+  <a class="hs dig" href="#pins" style="left:56.55%;top:35.66%;width:17.84%;height:29.88%"><b>iCE40HX4K</b><i>iCE40HX4K-TQ144: 100 of its 107 I/O pins used</i></a>
+  <a class="hs dig" href="#pins" style="left:74.96%;top:53.01%;width:3.38%;height:4.94%"><b>16 MHz TCXO</b><i>ASTX-H11 TCXO, ±2 ppm at 25 °C: every charz reading is a count against it</i></a>
+  <a class="hs dig up" href="#pins" style="left:67.63%;top:67.47%;width:11.65%;height:12.29%"><b>Flash</b><i>W25Q32 configuration flash</i></a>
+  <a class="hs dig flip" href="#pins" style="left:78.85%;top:29.40%;width:10.65%;height:17.59%"><b>FT2232H</b><i>FT2232HL USB bridge: channel A programs the flash, channel B is the FIFO to the FPGA</i></a>
+  <a class="hs dig flip" href="#pins" style="left:83.60%;top:48.92%;width:6.76%;height:15.18%"><b>EEPROM</b><i>93LC56B: the FT2232H configuration EEPROM</i></a>
+  <a class="hs dig flip" href="#pins" style="left:90.50%;top:42.17%;width:4.75%;height:10.36%"><b>Crystal</b><i>12 MHz crystal for the FT2232H</i></a>
+  <a class="hs dig flip" href="#power" style="left:90.36%;top:21.08%;width:7.91%;height:13.37%"><b>USB-C</b><i>USB 2.0 on USB-C with a 750 mA fuse. It powers the whole board</i></a>
+  <a class="hs dig flip up" href="#power" style="left:84.60%;top:75.90%;width:9.64%;height:11.33%"><b>3.3 V</b><i>AMS1117-3.3 from USB 5 V: all the logic, the die rails and AVDD</i></a>
+  <a class="hs dig flip up" href="#power" style="left:79.42%;top:69.16%;width:4.03%;height:10.60%"><b>1.2 V</b><i>AP2112K-1.2: the iCE40 core</i></a>
+  <a class="hs dig up" href="#pins" style="left:70.36%;top:81.93%;width:13.96%;height:9.64%"><b>LEDs, button</b><i>User LEDs and a button</i></a>
+  <a class="hs dig" href="#pins" style="left:62.52%;top:2.53%;width:11.73%;height:17.95%"><b>Pmod</b><i>2 × 6 Pmod header, 8 FPGA pins</i></a>
+</div>
+<div class="maptools">
+  <label><input type="checkbox" id="hsall"> outline every block</label>
+  <span class="legend" style="margin:0">
+    <span><span class="sw" style="background:var(--c-isl)"></span>analog island (new)</span>
+    <span><span class="sw" style="background:var(--c-die)"></span>die side: COB, resistors, die rails</span>
+    <span><span class="sw" style="background:var(--c-fpga)"></span>FPGA, USB, power</span>
+  </span>
+  <a href="img/board/top.jpg">full-size render</a>
+</div>
+
+<div class="grid2" style="margin-top:18px">
+  <figure>
+    <a href="img/board/oblique.jpg"><img src="img/board/oblique.jpg" alt="Oblique 3D render of the tester board" loading="lazy"></a>
+    <figcaption><b>Oblique view.</b> The analog island is in the front left, the COB in the middle and the FPGA behind it. The Pmod header stands off the top edge and the USB-C sits on the right edge.</figcaption>
+  </figure>
+  <figure>
+    <a href="img/board/bottom.jpg"><img src="img/board/bottom.jpg" alt="Bottom 3D render of the tester board" loading="lazy"></a>
+    <figcaption><b>Bottom (mirrored, as seen from below).</b> The bring-up board's decoupling is behind the FPGA and the COB. The column of small parts labelled “contact modes” holds the six contacts' switches and their expander.</figcaption>
+  </figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="jobs">Two jobs, one board</h2>
+<p class="note">lga_tests had two boards: <code>mezz70-ice40-bringup</code> for bringing up any die, and <code>mezz70-ice40-charz-tester</code> (v2) for this repo's FPGA die. This board does both.</p>
+<div class="cards">
+  <div class="card fpga"><h3>Bring-up, any wafer.space die</h3><p>All 56 signal contacts go to FPGA pins through 100 Ω, with two switched and monitored 3.3 V die rails, USB, a pin census, and presets for the template and Tiny Tapeout pin layouts. The pin map is the bring-up board's, unchanged, so its gateware and census carry over.</p></div>
+  <div class="card isl"><h3>Characterization, gf803 FPGA die</h3><p>50 digital contacts go to the FPGA, and the six analog contacts go to the analog island: bias DAC and buffers, the die's AVDD, a VS current monitor, and a mini-SMU on FORCE / SENSE. A ±2 ppm time base and a board thermometer are added for the counts.</p></div>
+  <div class="card die"><h3>Where they collide: six contacts</h3><p>Contacts 12–15 and 28–29 are digital pins in the template and TT layouts but analog pads on the FPGA die. Each gets a switch, and power-on picks the island side, which is safe for any die. Below.</p></div>
+</div>
+
+<h3>The six contacts</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Contact</th><th>COB pad</th><th>Template 1 × 1</th><th>TT layout</th><th>gf803 FPGA die</th><th>Switch on this board</th></tr></thead>
+<tbody>
+<tr><td class="n">12</td><td class="mono">P69</td><td><code>inputs[11]</code> (digital in)</td><td><code>analog_20</code></td><td>AVDD (supply, ≤ 3.3 V)</td><td>74LVC1G3157</td></tr>
+<tr><td class="n">13</td><td class="mono">P68</td><td><code>inputs[10]</code></td><td><code>analog_19</code></td><td>VG (gate bias)</td><td>74LVC1G3157</td></tr>
+<tr><td class="n">14</td><td class="mono">P67</td><td><code>inputs[9]</code></td><td><code>analog_19</code></td><td>VD (drain bias)</td><td>74LVC1G3157</td></tr>
+<tr><td class="n">15</td><td class="mono">P66</td><td><code>inputs[8]</code></td><td><code>analog_18</code></td><td>VS (pFET source, tens of mA)</td><td>TS5A3159A (force) + 74LVC1G3157 (Kelvin sense)</td></tr>
+<tr><td class="n">28</td><td class="mono">P53</td><td><code>analog[1]</code></td><td><code>ui_7</code> (digital in)</td><td>SENSE (Kelvin, pA)</td><td>TMUX1112 guarded T-switch</td></tr>
+<tr><td class="n">29</td><td class="mono">P52</td><td><code>analog[0]</code></td><td><code>ui_6</code> (digital in)</td><td>FORCE (pA)</td><td>TMUX1112 guarded T-switch</td></tr>
+</tbody></table></div>
+<p class="note">Why switch them at all: an iCE40 pin's leakage and clamp diodes would swamp a pA measurement, and the FPGA die's <code>asig_5p0</code> pads clamp to DVDD = 3.3 V, so its analog pins must stay within 0–3.3 V (dies/fpga F2). The matrix die is out of scope for this board: it runs DVDD = 5 V and has 41 analog pins.</p>
+
+<!-- ============================================================ -->
+<h2 id="modes">Contact modes</h2>
+<p class="note">Sheet <code>amode</code>, on the back of the board. Expander TCA9534 at 0x21 drives the eight control lines. At power-on its pins are inputs, and 100 k pulls put every contact on the island side. That side drives 0 V into the die: the DAC loads 0 V from its EEPROM, VS is clamped, and AVDD's switch is off.</p>
+<div class="panel dgwrap">
+<svg class="dg" viewBox="0 0 1120 420" role="img" aria-label="Contact-mode switches: SPDT for contacts 12 to 14, force and sense switches for 15, guarded T-switch for 28 and 29">
+  <!-- ===== A: 12-14 ===== -->
+  <text x="10" y="28" class="h">Contacts 12, 13, 14 · AVDD, VG, VD</text>
+  <text x="10" y="48" class="dim">74LVC1G3157 on 3.3 V · S low = island</text>
+  <rect x="14" y="120" width="24" height="24" class="pad"/>
+  <text x="26" y="112" text-anchor="middle" class="sm t-die">contact</text>
+  <text x="26" y="164" text-anchor="middle" class="dim">P69–P67</text>
+  <path d="M38 132 H118" class="w die"/>
+  <circle cx="122" cy="132" r="4" class="pin"/>
+  <circle cx="192" cy="96" r="4" class="pin"/><circle cx="192" cy="168" r="4" class="pin"/>
+  <path d="M125 130 L188 99" class="w"/>
+  <text x="112" y="122" class="dim">A</text><text x="200" y="88" class="dim">B1</text><text x="200" y="190" class="dim">B2</text>
+  <path d="M196 96 H236" class="w isl"/>
+  <rect x="236" y="76" width="122" height="42" rx="5" class="box isl"/>
+  <text x="297" y="94" text-anchor="middle" class="sm t-isl">island</text>
+  <text x="297" y="110" text-anchor="middle" class="dim">AVDD_MON / VG / VD</text>
+  <path d="M196 168 H226" class="w fpga"/>
+  <rect x="226" y="160" width="40" height="16" class="res"/><text x="246" y="196" text-anchor="middle" class="dim">100 Ω</text>
+  <path d="M266 168 H290" class="w fpga"/>
+  <rect x="290" y="148" width="68" height="40" rx="5" class="box fpga"/>
+  <text x="324" y="173" text-anchor="middle" class="sm t-fpga">FPGA pin</text>
+  <text x="10" y="250" class="sm">Power-on: B1, the island.</text>
+  <text x="10" y="270" class="sm">FPGA mode adds 7–9 Ω and ~17 pF</text>
+  <text x="10" y="290" class="sm">to the bring-up path.</text>
+
+  <!-- ===== B: 15 ===== -->
+  <text x="385" y="28" class="h">Contact 15 · VS, force + Kelvin sense</text>
+  <text x="385" y="48" class="dim">TS5A3159A (0.9 Ω) carries the current</text>
+  <rect x="389" y="120" width="24" height="24" class="pad"/>
+  <text x="401" y="112" text-anchor="middle" class="sm t-die">contact</text>
+  <path d="M413 132 H493" class="w die"/>
+  <circle cx="497" cy="132" r="4" class="pin"/>
+  <circle cx="567" cy="96" r="4" class="pin"/><circle cx="567" cy="168" r="4" class="pin"/>
+  <path d="M500 130 L563 99" class="w"/>
+  <text x="487" y="118" class="dim">COM</text><text x="575" y="88" class="dim">NC</text><text x="575" y="190" class="dim">NO</text>
+  <path d="M571 96 H605" class="w isl"/>
+  <rect x="605" y="72" width="130" height="48" rx="5" class="box isl"/>
+  <text x="670" y="91" text-anchor="middle" class="sm t-isl">VS_MON</text>
+  <text x="670" y="109" text-anchor="middle" class="dim">1 Ω ← VS buffer</text>
+  <path d="M571 168 H593" class="w fpga"/>
+  <rect x="593" y="160" width="40" height="16" class="res"/><text x="613" y="196" text-anchor="middle" class="dim">100 Ω</text>
+  <path d="M633 168 H667" class="w fpga"/>
+  <rect x="667" y="148" width="68" height="40" rx="5" class="box fpga"/>
+  <text x="701" y="173" text-anchor="middle" class="sm t-fpga">FPGA pin</text>
+  <!-- sense switch -->
+  <path d="M401 144 V292 H493" class="w die"/>
+  <circle cx="401" cy="132" r="3.5" class="dot"/>
+  <circle cx="497" cy="292" r="4" class="pin"/><circle cx="497" cy="344" r="4" class="pin"/>
+  <circle cx="567" cy="318" r="4" class="pin"/>
+  <path d="M564 316 L500 294" class="w"/>
+  <text x="474" y="284" class="dim">B1</text><text x="474" y="364" class="dim">B2</text><text x="561" y="340" class="dim">A</text>
+  <path d="M493 344 H440" class="w isl"/><text x="436" y="348" text-anchor="end" class="sm t-isl">VS_MON</text>
+  <path d="M571 318 H605" class="w isl"/>
+  <rect x="605" y="298" width="130" height="42" rx="5" class="box isl"/>
+  <text x="670" y="316" text-anchor="middle" class="sm t-isl">VS_FB</text>
+  <text x="670" y="332" text-anchor="middle" class="dim">buffer feedback</text>
+  <text x="470" y="250" class="dim">Kelvin sense · 74LVC1G3157</text>
+  <text x="385" y="396" class="sm">Island: force through the shunt, sense at the contact.</text>
+  <text x="385" y="414" class="sm">FPGA mode: the loop closes on VS_MON, on the board.</text>
+
+  <!-- ===== C: 28-29 ===== -->
+  <text x="765" y="28" class="h">Contacts 28, 29 · SENSE, FORCE</text>
+  <text x="765" y="48" class="dim">TMUX1112 as two T-switches</text>
+  <rect x="769" y="120" width="24" height="24" class="pad"/>
+  <text x="781" y="112" text-anchor="middle" class="sm t-die">contact</text>
+  <path d="M793 132 H985" class="w die"/>
+  <text x="850" y="98" class="dim">hard-wired: no switch in the pA path</text>
+  <rect x="985" y="110" width="128" height="44" rx="5" class="box isl"/>
+  <text x="1049" y="129" text-anchor="middle" class="sm t-isl">mini-SMU</text>
+  <text x="1049" y="146" text-anchor="middle" class="dim">TIA −IN / buffer</text>
+  <circle cx="830" cy="132" r="3.5" class="dot"/>
+  <path d="M830 132 V222 H846" class="w die"/>
+  <circle cx="850" cy="222" r="4" class="pin"/><circle cx="912" cy="222" r="4" class="pin"/>
+  <path d="M853 220 L905 200" class="w"/>
+  <text x="881" y="194" text-anchor="middle" class="dim">series: off</text>
+  <path d="M916 222 H990" class="w fpga"/>
+  <circle cx="948" cy="222" r="3.5" class="dot"/>
+  <rect x="990" y="214" width="40" height="16" class="res"/><text x="1010" y="250" text-anchor="middle" class="dim">100 Ω</text>
+  <path d="M1030 222 H1045" class="w fpga"/>
+  <rect x="1045" y="202" width="68" height="40" rx="5" class="box fpga"/>
+  <text x="1079" y="227" text-anchor="middle" class="sm t-fpga">FPGA pin</text>
+  <path d="M948 222 V296 H966" class="w fpga"/>
+  <circle cx="970" cy="296" r="4" class="pin"/><circle cx="1030" cy="296" r="4" class="pin"/>
+  <path d="M974 296 H1026" class="w"/>
+  <text x="1000" y="284" text-anchor="middle" class="dim">guard: on</text>
+  <path d="M1034 296 H1045" class="w grd"/>
+  <rect x="1045" y="278" width="68" height="36" rx="5" class="box grd"/>
+  <text x="1079" y="301" text-anchor="middle" class="sm t-grd">GUARD</text>
+  <text x="765" y="360" class="sm">The FPGA line sits at GUARD ≈ FORCE, so the off</text>
+  <text x="765" y="378" class="sm">series switch has ~0 V across it and adds no leakage.</text>
+  <text x="765" y="396" class="sm">FPGA mode: series on, guard off, all ranges off.</text>
+</svg>
+<div class="legend">
+  <span><span class="sw" style="background:var(--c-die)"></span>die contact</span>
+  <span><span class="sw" style="background:var(--c-isl)"></span>analog island</span>
+  <span><span class="sw" style="background:var(--c-fpga)"></span>FPGA path (100 Ω, as on the bring-up board)</span>
+  <span><span class="sw" style="background:var(--c-grd)"></span>guard (the SMU set point)</span>
+  <span>switches drawn in their power-on position</span>
+</div>
+</div>
+
+<div class="tablewrap"><table>
+<thead><tr><th>Contacts</th><th>Switch</th><th>Island mode (power-on)</th><th>FPGA mode</th><th>Cost in FPGA mode</th></tr></thead>
+<tbody>
+<tr><td>12, 13, 14</td><td>74LVC1G3157 on 3.3 V</td><td>S low: contact ↔ AVDD_MON / VG_ISL / VD_ISL</td><td>S high: contact ↔ 100 Ω ↔ FPGA</td><td>+7–9 Ω, ~17 pF</td></tr>
+<tr><td>15 force</td><td>TS5A3159A on 5 V</td><td>IN low: contact ↔ VS shunt</td><td>IN high: contact ↔ FPGA</td><td>+0.7 Ω, ~55 pF</td></tr>
+<tr><td>15 sense</td><td>74LVC1G3157</td><td>the VS loop senses at the contact</td><td>the loop closes on the board</td><td>—</td></tr>
+<tr><td>28, 29</td><td>TMUX1112, two T-switches</td><td>series off, guard on</td><td>series on, guard off (ranges off: expander 0x20 = 0)</td><td>+2 Ω, plus the SMU front end (10 MΩ ∥ 10 pF to the TIA output on FORCE, an OPA392 input on SENSE)</td></tr>
+</tbody></table></div>
+<p class="note">In island mode the six FPGA pins must be high-Z with no pull-up. That is the bitstream's job, since the iCE40's pull-ups are fixed in the bitstream. For bring-up, leave the board in island mode unless the die's pin file uses these contacts as digital pins. A bonus for bring-up: on a template die, the SMU measures <code>analog[0..1]</code> directly.</p>
+
+<!-- ============================================================ -->
+<h2 id="island">Analog island</h2>
+<p class="note">The new 42 mm strip on the left, taken from charz tester v2. Every die-facing output now stays within 0–3.3 V (F2).</p>
+<div class="cards">
+  <div class="card isl"><h3>Bias: VG, VD, VS</h3><p>An MCP4728 on +3V3A feeds TLV9154 unity followers on +5V9B. The DAC's ×2 range clips at its own 3.3 V supply, and a follower cannot exceed its input, so no software path can set a bias above 3.3 V. VG and VD drive through 49.9 Ω and 10 nF. VS is a Kelvin loop.</p></div>
+  <div class="card isl"><h3>VS monitor and clamp</h3><p>VS runs through a 1 Ω shunt read by an INA226 at 0x42 (82 mA full scale). A 2N7002 holds VS at 0 V, pulled on by 100 k, until the gateware releases <code>VS_CLAMP</code>.</p></div>
+  <div class="card die"><h3>Die AVDD</h3><p>A third switched and monitored rail: TPS22918 from the same +3V3 as DUT_IO, 0.5 Ω shunt, INA226 at 0x43. It reaches contact 12 through its mode switch, which also blocks the TPS22918's reverse current when it is off.</p></div>
+  <div class="card isl"><h3>mini-SMU</h3><p>An OPA392 transimpedance amplifier holds FORCE at the set point, with 10 MΩ always in and 100 kΩ and 1 kΩ switched in by guarded T-switches. An OPA392 buffers SENSE. An ADS1220 reads the range taps and the buffered SENSE, on a REF5040 reference. <a href="#smu">Diagram below.</a></p></div>
+  <div class="card fpga"><h3>Time base and temperature</h3><p>A 16 MHz TCXO (ASTX-H11, ±2.0 ppm at 25 °C, ±2.5 ppm over −30 to +75 °C) replaces the bring-up board's 12 MHz oscillator in the same footprint. A TMP117 at 0x48 sits beside the COB. Every charz reading is a count against the time base.</p></div>
+  <div class="card grd"><h3>Sequencing (gateware)</h3><p>Up: CORE_EN and IO_EN, then AVDD_EN, then the DAC codes, then release VS_CLAMP. Down is the reverse. The INA226 bus-over-voltage alerts on VS and AVDD are set at 3.4 V and wired to <code>ALERT_AN</code>.</p></div>
+</div>
+
+<h3 id="smu">mini-SMU front end</h3>
+<p class="note">Sheet <code>smu</code>. Ranges and guards are driven by expander 0x20, whose pulls give 10 MΩ only at power-on. The front end sits inside the GUARD pour box (25–43 × 36.6–47 mm, F.Cu), which is added after routing so Freerouting does not treat the GUARD pins as already joined.</p>
+<div class="panel dgwrap">
+<svg class="dg" viewBox="0 0 1120 480" role="img" aria-label="mini-SMU: OPA392 transimpedance amplifier with switched ranges, guard from the DAC set point, Kelvin buffer on SENSE, ADS1220 ADC">
+  <!-- die contacts -->
+  <rect x="18" y="238" width="24" height="24" class="pad"/>
+  <text x="30" y="230" text-anchor="middle" class="sm t-die">29</text>
+  <rect x="18" y="428" width="24" height="24" class="pad"/>
+  <text x="30" y="420" text-anchor="middle" class="sm t-die">28</text>
+  <!-- FORCE -->
+  <path d="M42 250 H470" class="w die"/>
+  <text x="210" y="242" text-anchor="middle" class="sm t-die">FORCE</text>
+  <path d="M430 250 V70" class="w die"/>
+  <circle cx="430" cy="250" r="3.5" class="dot"/>
+  <circle cx="430" cy="190" r="3.5" class="dot"/><circle cx="430" cy="130" r="3.5" class="dot"/>
+  <!-- T-switch stub -->
+  <circle cx="80" cy="250" r="3.5" class="dot"/>
+  <path d="M80 250 V200" class="w die" stroke-dasharray="4 4"/>
+  <text x="80" y="192" text-anchor="middle" class="dim">T-switch to FPGA</text>
+  <!-- CAL -->
+  <circle cx="150" cy="250" r="3.5" class="dot"/>
+  <path d="M150 250 V268" class="w"/>
+  <rect x="142" y="268" width="16" height="34" class="res"/>
+  <text x="166" y="290" class="dim">1 MΩ 0.1 %</text>
+  <path d="M150 302 V314 M150 324 V336" class="w"/>
+  <path d="M143 314 H157 M143 324 H157" class="gnd"/>
+  <text x="166" y="324" class="dim">CAL jumper (open)</text>
+  <path d="M140 336 H160 M144 341 H156 M148 346 H152" class="gnd"/>
+  <!-- TIA -->
+  <polygon points="470,226 470,314 550,270" class="amp"/>
+  <text x="478" y="255" class="sm">−</text><text x="478" y="296" class="sm">+</text>
+  <text x="556" y="306" class="dim">OPA392 TIA</text>
+  <path d="M550 270 H760" class="w isl"/>
+  <path d="M640 270 V70" class="w isl"/>
+  <circle cx="640" cy="270" r="3.5" class="dot"/>
+  <circle cx="640" cy="190" r="3.5" class="dot"/><circle cx="640" cy="130" r="3.5" class="dot"/>
+  <text x="700" y="262" text-anchor="middle" class="sm t-isl">TIA_OUT</text>
+  <!-- range 10M -->
+  <path d="M430 190 H495 M555 190 H640" class="w"/>
+  <rect x="495" y="182" width="60" height="16" class="res"/>
+  <text x="525" y="214" text-anchor="middle" class="dim">10 MΩ ∥ 10 pF · always in</text>
+  <!-- range 100k -->
+  <path d="M430 130 H470 M520 130 H585" class="w"/>
+  <rect x="470" y="122" width="50" height="16" class="res"/>
+  <text x="495" y="116" text-anchor="middle" class="dim">100 kΩ ∥ 1 nF</text>
+  <circle cx="585" cy="130" r="3.5" class="dot"/>
+  <circle cx="595" cy="130" r="4" class="pin"/><circle cx="632" cy="130" r="4" class="pin"/>
+  <path d="M598 128 L626 117" class="w"/>
+  <path d="M585 130 V156" class="w grd"/><text x="585" y="170" text-anchor="middle" class="dim t-grd">→ GUARD</text>
+  <text x="560" y="150" text-anchor="end" class="dim">M100K</text>
+  <!-- range 1k -->
+  <path d="M430 70 H470 M520 70 H585" class="w"/>
+  <rect x="470" y="62" width="50" height="16" class="res"/>
+  <text x="495" y="56" text-anchor="middle" class="dim">1 kΩ ∥ 10 nF</text>
+  <circle cx="585" cy="70" r="3.5" class="dot"/>
+  <circle cx="595" cy="70" r="4" class="pin"/><circle cx="632" cy="70" r="4" class="pin"/>
+  <path d="M598 68 L626 57" class="w"/>
+  <path d="M585 70 V96" class="w grd"/><text x="585" y="110" text-anchor="middle" class="dim t-grd">→ GUARD</text>
+  <text x="560" y="90" text-anchor="end" class="dim">M1K</text>
+  <text x="614" y="40" text-anchor="middle" class="dim">TMUX1112 (0x20)</text>
+  <!-- set point and guard -->
+  <rect x="170" y="353" width="104" height="34" rx="5" class="box isl"/>
+  <text x="222" y="375" text-anchor="middle" class="sm t-isl">MCP4728 ch D</text>
+  <path d="M274 370 H296" class="w isl"/>
+  <polygon points="296,350 296,390 330,370" class="amp"/>
+  <text x="313" y="406" text-anchor="middle" class="dim">TLV9154 D</text>
+  <path d="M330 370 H350 M390 370 H450" class="w grd"/>
+  <rect x="350" y="362" width="40" height="16" class="res"/><text x="370" y="355" text-anchor="middle" class="dim">1 kΩ</text>
+  <circle cx="420" cy="370" r="3.5" class="dot"/>
+  <path d="M420 370 V383 M412 383 H428 M412 390 H428 M420 390 V397" class="gnd"/>
+  <path d="M410 397 H430 M414 402 H426" class="gnd"/>
+  <text x="434" y="398" class="dim">100 nF</text>
+  <path d="M450 370 V292 H470" class="w grd"/>
+  <text x="458" y="336" class="sm t-grd">GUARD</text>
+  <!-- SENSE -->
+  <path d="M42 440 H540" class="w die"/>
+  <text x="200" y="432" text-anchor="middle" class="sm t-die">SENSE</text>
+  <circle cx="80" cy="440" r="3.5" class="dot"/>
+  <path d="M80 440 V412" class="w die" stroke-dasharray="4 4"/>
+  <text x="80" y="404" text-anchor="middle" class="dim">T-switch to FPGA</text>
+  <polygon points="540,420 540,460 576,440" class="amp"/>
+  <path d="M576 440 H760" class="w isl"/>
+  <text x="558" y="414" text-anchor="middle" class="dim">OPA392 buffer</text>
+  <text x="680" y="432" text-anchor="middle" class="sm t-isl">SENSE_BUF</text>
+  <!-- ADC -->
+  <rect x="760" y="40" width="180" height="420" rx="6" class="box isl"/>
+  <text x="850" y="66" text-anchor="middle" class="h">ADS1220</text>
+  <text x="850" y="84" text-anchor="middle" class="dim">24-bit, SPI to FPGA pins 73–76</text>
+  <text x="776" y="134" class="sm">AIN1 ← M100K</text>
+  <text x="776" y="164" class="sm">AIN2 ← M1K</text>
+  <text x="776" y="274" class="sm">AIN0 ← TIA_OUT</text>
+  <text x="776" y="444" class="sm">AIN3 ← SENSE_BUF</text>
+  <text x="776" y="196" class="dim">each through 1 kΩ / 1 nF</text>
+  <rect x="970" y="40" width="140" height="64" rx="6" class="box isl"/>
+  <text x="1040" y="66" text-anchor="middle" class="sm t-isl">REF5040</text>
+  <text x="1040" y="86" text-anchor="middle" class="dim">4.096 V → REFP0</text>
+  <path d="M970 72 H940" class="w isl"/>
+  <text x="970" y="150" class="sm">I ≈ (V(tap) − V(SENSE))</text>
+  <text x="1010" y="170" class="sm">/ R of the range</text>
+  <text x="970" y="210" class="dim">The taps sit on the resistor</text>
+  <text x="970" y="226" class="dim">side of each switch, so the</text>
+  <text x="970" y="242" class="dim">switch Ron is not in the</text>
+  <text x="970" y="258" class="dim">reading.</text>
+  <text x="970" y="300" class="dim">Power-on: ranges off,</text>
+  <text x="970" y="316" class="dim">guards on, 10 MΩ only.</text>
+</svg>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="power">Power</h2>
+<p class="note">Everything runs from USB. Every rail that reaches the die comes from the single +3V3 regulator, so AVDD can never sit above the die's DVDD (F2). The analog supplies are generated separately behind a ferrite: a boost to 7.9 V, then two linear regulators.</p>
+<div class="panel dgwrap">
+<svg class="dg" viewBox="0 0 1120 390" role="img" aria-label="Power tree from USB-C to the digital, die and analog rails">
+  <rect x="10" y="172" width="98" height="44" rx="5" class="box pwr"/>
+  <text x="59" y="192" text-anchor="middle" class="sm t-pwr">USB-C</text>
+  <text x="59" y="208" text-anchor="middle" class="dim">VBUS 5 V</text>
+  <path d="M108 194 H128 M168 194 H200" class="w pwr"/>
+  <rect x="128" y="186" width="40" height="16" class="res"/>
+  <text x="148" y="226" text-anchor="middle" class="dim">750 mA fuse</text>
+  <circle cx="200" cy="194" r="3.5" class="dot"/>
+  <text x="208" y="186" class="sm t-pwr">+5V</text>
+  <path d="M200 194 V130 H240 M200 194 V320 H240" class="w pwr"/>
+  <rect x="240" y="110" width="140" height="40" rx="5" class="box fpga"/>
+  <text x="310" y="135" text-anchor="middle" class="sm">AMS1117-3.3</text>
+  <rect x="240" y="300" width="140" height="40" rx="5" class="box isl"/>
+  <text x="310" y="318" text-anchor="middle" class="sm">ferrite + MT3608</text>
+  <text x="310" y="333" text-anchor="middle" class="dim">boost to 7.9 V</text>
+  <path d="M380 130 H430" class="w fpga"/><text x="392" y="122" class="sm t-fpga">+3V3</text>
+  <path d="M380 320 H430" class="w isl"/><text x="392" y="312" class="sm t-isl">+7V9</text>
+  <path d="M430 28 V228" class="w fpga"/>
+  <path d="M430 300 V346" class="w isl"/>
+  <circle cx="430" cy="130" r="3.5" class="dot"/><circle cx="430" cy="320" r="3.5" class="dot"/>
+  <!-- +3V3 rows -->
+  <g>
+    <path d="M430 28 H460" class="w fpga"/><rect x="460" y="14" width="200" height="28" rx="4" class="box fpga"/>
+    <text x="560" y="33" text-anchor="middle" class="sm">AP2112K-1.2</text>
+    <path d="M660 28 H680" class="w fpga"/><text x="688" y="33" class="sm t-fpga">+1V2</text><text x="760" y="33" class="sm">iCE40 core</text>
+  </g>
+  <g>
+    <path d="M430 68 H460" class="w die"/><rect x="460" y="54" width="200" height="28" rx="4" class="box die"/>
+    <text x="560" y="73" text-anchor="middle" class="sm">TPS22918 · 0.5 Ω · INA226 0x40</text>
+    <path d="M660 68 H680" class="w die"/><text x="688" y="73" class="sm t-die">DUT_CORE</text><text x="790" y="73" class="sm">die core rail</text>
+  </g>
+  <g>
+    <path d="M430 108 H460" class="w die"/><rect x="460" y="94" width="200" height="28" rx="4" class="box die"/>
+    <text x="560" y="113" text-anchor="middle" class="sm">TPS22918 · 0.5 Ω · INA226 0x41</text>
+    <path d="M660 108 H680" class="w die"/><text x="688" y="113" class="sm t-die">DUT_IO</text><text x="790" y="113" class="sm">die I/O rail</text>
+  </g>
+  <g>
+    <path d="M430 148 H460" class="w die"/><rect x="460" y="134" width="200" height="28" rx="4" class="box die"/>
+    <text x="560" y="153" text-anchor="middle" class="sm">TPS22918 · 0.5 Ω · INA226 0x43</text>
+    <path d="M660 148 H680" class="w die"/><text x="688" y="153" class="sm t-die">AVDD_MON</text><text x="790" y="153" class="sm">mode switch → contact 12, the die's AVDD</text>
+  </g>
+  <g>
+    <path d="M430 188 H460" class="w isl"/><rect x="460" y="174" width="200" height="28" rx="4" class="box isl"/>
+    <text x="560" y="193" text-anchor="middle" class="sm">ferrite 600 Ω</text>
+    <path d="M660 188 H680" class="w isl"/><text x="688" y="193" class="sm t-isl">+3V3A</text><text x="790" y="193" class="sm">MCP4728 DAC (its outputs clip at 3.3 V)</text>
+  </g>
+  <g>
+    <path d="M430 228 H680" class="w fpga"/><text x="688" y="233" class="sm t-fpga">+3V3</text><text x="790" y="233" class="sm">iCE40 I/O, FT2232H, flash, expanders, INA226s, TMP117,</text>
+    <text x="790" y="251" class="sm">ADS1220 digital side, the 74LVC1G3157 mode switches</text>
+  </g>
+  <!-- +7V9 rows -->
+  <g>
+    <path d="M430 300 H460" class="w isl"/><rect x="460" y="286" width="200" height="28" rx="4" class="box isl"/>
+    <text x="560" y="305" text-anchor="middle" class="sm">LP2985-5.0</text>
+    <path d="M660 300 H680" class="w isl"/><text x="688" y="305" class="sm t-isl">+5V0A</text><text x="790" y="305" class="sm">OPA392 × 2, ADS1220, REF5040, TMUX1112 × 2, TS5A3159A</text>
+  </g>
+  <g>
+    <path d="M430 346 H460" class="w isl"/><rect x="460" y="332" width="200" height="28" rx="4" class="box isl"/>
+    <text x="560" y="351" text-anchor="middle" class="sm">AMS1117-ADJ, 5.92 V</text>
+    <path d="M660 346 H680" class="w isl"/><text x="688" y="351" class="sm t-isl">+5V9B</text><text x="790" y="351" class="sm">TLV9154 bias buffers (they carry the VS load)</text>
+  </g>
+  <text x="10" y="380" class="dim">The bias buffers get 5.9 V because the TLV9154 sits ~1.4 V below its supply at 50 mA (data sheet Fig 6-14). Their outputs still follow the 3.3 V DAC.</text>
+</svg>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="pins">FPGA pins and I²C</h2>
+<div class="grid2">
+  <div>
+    <h3 style="margin-top:6px">iCE40HX4K-TQ144: 100 of 107 pins</h3>
+    <div class="tablewrap"><table>
+    <thead><tr><th>Use</th><th class="n">Pins</th></tr></thead>
+    <tbody>
+    <tr><td>DUT signals (100 Ω), same pins as the bring-up board</td><td class="n">56</td></tr>
+    <tr><td>FT2232H channel B FIFO (+ SI/WU)</td><td class="n">13</td></tr>
+    <tr><td>Configuration SPI</td><td class="n">4</td></tr>
+    <tr><td>Clock (16 MHz TCXO)</td><td class="n">1</td></tr>
+    <tr><td>Rail control (core, I/O)</td><td class="n">6</td></tr>
+    <tr><td>Analog island: 73 ADC_SCLK, 74 ADC_DIN, 75 ADC_DOUT, 76 ADC_CS, 78 AVDD_EN, 79 VS_CLAMP, 80 ALERT_AN</td><td class="n">7</td></tr>
+    <tr><td>LEDs and button</td><td class="n">5</td></tr>
+    <tr><td>Pmod</td><td class="n">8</td></tr>
+    <tr><td style="color:var(--text-muted)">Spare: 81, 90, 110, 112, 113, 114, 124</td><td class="n" style="color:var(--text-muted)">7</td></tr>
+    </tbody></table></div>
+    <p class="note">The full map is <code>boards/mezz70-ice40-charz-bringup/gateware/pins.pcf</code>. DUT pins are named by COB pad (<code>dut_p&lt;n&gt;</code>); the die's pad names are in <code>boards/reference/partition/die_pads.csv</code>.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:6px">I²C bus</h3>
+    <div class="tablewrap"><table>
+    <thead><tr><th>Address</th><th>Part</th><th>Job</th></tr></thead>
+    <tbody>
+    <tr><td class="mono">0x20</td><td>TCA9534</td><td>SMU ranges and guards, DAC LDAC</td></tr>
+    <tr><td class="mono">0x21</td><td>TCA9534</td><td>contact modes (eight lines)</td></tr>
+    <tr><td class="mono">0x40</td><td>INA226</td><td>DUT_CORE</td></tr>
+    <tr><td class="mono">0x41</td><td>INA226</td><td>DUT_IO</td></tr>
+    <tr><td class="mono">0x42</td><td>INA226</td><td>VS (1 Ω shunt), alert on ALERT_AN</td></tr>
+    <tr><td class="mono">0x43</td><td>INA226</td><td>AVDD, alert on ALERT_AN</td></tr>
+    <tr><td class="mono">0x48</td><td>TMP117</td><td>board temperature at the COB</td></tr>
+    <tr><td class="mono">0x60</td><td>MCP4728</td><td>bias DAC: VG, VD, VS, set point</td></tr>
+    </tbody></table></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="closeups">Close-ups</h2>
+<p class="note">Cropped from the same high-resolution renders (about 34 px/mm). Click any image to enlarge it.</p>
+<div class="grid2">
+  <figure>
+    <a href="img/board/island.jpg"><img src="img/board/island.jpg" alt="Close-up of the analog island" loading="lazy"></a>
+    <figcaption><b>Analog island.</b> From the top: island power, AVDD, then the ADC and reference, the DAC, the bias buffers, the mini-SMU and its range expander, and the VS monitor. Test points run along the bottom edge.</figcaption>
+  </figure>
+  <figure>
+    <a href="img/board/cob.jpg"><img src="img/board/cob.jpg" alt="Close-up of the mezzanine COB receptacle, resistor column and die rails" loading="lazy"></a>
+    <figcaption><b>COB, 100 Ω column, die rails.</b> The receptacle takes the 1 × 1 mezzanine COB. The TMP117 sits just below it. Every signal contact runs right to its own 100 Ω resistor and then to the FPGA.</figcaption>
+  </figure>
+  <figure>
+    <a href="img/board/digital.jpg"><img src="img/board/digital.jpg" alt="Close-up of the FPGA, USB bridge and power" loading="lazy"></a>
+    <figcaption><b>FPGA side.</b> iCE40HX4K, the 16 MHz TCXO beside it, the W25Q32 flash, FT2232HL with its EEPROM and crystal, USB-C, and the 3.3 V and 1.2 V regulators. This side is the bring-up board as it was.</figcaption>
+  </figure>
+  <figure>
+    <a href="img/board/modes.jpg"><img src="img/board/modes.jpg" alt="Close-up of the contact-mode switches on the back of the board" loading="lazy" style="max-height:520px;object-fit:contain"></a>
+    <figcaption><b>Contact modes, back side (mirrored).</b> Five SOT-23-6 switches (12–15 and VS sense), the TMUX1112 T-switch for 28–29, the TCA9534 at 0x21, and the eight 100 k power-on pulls.</figcaption>
+  </figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="schematic">Schematic</h2>
+<p class="note">Eleven hierarchical sheets of KiCad library symbols, exported to SVG by kicad-cli. The bring-up board's six sheets are kept part for part, and five are new for the island. Click a sheet to view it, or open the <code>.kicad_sch</code> in KiCad 10.</p>
+<div class="sheets">
+  <div class="sheet"><a class="thumb" href="img/board/sch_root.svg"><img src="img/board/sch_root.svg" alt="Root sheet" loading="lazy"></a><div class="meta"><b>root</b> · title block and sheet symbols<br><span class="muted">every net between sheets is a global label</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_dut.svg"><img src="img/board/sch_dut.svg" alt="DUT sheet" loading="lazy"></a><div class="meta"><b>dut</b> · COB receptacle, 56 × 100 Ω<br><span class="muted">26 parts · bring-up</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_fpga.svg"><img src="img/board/sch_fpga.svg" alt="FPGA sheet" loading="lazy"></a><div class="meta"><b>fpga</b> · iCE40HX4K, flash, 16 MHz TCXO<br><span class="muted">30 parts · bring-up</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_usb.svg"><img src="img/board/sch_usb.svg" alt="USB sheet" loading="lazy"></a><div class="meta"><b>usb</b> · FT2232HL on USB-C<br><span class="muted">32 parts · bring-up</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_power.svg"><img src="img/board/sch_power.svg" alt="Power sheet" loading="lazy"></a><div class="meta"><b>power</b> · 3.3 V and 1.2 V<br><span class="muted">8 parts · bring-up</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_rails.svg"><img src="img/board/sch_rails.svg" alt="Rails sheet" loading="lazy"></a><div class="meta"><b>rails</b> · DUT rails, switch + INA226 × 2; TMP117<br><span class="muted">23 parts · bring-up</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_io.svg"><img src="img/board/sch_io.svg" alt="IO sheet" loading="lazy"></a><div class="meta"><b>io</b> · LEDs, button, Pmod<br><span class="muted">15 parts · bring-up</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_apower.svg"><img src="img/board/sch_apower.svg" alt="Analog power sheet" loading="lazy"></a><div class="meta"><b>apower</b> · boost, +5V0A, +5V9B<br><span class="muted">18 parts · island</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_avdd.svg"><img src="img/board/sch_avdd.svg" alt="AVDD sheet" loading="lazy"></a><div class="meta"><b>avdd</b> · die AVDD, switch + INA226 (0x43)<br><span class="muted">8 parts · island</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_bias.svg"><img src="img/board/sch_bias.svg" alt="Bias sheet" loading="lazy"></a><div class="meta"><b>bias</b> · DAC, buffers VG VD VS + set point, VS monitor<br><span class="muted">20 parts · island</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_smu.svg"><img src="img/board/sch_smu.svg" alt="SMU sheet" loading="lazy"></a><div class="meta"><b>smu</b> · TIA ranges, Kelvin buffer, ADS1220, reference<br><span class="muted">48 parts · island</span></div></div>
+  <div class="sheet"><a class="thumb" href="img/board/sch_amode.svg"><img src="img/board/sch_amode.svg" alt="Contact modes sheet" loading="lazy"></a><div class="meta"><b>amode</b> · contact modes for 12–15, 28, 29<br><span class="muted">22 parts · island</span></div></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="decisions">Decisions</h2>
+<p class="note">Condensed from <a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">PLAN.md</a> §3, where each one has its evidence. To overturn one, edit its row there and the generator.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>#</th><th>Decision</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="mono">B1</td><td>One schematic-first board, built on the bring-up board's generator; its six sheets kept part for part and shifted 32 mm right</td><td>ERC and schematic parity come with it, and the bring-up pin map, gateware and census stay valid</td></tr>
+<tr><td class="mono">B2</td><td>The board lives in this repo (<code>boards/</code>); generators copied from lga_tests @ a110e3b; KiCad 10's stock libraries</td><td>Asked for. Three library IDs were renamed for KiCad 10</td></tr>
+<tr><td class="mono">B3</td><td>Contacts 12–15 get SPDTs, island side at power-on; a TS5A3159A carries VS's current</td><td>The 74LVC1G3157 (7–25 Ω, A/B ≤ VCC + 0.5 V) is too weak for tens of mA</td></tr>
+<tr><td class="mono">B4</td><td>28–29 stay hard-wired to the SMU, with a guarded T-switch to the FPGA</td><td>No switch in the pA path; the off switch sits between GUARD and FORCE (the die's own F4 idea)</td></tr>
+<tr><td class="mono">B5</td><td>Every die-facing analog output within 0–3.3 V; AVDD is a third +3V3 rail</td><td>dies/fpga F2: <code>asig_5p0</code> clamps to DVDD = 3.3 V. v2 drove 4.5 V</td></tr>
+<tr><td class="mono">B6</td><td>Island power: boost to 7.9 V, LP2985-5.0 (+5V0A), AMS1117-ADJ 5.92 V (+5V9B)</td><td>The buffers need ~1.5 V of headroom at 50 mA; the REF5040 needs ≥ 4.296 V in</td></tr>
+<tr><td class="mono">B7</td><td>TMUX1112 wired from the data sheet's pin table, by channel</td><td><b>charz tester v2 in lga_tests has it wrong</b> (S/D swapped on every channel). Don't order v2 as it is</td></tr>
+<tr><td class="mono">B8</td><td>In2 is a +3V3 pour east of x = 42 mm, GND under the island; GUARD pour added after routing</td><td>No digital supply plane under the SMU</td></tr>
+<tr><td class="mono">B9</td><td>16 MHz TCXO, TMP117 by the COB, 750 mA USB fuse</td><td>Every reading is a count; the island adds ~100 mA at full VS load</td></tr>
+<tr><td class="mono">B10</td><td>Not routed in this round</td><td>Routing takes hours; the placement is clean</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="todo">Before routing and ordering</h2>
+<p class="note">PLAN.md §6. Part facts the design relies on were read from the manufacturers' data sheets on 2026-11-28 (PLAN.md §5). These are the ones still open.</p>
+<ul class="checks">
+  <li><span class="st todo">○ route</span><b>Routing.</b> Run <code>--route</code> (Freerouting via the boards repo pipeline, hours). Then look over the DUT bundle, the six contact lines under J1 to the back-side switches, FORCE / SENSE into the guard, and the USB pair. If Freerouting cannot join pins to the mixed In2 layer, as happened on v2, fall back to GND / GND inner planes and route +3V3 as tracks.</li>
+  <li><span class="st todo">○ sim</span><b>VS loop stability.</b> A TLV9154 follower sensing through 1 kΩ / 1 nF, a switch and a 1 Ω shunt into the die's VS bus. Simulate it in the <code>spice</code> service with the die's VS bus capacitance.</li>
+  <li><span class="st todo">○ check</span><b>J1 land pattern</b> (inherited from the bring-up board): take row spacing, pad size and fitting pads from the HCTL HC-PBB40C-70DS drawing.</li>
+  <li><span class="st todo">○ check</span><b>TMP117 thermal pad:</b> confirm the DRV package's exposed pad and its connection.</li>
+  <li><span class="st todo">○ check</span><b>AMS1117 dropout at 100 mA</b> is not specified. 7.9 V in for 5.92 V out leaves 2 V.</li>
+  <li><span class="st todo">○ check</span><b>74LVC1G3157 B ports</b> are limited to 3.8 V absolute. They stay ≤ 3.3 V while the followers work; a failed buffer on 5.9 V could exceed that.</li>
+  <li><span class="st todo">○ check</span><b>Boost inductor:</b> match the <code>L_APV_ANR4030</code> footprint to the chosen 22 µH 4 × 4 mm part.</li>
+  <li><span class="st todo">○ BOM</span><b>BOM and LCSC numbers:</b> port v2's <code>charz_bom.py</code>. Plan §6 put the island at about $20–25 of parts; the mode switches and second expander add a few dollars (not priced).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="regen">Regenerate</h2>
+<p class="note">On the host with KiCad 10's Python, not in Docker. Edit the generator, not the KiCad files.</p>
+<pre># schematic, board, ERC, DRC with parity, pins.pcf, facts.json, README (about a minute)
+"C:/Program Files/KiCad/10.0/bin/python.exe" boards/gen/charz_bringup_board.py [--no-render] [--route]
+
+# this page's images: 3D renders and schematic SVGs into docs/img/board/ (about 3 minutes)
+"C:/Program Files/KiCad/10.0/bin/python.exe" boards/gen/board_docs.py [--only 3d,sch]
+
+# site navigation and link check for every docs page
+python3 tools/docs_nav.py</pre>
+
+<footer class="page">Board page for <code>boards/mezz70-ice40-charz-bringup</code>. Renders and schematic images from <code>boards/gen/board_docs.py</code>; hotspot positions follow its <code>TOP_WINDOW</code> (−3…136 × −10…73 mm). Diagrams are drawn by hand from the generator's netlist, not to scale.</footer>
+</div>
+<script>
+(function(){
+  var cb=document.getElementById('hsall'), map=document.getElementById('hsmap');
+  if(cb&&map){cb.addEventListener('change',function(){map.classList.toggle('all',cb.checked);});}
+})();
+</script>
+
+<!-- site-nav:foot (tools/docs_nav.py) -->
+<footer class="site-foot"><div class="site-foot-in">
+<div><h4>Pages</h4><ul>
+<li><a href="index.html">Overview</a> <span class="muted">· What is in this repo, where each piece stands, where to start</span></li>
+<li><a href="fpga_die.html">FPGA die</a> <span class="muted">· Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester</span></li>
+<li><a href="status.html">Build status</a> <span class="muted">· Signoff numbers, every chip run, layout renders</span></li>
+<li><a href="tester_board.html" aria-current=page>Tester board</a> <span class="muted">· One iCE40 board for COB bring-up and FPGA-die characterization</span></li>
+<li><a href="matrix_die.html">Matrix die</a> <span class="muted">· Die 1: switch-matrix DUT array, measured with bench SMUs</span></li>
+<li><a href="padring_study.html">Pad-ring study</a> <span class="muted">· What if every pad sat on one edge of the FPGA die</span></li>
+</ul></div>
+<div><h4>Plans and notes in the repo</h4><ul>
+<li><a href="../README.md">README</a> <span class="muted">· <code>README.md</code></span></li>
+<li><a href="../dies/fpga/PLAN.md">FPGA die plan</a> <span class="muted">· <code>dies/fpga/PLAN.md</code></span></li>
+<li><a href="../dies/matrix/PLAN.md">Matrix die plan</a> <span class="muted">· <code>dies/matrix/PLAN.md</code></span></li>
+<li><a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">Tester board plan</a> <span class="muted">· <code>boards/mezz70-ice40-charz-bringup/PLAN.md</code></span></li>
+<li><a href="../boards/README.md">Boards README</a> <span class="muted">· <code>boards/README.md</code></span></li>
+</ul>
+<p class="muted" style="margin:12px 0 0">Navigation written by <code>tools/docs_nav.py</code>. Click an image to enlarge it.</p></div>
+</div></footer>
+<script>
+(function(){
+  var IMG=/\.(png|jpe?g|svg|webp|gif)$/i, d=null;
+  function open(a){
+    if(!d){
+      d=document.createElement('dialog');d.className='site-lb';
+      d.innerHTML='<img alt=""><div class="lb-bar"><span class="lb-cap"></span>'+
+        '<a target="_blank" rel="noopener">full size ↗</a><button type="button">close</button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click',function(e){if(e.target===d||e.target.tagName==='BUTTON')d.close();});
+    }
+    var img=d.querySelector('img'), fig=a.closest('figure'), cap=fig&&fig.querySelector('figcaption');
+    var inner=a.querySelector('img');
+    img.src=a.getAttribute('href');img.alt=inner?inner.alt:'';
+    img.className=/\.svg$/i.test(a.getAttribute('href'))?'paper':'';
+    d.querySelector('.lb-cap').textContent=cap?cap.textContent:(inner?inner.alt:'');
+    d.querySelector('.lb-bar a').href=a.getAttribute('href');
+    d.showModal();
+  }
+  document.addEventListener('click',function(e){
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||!a.querySelector('img')||!IMG.test(a.getAttribute('href').split('#')[0])||!window.HTMLDialogElement)return;
+    e.preventDefault();open(a);
+  });
+})();
+</script>
+<!-- /site-nav:foot -->
+</body>
+</html>

@@ -98,3 +98,9 @@ for {set k 2} {$k < 40} {incr k} {
     if {$k != 14 && $k != 26} { lappend fc_async_out "bidir_PAD\[$k\]" }
 }
 set_false_path -to [get_ports $fc_async_out]
+# Every pad input reaches the core only through a 2-flop synchronizer (chip_core: input_in ->
+# u_in_sync, bidir_in -> u_bidir_sync; SPI is oversampled on clk), apart from the two
+# soft-loopback bits, which go combinationally to pads already false-pathed above. The tester
+# drives them asynchronously, so a pad -> s1 hold check measures nothing; run 2026-11-26_17-34-56
+# failed hold at -0.96 ns (tt) on bidir_PAD[19] -> u_bidir_sync.s1[19] after routing (PLAN.md F17).
+set_false_path -from [get_ports {input_PAD[*] bidir_PAD[*]}]

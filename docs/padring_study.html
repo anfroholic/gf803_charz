@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GF803 Charz — one-sided pad ring study</title>
+<style>
+:root{
+  --raw-green:#068770; --raw-magenta:#d93aa7;
+  --shade-2:#105649; --shade-3:#12302b; --shade-4:#0c1311;
+  --mono-1:#36d9bb; --mono-2:#42ae9a; --ds-2:#dc7647; --ds-3:#bee36d; --ds-4:#3ea9da;
+  --split-1:#fef0fa; --n-300:#d4d4d4; --n-500:#6b6b6b; --n-600:#484848; --n-700:#303030; --n-800:#1a1a1a;
+  --bg-main:var(--n-800); --bg-surface:var(--shade-3); --bg-inset:var(--shade-4);
+  --text-high:var(--split-1); --text-main:var(--n-300); --text-muted:var(--mono-2);
+  --brand:var(--raw-green); --accent:var(--raw-magenta);
+  --ok:var(--ds-3); --fail:var(--ds-2); --run:var(--ds-4);
+  --mono:'JetBrains Mono','Cascadia Code',Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-main);color:var(--text-main);font:15px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 60px}
+header{border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:22px}
+h1{color:var(--text-high);font-size:28px;margin:0 0 4px}
+h1 span{color:var(--accent)}
+h2{color:var(--text-high);font-size:19px;margin:48px 0 6px;border-left:4px solid var(--brand);padding-left:10px}
+h3{color:var(--text-high);font-size:16px;margin:20px 0 6px}
+.sub{color:var(--text-muted);margin:0}
+p.note{color:var(--text-muted);font-size:13.5px;margin:4px 0 14px}
+code{font-family:var(--mono);font-size:.88em;color:var(--mono-1)}
+a{color:var(--mono-1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:12.5px;background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:999px;padding:2px 10px}
+.chip.hot{border-color:var(--accent);color:var(--text-high)}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;margin:0 0 8px}
+nav.toc a{text-decoration:none}
+.verdict{background:var(--bg-surface);border:1px solid var(--shade-2);border-left:4px solid var(--accent);border-radius:10px;padding:14px 18px;margin-top:14px}
+.verdict h3{margin:0 0 8px}
+.verdict ul{margin:6px 0 0;padding-left:20px}
+.verdict li{margin:5px 0}
+.st{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:0 7px;white-space:nowrap;border:1px solid}
+.st.ok{color:var(--ok);border-color:var(--ok)} .st.fail{color:var(--fail);border-color:var(--fail)} .st.run{color:var(--run);border-color:var(--run)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--shade-2);vertical-align:top}
+th{color:var(--text-high);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{background:rgba(62,169,218,.08)}
+.panel{background:var(--bg-surface);border:1px solid var(--shade-2);border-radius:10px;padding:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:0 0 10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:2px solid transparent}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.tri{grid-template-columns:1fr}}
+.tri figure,.duo figure{margin:0}
+.tri svg,.duo svg,.bond svg{width:100%;height:auto;display:block}
+.cap{font-size:13px;margin-top:6px}
+.cap b{color:var(--text-high)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.duo{grid-template-columns:1fr}}
+.fig{background:var(--bg-inset);border:1px solid var(--shade-2);border-radius:10px;overflow:hidden}
+.fig img{width:100%;display:block}
+.fig .cap{padding:8px 12px;margin:0;background:var(--bg-surface);border-top:1px solid var(--shade-2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--bg-surface);border-radius:10px;padding:12px 15px;border-top:4px solid var(--brand)}
+.card h3{margin:0 0 4px;font-size:15px}
+.card .meta{font-size:12.5px;color:var(--text-muted);margin-bottom:6px}
+.card p{margin:4px 0;font-size:13.5px}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--shade-2);border-radius:4px;padding:0 6px;margin:2px 4px 0 0;color:var(--text-main)}
+.tip{position:absolute;pointer-events:none;background:var(--n-800);border:1px solid var(--shade-2);border-radius:8px;padding:7px 10px;font-size:12.5px;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:3}
+.tip b{color:var(--text-high)}
+.rel{position:relative}
+ol.steps li{margin:6px 0}
+footer{margin-top:50px;border-top:1px solid var(--shade-2);padding-top:12px;font-size:13px;color:var(--text-muted)}
+</style>
+
+<!-- site-nav:head (tools/docs_nav.py) -->
+<style>
+html{scroll-padding-top:56px}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,17,.93);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--shade-2,#105649);padding-top:env(safe-area-inset-top,0px)}
+.site-nav-in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px}
+.site-brand{font-weight:700;letter-spacing:.3px;color:var(--split-1,#fef0fa);text-decoration:none;white-space:nowrap;
+  font-size:14.5px;padding:11px 0}
+.site-brand span{color:var(--raw-magenta,#d93aa7)}
+.site-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.site-links::-webkit-scrollbar{display:none}
+.site-links a{color:var(--mono-2,#42ae9a);text-decoration:none;font-size:13.5px;white-space:nowrap;
+  padding:12px 10px 10px;border-bottom:2px solid transparent}
+.site-links a:hover{color:var(--mono-1,#36d9bb)}
+.site-links a[aria-current=page]{color:var(--split-1,#fef0fa);border-bottom-color:var(--raw-magenta,#d93aa7)}
+.site-foot{border-top:1px solid var(--shade-2,#105649);margin-top:40px;background:var(--shade-4,#0c1311)}
+.site-foot-in{max-width:1180px;margin:0 auto;padding:22px 20px 34px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 32px;font-size:13.5px}
+.site-foot h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mono-2,#42ae9a)}
+.site-foot ul{list-style:none;margin:0;padding:0}
+.site-foot li{margin:0 0 6px;color:#8c9a96}
+.site-foot li a{color:var(--mono-1,#36d9bb);text-decoration:none}
+.site-foot li a:hover{text-decoration:underline}
+.site-foot li a[aria-current=page]{color:var(--split-1,#fef0fa)}
+.site-foot .muted{color:#8c9a96}
+dialog.site-lb{border:1px solid var(--shade-2,#105649);border-radius:10px;padding:0;background:#0c1311;
+  max-width:96vw;max-height:96vh;color:var(--n-300,#d4d4d4)}
+dialog.site-lb::backdrop{background:rgba(0,0,0,.82)}
+dialog.site-lb img{display:block;max-width:94vw;max-height:84vh;width:auto;height:auto;margin:0 auto;background:#0c1311}
+dialog.site-lb img.paper{background:#fff}
+dialog.site-lb .lb-bar{display:flex;gap:14px;align-items:baseline;padding:9px 14px;font-size:13px}
+dialog.site-lb .lb-cap{flex:1}
+dialog.site-lb a{color:var(--mono-1,#36d9bb)}
+dialog.site-lb button{background:none;border:1px solid var(--shade-2,#105649);color:inherit;border-radius:6px;
+  padding:2px 10px;cursor:pointer;font:inherit}
+</style>
+<!-- /site-nav:head -->
+</head>
+<body>
+<!-- site-nav (tools/docs_nav.py) -->
+<nav class="site-nav" aria-label="Site"><div class="site-nav-in"><a class="site-brand" href="index.html">GF803 <span>Charz</span></a><div class="site-links"><a href="index.html" title="What is in this repo, where each piece stands, where to start">Overview</a><a href="fpga_die.html" title="Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester">FPGA die</a><a href="status.html" title="Signoff numbers, every chip run, layout renders">Build status</a><a href="tester_board.html" title="One iCE40 board for COB bring-up and FPGA-die characterization">Tester board</a><a href="matrix_die.html" title="Die 1: switch-matrix DUT array, measured with bench SMUs">Matrix die</a><a href="padring_study.html" title="What if every pad sat on one edge of the FPGA die" aria-current=page>Pad-ring study</a></div></div></nav>
+<!-- /site-nav -->
+
+<div class="wrap">
+
+<header>
+<h1>FPGA die — <span>one-sided pad ring</span> study</h1>
+<p class="sub">What if every pad sat on one edge (south or west) and the rest of the ring became test area? Area gained, pinouts, bonding, what LibreLane actually does, and what could fill the space.</p>
+<div class="chips">
+  <span class="chip hot">study · 2026-11-25 · nothing in the chip has changed</span>
+  <span class="chip">baseline: run 16-01-14 (standard 1 × 1 ring, 74 pads)</span>
+  <span class="chip">variant runs: <code>dies/fpga/asic/padstudy/</code> → <code>build/fpga/padstudy/</code></span>
+  <span class="chip">bonding rules: <code>lga_tests/docs/padring_pitch.md</code></span>
+  <span class="chip"><a href="status.html">← build status</a> · <a href="status.html#pads">today's pinout</a></span>
+</div>
+</header>
+
+<nav class="toc">
+  <a href="#verdict">Verdict</a><a href="#floor">Floorplans</a><a href="#area">Area</a><a href="#pins">Pinouts</a><a href="#bond">Bonding</a>
+  <a href="#runs">What LibreLane built</a><a href="#fill">What to put there</a><a href="#plans">Fill plans</a><a href="#work">Work &amp; risks</a>
+</nav>
+
+<div class="verdict" id="verdict">
+<h3>Verdict: possible on the die, but not with stock tools or the stock COB</h3>
+<ul>
+  <li><b>Area:</b> the core grows from 12.92 mm² to <b>16.34 mm² with south-only pads (+26 %)</b> or <b>16.00 mm² with west-only pads (+24 %)</b>. If wafer.space lets the top-right marker move, those become 17.09 / 16.69 mm².</li>
+  <li><b>Pins:</b> 74 pads drop to <b>32 (south)</b> or <b>42 (west)</b>. Both keep clk, rst_n, SPI, SYNC, ALERT, all 12 DUT lane pins and all 6 analog pads. Dropped: 20 of the RO-only lane pins (16 on west), the spare inputs, loopbacks, and 10–12 supply pads.</li>
+  <li><span class="st fail">blocker</span> <b>Bonding:</b> a one-sided die cannot use wafer.space's default COB; <code>precheck --cob</code> checks the default pad openings and fails by design. It needs our own mezzanine COB with one finger row. South (32 pads) bonds at a <b>0.20 mm</b> finger pitch with wires up to 2.2 mm. West (42 pads) bonds at 0.20 mm with wires up to 2.8 mm, close to the 3 mm limit.</li>
+  <li><span class="st fail">tool gap</span> <b>LibreLane's pad-ring step</b> accepted the one-sided lists, but it still placed all 4 corner cells and <b>I/O filler cells along the three empty sides</b> (1,194 cells in the south run, 1,070 in the west run). Those fillers are 350 µm deep, so they sit where the bigger core should go. Getting the area needs a custom pad-ring script, and then a PDN that works with it: both variant runs failed the PDN connectivity check.</li>
+  <li><b>Recommendation:</b> go <b>west-only</b> if we go. It keeps 42 pins (debug and loopback included), the band stays at the top as it is today, and FORCE/SENSE sit right beside the band's analog bus. Its gain is the most useful kind: a 13th DUT lane that has its own pin, a 1.16 mm² strip along the bottom for interconnect structures, and a 0.56 mm² block for an SRAM macro, a 9-track RO macro and counters. For the gf803 run (closes ~2026-12-09), commit only if (1) a custom COB and its bonding are confirmed by ~2026-11-28 and (2) the custom pad-ring + PDN stub run comes out clean within about two days. Otherwise, ship v1 on the standard ring, which is DRC-clean today, and do this on the next die.</li>
+</ul>
+</div>
+
+<!-- ======================================================== -->
+<h2 id="floor">Three floorplans, same scale</h2>
+<p class="note">Pad positions are read from each run's pad-ring DEF: the real placement, at 180/211 µm pitch today, 98.0 µm on south-only and 103.0 µm on west-only. Core rectangles are the configs' <code>CORE_AREA</code>. The hatched green area is core that did not exist before. Hover a pad for its signal.</p>
+<div class="panel">
+  <div class="legend">
+    <span><span class="sw" style="background:#3987e5"></span>DUT lane pin</span>
+    <span><span class="sw" style="border-color:#3987e5;background:#0c1311"></span>RO-only lane pin</span>
+    <span><span class="sw" style="background:#c98500"></span>clk, rst, SPI, SYNC, debug, loopback</span>
+    <span><span class="sw" style="background:#d55181"></span>analog</span>
+    <span><span class="sw" style="background:#5a5a5a"></span>supply</span>
+    <span><span class="sw" style="background:rgba(217,58,167,.18);border-color:#d93aa7"></span>dut_band</span>
+    <span><span class="sw" style="background:repeating-linear-gradient(45deg,#0ca30c 0 2px,transparent 2px 5px);border-color:#0ca30c"></span>new core area</span>
+    <span><span class="sw" style="background:#484848"></span>wafer.space ID / logo / marker</span>
+  </div>
+  <div class="tri rel" id="tri"><div class="tip" id="tip1" hidden></div></div>
+</div>
+
+<!-- ======================================================== -->
+<h2 id="area">Area accounting</h2>
+<p class="note">The pad band is everything outside the pad cells' inner edge: 376 µm, made of the 26 µm seal and the 350 µm pad cells. Not all of the freed band becomes core. On each padless side the core edge has to stay 100 µm from the die edge (26 µm seal, plus the 57.7 µm core power ring at 6 µm offset, plus margin). LibreLane's core is one rectangle, so the top-right marker (245 µm, top 281 µm of the die) caps the core top at 4820 µm.</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th class="n">Today (74 pads)</th><th class="n">South-only (32)</th><th class="n">West-only (42)</th><th class="n">L: south + west (ref.)</th></tr></thead>
+<tbody>
+<tr><td>Pad band kept (mm²)</td><td class="n">6.24 (all four sides)</td><td class="n">1.48</td><td class="n">1.93</td><td class="n">3.26</td></tr>
+<tr><td>Pad band freed (mm²)</td><td class="n">—</td><td class="n">4.77</td><td class="n">4.32</td><td class="n">2.98</td></tr>
+<tr><td>Core rectangle (µm)</td><td class="n">442–3490 × 442–4680</td><td class="n">100–3832 × 442–4820</td><td class="n">442–3832 × 100–4820</td><td class="n">442–3832 × 442–4820</td></tr>
+<tr class="hl"><td><b>Core area (mm²)</b></td><td class="n">12.92</td><td class="n"><b>16.34 (+3.42, +26 %)</b></td><td class="n"><b>16.00 (+3.08, +24 %)</b></td><td class="n">14.84 (+1.92, +15 %)</td></tr>
+<tr><td>… if the marker may move (core top 5022)</td><td class="n">—</td><td class="n">17.09 (+4.17)</td><td class="n">16.69 (+3.77)</td><td class="n">15.53 (+2.61)</td></tr>
+<tr><td>DUT lanes that fit (243 µm pitch)</td><td class="n">12</td><td class="n">15 max · 14 planned*</td><td class="n">13</td><td class="n">13</td></tr>
+<tr><td>Digital region left for today's logic (mm²)</td><td class="n">3.97</td><td class="n">4.87</td><td class="n">5.58</td><td class="n">4.42</td></tr>
+</tbody></table></div>
+<p class="note">* South-only puts the band at the bottom, beside the pads, so every digital pin has to get past it to reach the logic. With 15 lanes that leaves only about 40 µm of routing channel on each side of the band; 14 lanes leave 165 µm. The "L" column is a two-sided compromise for reference. It stays bondable on a near-default COB layout, but it is not what was asked.</p>
+
+<!-- ======================================================== -->
+<h2 id="pins">Pinouts</h2>
+<p class="note">Both pinouts are drawn from the variant runs (order along the edge as placed). Signal names follow <code>rtl/REGMAP.md</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Pin group</th><th class="n">Today</th><th class="n">South-only</th><th class="n">West-only</th><th>What losing it costs</th></tr></thead>
+<tbody>
+<tr><td>clk, rst_n, SCK, MOSI, CS_N, SYNC, MISO, ALERT</td><td class="n">8</td><td class="n">8</td><td class="n">8</td><td>—</td></tr>
+<tr><td>DUT lane pins L0–L11</td><td class="n">12</td><td class="n">12</td><td class="n">12</td><td>—</td></tr>
+<tr><td>Extra lane pins (RO bank or a 13th+ DUT lane)</td><td class="n">20</td><td class="n">0</td><td class="n">4 (L12–L15)</td><td>The 32 RO banks can no longer all run in parallel. Banks without a pin are read through <code>RO_DBG</code> (west) or need a lane-pin mux or on-chip counters (RTL).</td></tr>
+<tr><td>RO_DBG, CMP_DBG</td><td class="n">2</td><td class="n">0</td><td class="n">2</td><td>South: no raw-ring or comparator debug view.</td></tr>
+<tr><td>Loopbacks (A, B)</td><td class="n">4</td><td class="n">0</td><td class="n">2 (A)</td><td>Harness round-trip and skew measurement: one pair on west, none on south.</td></tr>
+<tr><td>Spare inputs IN4–IN7</td><td class="n">4</td><td class="n">0</td><td class="n">0</td><td>Mode straps; the SPI registers cover them.</td></tr>
+<tr><td>Analog FORCE, SENSE, AVDD, VG, VD, VS</td><td class="n">6</td><td class="n">6</td><td class="n">6</td><td>—</td></tr>
+<tr><td>Supplies (DVDD / DVSS / VDD / VSS)</td><td class="n">18</td><td class="n">6</td><td class="n">8</td><td>The core draws 1.83 mW (0.55 mA). The limit is ESD, not current: check the fd_io guideline on supply-pad spacing.</td></tr>
+<tr class="hl"><td><b>Total cells</b></td><td class="n"><b>74</b></td><td class="n"><b>32</b></td><td class="n"><b>42</b></td><td></td></tr>
+</tbody></table></div>
+<div class="duo" style="margin-top:14px">
+  <div><h3 style="margin-top:0">South-only, west → east</h3><div class="tablewrap" id="pins_south"></div></div>
+  <div><h3 style="margin-top:0">West-only, south → north</h3><div class="tablewrap" id="pins_west"></div></div>
+</div>
+
+<!-- ======================================================== -->
+<h2 id="bond">Bonding: the real constraint</h2>
+<p class="note">Rules from <code>lga_tests/docs/padring_pitch.md</code>: one finger row parallel to the pad row at distance <i>d</i>; wires within 45° of perpendicular; wires 1–3 mm long. For N pads spread over the side's span S at finger pitch p, the requirement is <i>d</i> ≥ ((N−1)·p − S) / 2, and the longest (end) wire is ≈ d·√2. The as-built 100-finger COB uses d ≈ 0.9 mm with 0.25–0.3 mm fingers.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th class="n">Pads</th><th class="n">Span S</th><th class="n">p = 0.25 mm: d / longest wire</th><th class="n">p = 0.20 mm: d / longest wire</th><th>Verdict</th></tr></thead>
+<tbody id="bondtab"></tbody></table></div>
+<div class="duo bond" style="margin-top:12px">
+  <div class="panel"><div id="bond_south"></div><div class="cap"><b>South-only, 32 pads, p = 0.20 mm, d = 1.55 mm.</b> Pads (bottom) to fingers (top). The outer wires reach the 45° limit.</div></div>
+  <div class="panel"><div id="bond_west"></div><div class="cap"><b>West-only, 42 pads, p = 0.20 mm, d = 1.96 mm</b> (edge turned horizontal). The longest wire is 2.8 mm, near the 3 mm limit. Dropping to 34 pads would allow 0.25 mm fingers.</div></div>
+</div>
+<p class="note">The COB is a PCB, so it can route any finger to any mezzanine contact. A new one-sided COB that keeps today's contact map (analog on contacts 29 FORCE, 28 SENSE, 12–15 AVDD/VG/VD/VS) leaves tester v2 unchanged. Only the gateware's pin list shrinks. The lga_tests generators (<code>tools/lga/sketch100.py</code>, <code>route100.py</code>) are the starting point.</p>
+
+<!-- ======================================================== -->
+<h2 id="runs">What LibreLane actually built</h2>
+<p class="note">Both variants were taken through the Chip flow with the stub core, up to PDN (<code>bash dies/fpga/asic/padstudy/run.sh south|west</code>). Drawn below from the pad-ring step's DEF: pads, corner cells, I/O filler extents and the std-cell row area. Red is filler or corner cells sitting inside the new core rows.</p>
+<div id="asbuilt"></div>
+<div class="tablewrap" style="margin-top:12px"><table>
+<thead><tr><th>Step</th><th>South-only</th><th>West-only</th></tr></thead>
+<tbody>
+<tr><td>Synthesis → Floorplan</td><td><span class="st ok">✓</span> core 100–3832 × 442–4820, 1,116 rows</td><td><span class="st ok">✓</span> core 442–3832 × 100–4820, 1,203 rows</td></tr>
+<tr><td>OpenROAD.PadRing</td><td><span class="st ok">✓</span> 32 pads at 98.0 µm pitch; <span class="st fail">but</span> 4 corners + filler E 441, N 317, W 436 cells</td><td><span class="st ok">✓</span> 42 pads at 103.0 µm pitch; <span class="st fail">but</span> 4 corners + filler S 317, E 436, N 317 cells</td></tr>
+<tr><td>ManualMacroPlacement, TapEndcap</td><td><span class="st ok">✓</span> band mirrored (FS) at the bottom</td><td><span class="st ok">✓</span> band at the top</td></tr>
+<tr><td>OpenROAD.GeneratePDN</td><td><span class="st fail">✕</span> PSM-0069 on VDD and VSS: 114 unconnected rail shapes (top corners); side ring segments removed as floating (PDN-0200)</td><td><span class="st fail">✕</span> PSM-0069 on VDD and VSS: 5,399 unconnected rail shapes; ring built only in parts; no strap in the new east strip</td></tr>
+</tbody></table></div>
+<div class="duo" style="margin-top:14px">
+  <div class="fig"><a href="img/padstudy/south_floorplan.png" target="_blank"><img src="img/padstudy/south_floorplan.png" alt="KLayout render of the south-only floorplan DEF" loading="lazy"></a><div class="cap"><b>Raw render, south-only PDN DEF.</b> Std-cell rows (yellow) over the whole core except the mirrored band (black, bottom). M4 straps (purple) only over the band's width. The pads are the hatched squares along the bottom.</div></div>
+  <div class="fig"><a href="img/padstudy/west_floorplan.png" target="_blank"><img src="img/padstudy/west_floorplan.png" alt="KLayout render of the west-only floorplan DEF" loading="lazy"></a><div class="cap"><b>Raw render, west-only PDN DEF.</b> The band region is empty (top right), rows sit below and to the left of it, and pads run down the west edge. The LEF abstracts draw no filler or corner cells, which is why the DEF drawing above matters.</div></div>
+</div>
+<p class="note"><b>Fix path (estimate: 1–2 days with chip runs):</b> replace <code>OpenROAD.PadRing</code> with a script that builds only the one I/O row: <code>make_io_sites</code>, <code>place_pad</code>, and <code>place_io_fill</code> on that row only, with no corners. The I/O rails end at the row's ends; whether the ESD guidelines allow that is an open question (see <a href="#work">Risks</a>). Next, close the core ring on the three padless sides and tie it to the pad-side ring. Then set the strap phase so that a strap lands in every new strip. Finally, update <code>chip_top.sdc</code>, which still names 40 bidir pads.</p>
+
+<!-- ======================================================== -->
+<h2 id="fill">What to put in the freed area</h2>
+<p class="note">Candidates ranked by value per effort. Each card gives its area, how it is read without new pins, and what it reuses. MIM and RF structures are left out because RLCM already covers them.</p>
+<div class="cards">
+  <div class="card" style="border-top-color:#3987e5"><h3>1 · More DUT lanes</h3><div class="meta">0.73 mm² per lane · west +1, south +2 (max +3)</div>
+    <p>Each lane adds 62 DUTs + 2 empty. <code>fpga_defines.vh</code> already supports 12–16 lanes, and <code>band.py</code> draws any count. West's 13th lane has its own pin (L12). On south, lanes 12–13 share pins through a lane-pin mux.</p>
+    <p><span class="tag">reuse: band.py, dutsite</span><span class="tag">effort: low</span><span class="tag">read: lane pin</span></p>
+    <p>Content: more Pelgrom pairs at new geometries, or a third copy of the 3.3 V grids for die-level statistics.</p></div>
+  <div class="card" style="border-top-color:#c98500"><h3>2 · On-chip lane counters</h3><div class="meta">≈ 0.05 mm² · std cells</div>
+    <p>A 24-bit counter per lane times release-to-trip on chip; SPI reads it back. With counters, a lane no longer needs a pin to run in parallel. Today's clk gives 80 ns resolution; a local ring oscillator or a Vernier stage gives finer. It also makes 20 dropped RO pins matter less.</p>
+    <p><span class="tag">reuse: fc_lane_engine, SPI regs</span><span class="tag">effort: low–medium (RTL + tb)</span><span class="tag">read: SPI</span></p></div>
+  <div class="card" style="border-top-color:#d55181"><h3>3 · Interconnect test strip</h3><div class="meta">0.5–1.2 mm² · fits the 3.4 mm × 0.34 mm bottom strip (west)</div>
+    <p>V1–V4 via chains (1k and 10k links), contact chains (poly, N+, P+), M1–M5 comb + serpentine pairs (opens/shorts), and Kelvin sheet-R bars per layer. These are FPGA plan §4.3's three "R / chains / combs" lanes, which v1 dropped.</p>
+    <p><span class="tag">new: chain/comb generators</span><span class="tag">effort: medium</span><span class="tag">read: FORCE/SENSE through a passive lane</span></p></div>
+  <div class="card" style="border-top-color:#c98500"><h3>4 · Wire-loaded ROs per metal layer</h3><div class="meta">≈ 0.2 mm² + long wires along a strip</div>
+    <p>Rings whose stages drive 1–3 mm of M1…M5. The frequency against an unloaded twin gives wire R and C per layer. The long thin strips suit this well.</p>
+    <p><span class="tag">reuse: fc_ro_ring</span><span class="tag">effort: medium (hand-routed loads)</span><span class="tag">read: RO_DBG / counters</span></p></div>
+  <div class="card" style="border-top-color:#c98500"><h3>5 · 9-track library RO macro</h3><div class="meta">≈ 0.2 mm² · separately hardened</div>
+    <p>INV, NAND2, NOR2, BUF and FF-loop rings in <code>gf180mcu_fd_sc_mcu9t5v0</code>. F6 left it out because it needs its own rows; as its own macro it doesn't share rows. That gives a second library's speed and leakage on the same die.</p>
+    <p><span class="tag">reuse: RO bank RTL</span><span class="tag">effort: medium</span><span class="tag">read: RO_DBG / counters</span></p></div>
+  <div class="card" style="border-top-color:#c98500"><h3>6 · SRAM macro statistics</h3><div class="meta">0.21 mm² per 512 × 8 macro (431.9 × 484.9 µm)</div>
+    <p><code>gf180mcu_fd_ip_sram__sram512x8m8wm1</code>, which the template already wires up. Measures power-up state bias (a PUF-style fingerprint), bit-error maps, and read/write margins against the clock. No SRAM on the die today (F6).</p>
+    <p><span class="tag">reuse: template SRAM wiring</span><span class="tag">effort: low–medium</span><span class="tag">read: SPI</span></p></div>
+  <div class="card" style="border-top-color:#3987e5"><h3>7 · Spatial-gradient row</h3><div class="meta">≈ 0.35 mm² per row of 32–64 sites</div>
+    <p>One device repeated every ~100 µm across the full 3.4–3.7 mm core width, near the die edge. Gives Vt against distance (Pelgrom's distance term) and edge proximity. Read as an extra DUT lane laid out horizontally.</p>
+    <p><span class="tag">reuse: dutsite, lane cells</span><span class="tag">effort: medium (horizontal lane)</span><span class="tag">read: DUT lane</span></p></div>
+  <div class="card" style="border-top-color:#c98500"><h3>8 · Corner thermometers</h3><div class="meta">tiny · 4–5 sites</div>
+    <p>RO-based temperature sensors at the core's corners and centre, to log self-heating and gradients while the 12 lanes run in parallel. FPGA plan §4.3 listed them for the reference lane.</p>
+    <p><span class="tag">reuse: fc_ro_ring</span><span class="tag">effort: low</span><span class="tag">read: counters</span></p></div>
+  <div class="card" style="border-top-color:#5a5a5a"><h3>9 · Antenna-ratio DUTs (needs a waiver)</h3><div class="meta">≈ 0.7 mm² as a lane</div>
+    <p>The same FET with gate antennas of increasing metal area, for plasma-damage Vt shift. Only ratios below the ANT.16 limit pass foundry DRC. Damaging ratios need a waiver, so this is listed but not planned.</p>
+    <p><span class="tag">effort: low (generator)</span><span class="tag">blocked: DRC waiver</span></p></div>
+</div>
+
+<!-- ======================================================== -->
+<h2 id="plans">Fill plans</h2>
+<p class="note">One way to use each option's new area, to scale. West spends its gain on <b>more kinds</b> of structures; south spends it on <b>more DUTs</b>. Blocks are labelled directly; numbers are mm².</p>
+<div class="duo rel" id="plans_svg"><div class="tip" id="tip2" hidden></div></div>
+
+<!-- ======================================================== -->
+<h2 id="work">Work list, risks, open questions</h2>
+<div class="duo">
+<div>
+<h3 style="margin-top:0">If we go (west-only)</h3>
+<ol class="steps">
+  <li>Ask wafer.space: will they bond a die on our own COB? May the marker move? Does precheck without <code>--cob</code> sign the die off?</li>
+  <li>Write a custom pad-ring step (one I/O row, no corners) and a PDN for a one-sided ring. Exit test: a stub run clean through GeneratePDN.</li>
+  <li>Change the RTL and SDC: <code>slot_defines.svh</code> to 4 in / 22 bidir / 6 analog / 8 supplies; give <code>chip_core</code> 22 bidir ports and remap pins; add <code>N_DUT_LANES</code> = 13; prune <code>chip_top.sdc</code>; update REGMAP §1. Exit test: <code>tb/run.sh</code> all pass.</li>
+  <li>Regenerate the band with 13 lanes (<code>build_band.py</code>) and sign it off; add the bottom-strip structures as their own macros, each signed off.</li>
+  <li>Full chip runs: today's 14-run history suggests 3–6 runs.</li>
+  <li>Design the one-sided COB in lga_tests, keeping the mezzanine contact map. This is not on the tapeout critical path.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:0">Risks</h3>
+<ul>
+  <li><b>Schedule:</b> 14 days to close, and the standard-ring chip is DRC-clean <i>now</i>. Every step above re-opens signoff.</li>
+  <li><b>No default bonding:</b> if the custom COB or its bonding falls through, the dies cannot be packaged at all. This is the one risk that cannot be fixed after tapeout.</li>
+  <li><b>ESD:</b> 6–8 supply pads on a single open-ended I/O row against 18 on a closed ring. Get the fd_io supply-pad spacing rule before committing.</li>
+  <li><b>Long wires:</b> west's 42-pad fan reaches 2.8 mm wires; the 34-pad variant keeps to 2.8 mm at 0.25 mm fingers and 1.6 mm at 0.20 mm.</li>
+  <li><b>Fewer harness standards:</b> one loopback pair and 14–22 bidir pads for the pin-decay calibration (FPGA plan §5), against 40 today.</li>
+</ul>
+</div>
+</div>
+
+<footer>
+Reproduce: <code>python3 dies/fpga/asic/padstudy/variants.py</code> writes the configs; <code>bash dies/fpga/asic/padstudy/run.sh south</code> (or <code>west</code>) runs them and renders <code>docs/img/padstudy/*_floorplan.png</code>. The drawings on this page come from the runs' <code>17-openroad-padring/chip_top.def</code> and from run 16-01-14. Area figures use the core rectangles above. Bonding numbers use the formula from <code>lga_tests/docs/padring_pitch.md</code>.
+</footer>
+</div>
+
+<script>
+const VARS = {"today": [["FORCE", "ana", 668.5, 4746.0, "N"], ["SENSE", "ana", 488.5, 4746.0, "N"], ["AVDD", "ana", 26.0, 1363.0, "W"], ["VG", "ana", 26.0, 1574.0, "W"], ["VD", "ana", 26.0, 1785.0, "W"], ["VS", "ana", 26.0, 1996.0, "W"], ["MISO", "ctl", 848.5, 26.0, "S"], ["L8", "lane", 2828.5, 26.0, "S"], ["L9", "lane", 3008.5, 26.0, "S"], ["L10", "lane", 3188.5, 26.0, "S"], ["L11", "lane", 3368.5, 26.0, "S"], ["LBA_in", "ctl", 3556.0, 941.0, "E"], ["LBA_out", "ctl", 3556.0, 1152.0, "E"], ["L12", "ro", 3556.0, 1363.0, "E"], ["L13", "ro", 3556.0, 1574.0, "E"], ["L14", "ro", 3556.0, 1785.0, "E"], ["L15", "ro", 3556.0, 1996.0, "E"], ["ALERT", "ctl", 1028.5, 26.0, "S"], ["L16", "ro", 3556.0, 2629.0, "E"], ["L17", "ro", 3556.0, 2840.0, "E"], ["L18", "ro", 3556.0, 3051.0, "E"], ["L19", "ro", 3556.0, 3262.0, "E"], ["RO_DBG", "ctl", 3556.0, 3473.0, "E"], ["CMP_DBG", "ctl", 3556.0, 3684.0, "E"], ["LBB_in", "ctl", 3368.5, 4746.0, "N"], ["LBB_out", "ctl", 3188.5, 4746.0, "N"], ["L31", "ro", 3008.5, 4746.0, "N"], ["L30", "ro", 2828.5, 4746.0, "N"], ["L0", "lane", 1208.5, 26.0, "S"], ["L29", "ro", 2648.5, 4746.0, "N"], ["L28", "ro", 2468.5, 4746.0, "N"], ["L27", "ro", 2288.5, 4746.0, "N"], ["L26", "ro", 2108.5, 4746.0, "N"], ["L25", "ro", 1748.5, 4746.0, "N"], ["L24", "ro", 1568.5, 4746.0, "N"], ["L23", "ro", 1388.5, 4746.0, "N"], ["L22", "ro", 1208.5, 4746.0, "N"], ["L21", "ro", 1028.5, 4746.0, "N"], ["L20", "ro", 848.5, 4746.0, "N"], ["L1", "lane", 1388.5, 26.0, "S"], ["L2", "lane", 1568.5, 26.0, "S"], ["L3", "lane", 1748.5, 26.0, "S"], ["L4", "lane", 2108.5, 26.0, "S"], ["L5", "lane", 2288.5, 26.0, "S"], ["L6", "lane", 2468.5, 26.0, "S"], ["L7", "lane", 2648.5, 26.0, "S"], ["clk", "ctl", 488.5, 26.0, "S"], ["DVDD", "pwr", 3556.0, 519.0, "E"], ["DVDD", "pwr", 3556.0, 2207.0, "E"], ["DVDD", "pwr", 3556.0, 4528.0, "E"], ["DVDD", "pwr", 26.0, 3895.0, "W"], ["DVDD", "pwr", 26.0, 2629.0, "W"], ["DVDD", "pwr", 26.0, 519.0, "W"], ["DVSS", "pwr", 1928.5, 26.0, "S"], ["DVSS", "pwr", 3556.0, 730.0, "E"], ["DVSS", "pwr", 3556.0, 2418.0, "E"], ["DVSS", "pwr", 3556.0, 4317.0, "E"], ["DVSS", "pwr", 1928.5, 4746.0, "N"], ["DVSS", "pwr", 26.0, 4106.0, "W"], ["DVSS", "pwr", 26.0, 2840.0, "W"], ["DVSS", "pwr", 26.0, 730.0, "W"], ["SCK", "ctl", 26.0, 4528.0, "W"], ["MOSI", "ctl", 26.0, 4317.0, "W"], ["CS_N", "ctl", 26.0, 3684.0, "W"], ["SYNC", "ctl", 26.0, 3473.0, "W"], ["IN4", "ctl", 26.0, 3262.0, "W"], ["IN5", "ctl", 26.0, 3051.0, "W"], ["IN6", "ctl", 26.0, 2418.0, "W"], ["IN7", "ctl", 26.0, 2207.0, "W"], ["rst_n", "ctl", 668.5, 26.0, "S"], ["VDD", "pwr", 3556.0, 4106.0, "E"], ["VDD", "pwr", 26.0, 941.0, "W"], ["VSS", "pwr", 3556.0, 3895.0, "E"], ["VSS", "pwr", 26.0, 1152.0, "W"]], "south": [["FORCE", "ana", 2957.5, 26.0, "S"], ["SENSE", "ana", 3055.5, 26.0, "S"], ["AVDD", "ana", 3153.5, 26.0, "S"], ["VG", "ana", 3251.5, 26.0, "S"], ["VD", "ana", 3349.5, 26.0, "S"], ["VS", "ana", 3447.5, 26.0, "S"], ["MISO", "ctl", 1193.5, 26.0, "S"], ["L8", "lane", 2369.5, 26.0, "S"], ["L9", "lane", 2467.5, 26.0, "S"], ["L10", "lane", 2565.5, 26.0, "S"], ["L11", "lane", 2663.5, 26.0, "S"], ["ALERT", "ctl", 1291.5, 26.0, "S"], ["L0", "lane", 1585.5, 26.0, "S"], ["L1", "lane", 1683.5, 26.0, "S"], ["L2", "lane", 1781.5, 26.0, "S"], ["L3", "lane", 1879.5, 26.0, "S"], ["L4", "lane", 1977.5, 26.0, "S"], ["L5", "lane", 2075.5, 26.0, "S"], ["L6", "lane", 2173.5, 26.0, "S"], ["L7", "lane", 2271.5, 26.0, "S"], ["clk", "ctl", 605.5, 26.0, "S"], ["DVDD", "pwr", 507.5, 26.0, "S"], ["DVDD", "pwr", 2761.5, 26.0, "S"], ["DVSS", "pwr", 409.5, 26.0, "S"], ["DVSS", "pwr", 2859.5, 26.0, "S"], ["SCK", "ctl", 801.5, 26.0, "S"], ["MOSI", "ctl", 899.5, 26.0, "S"], ["CS_N", "ctl", 997.5, 26.0, "S"], ["SYNC", "ctl", 1095.5, 26.0, "S"], ["rst_n", "ctl", 703.5, 26.0, "S"], ["VDD", "pwr", 1487.5, 26.0, "S"], ["VSS", "pwr", 1389.5, 26.0, "S"]], "west": [["FORCE", "ana", 26.0, 4635.0, "W"], ["SENSE", "ana", 26.0, 4532.0, "W"], ["AVDD", "ana", 26.0, 4429.0, "W"], ["VG", "ana", 26.0, 4326.0, "W"], ["VD", "ana", 26.0, 4223.0, "W"], ["VS", "ana", 26.0, 4120.0, "W"], ["MISO", "ctl", 26.0, 1236.0, "W"], ["L8", "lane", 26.0, 2678.0, "W"], ["L9", "lane", 26.0, 2781.0, "W"], ["L10", "lane", 26.0, 2884.0, "W"], ["L11", "lane", 26.0, 2987.0, "W"], ["LBA_in", "ctl", 26.0, 3708.0, "W"], ["LBA_out", "ctl", 26.0, 3811.0, "W"], ["L12", "ro", 26.0, 3090.0, "W"], ["L13", "ro", 26.0, 3193.0, "W"], ["L14", "ro", 26.0, 3296.0, "W"], ["L15", "ro", 26.0, 3399.0, "W"], ["ALERT", "ctl", 26.0, 1339.0, "W"], ["RO_DBG", "ctl", 26.0, 3502.0, "W"], ["CMP_DBG", "ctl", 26.0, 3605.0, "W"], ["L0", "lane", 26.0, 1648.0, "W"], ["L1", "lane", 26.0, 1751.0, "W"], ["L2", "lane", 26.0, 1854.0, "W"], ["L3", "lane", 26.0, 1957.0, "W"], ["L4", "lane", 26.0, 2060.0, "W"], ["L5", "lane", 26.0, 2163.0, "W"], ["L6", "lane", 26.0, 2472.0, "W"], ["L7", "lane", 26.0, 2575.0, "W"], ["clk", "ctl", 26.0, 618.0, "W"], ["DVDD", "pwr", 26.0, 515.0, "W"], ["DVDD", "pwr", 26.0, 2369.0, "W"], ["DVDD", "pwr", 26.0, 3914.0, "W"], ["DVSS", "pwr", 26.0, 412.0, "W"], ["DVSS", "pwr", 26.0, 2266.0, "W"], ["DVSS", "pwr", 26.0, 4017.0, "W"], ["SCK", "ctl", 26.0, 824.0, "W"], ["MOSI", "ctl", 26.0, 927.0, "W"], ["CS_N", "ctl", 26.0, 1030.0, "W"], ["SYNC", "ctl", 26.0, 1133.0, "W"], ["rst_n", "ctl", 26.0, 721.0, "W"], ["VDD", "pwr", 26.0, 1545.0, "W"], ["VSS", "pwr", 26.0, 1442.0, "W"]]};
+const FP = {"today": {"pads": [["analog[0].pad", "asig_5p0", 668.5, 4746.0, "FS"], ["analog[1].pad", "asig_5p0", 488.5, 4746.0, "FS"], ["analog[2].pad", "asig_5p0", 26.0, 1363.0, "FW"], ["analog[3].pad", "asig_5p0", 26.0, 1574.0, "FW"], ["analog[4].pad", "asig_5p0", 26.0, 1785.0, "FW"], ["analog[5].pad", "asig_5p0", 26.0, 1996.0, "FW"], ["bidir[0].pad", "bi_24t", 848.5, 26.0, "N"], ["bidir[10].pad", "bi_24t", 2828.5, 26.0, "N"], ["bidir[11].pad", "bi_24t", 3008.5, 26.0, "N"], ["bidir[12].pad", "bi_24t", 3188.5, 26.0, "N"], ["bidir[13].pad", "bi_24t", 3368.5, 26.0, "N"], ["bidir[14].pad", "bi_24t", 3556.0, 941.0, "W"], ["bidir[15].pad", "bi_24t", 3556.0, 1152.0, "W"], ["bidir[16].pad", "bi_24t", 3556.0, 1363.0, "W"], ["bidir[17].pad", "bi_24t", 3556.0, 1574.0, "W"], ["bidir[18].pad", "bi_24t", 3556.0, 1785.0, "W"], ["bidir[19].pad", "bi_24t", 3556.0, 1996.0, "W"], ["bidir[1].pad", "bi_24t", 1028.5, 26.0, "N"], ["bidir[20].pad", "bi_24t", 3556.0, 2629.0, "W"], ["bidir[21].pad", "bi_24t", 3556.0, 2840.0, "W"], ["bidir[22].pad", "bi_24t", 3556.0, 3051.0, "W"], ["bidir[23].pad", "bi_24t", 3556.0, 3262.0, "W"], ["bidir[24].pad", "bi_24t", 3556.0, 3473.0, "W"], ["bidir[25].pad", "bi_24t", 3556.0, 3684.0, "W"], ["bidir[26].pad", "bi_24t", 3368.5, 4746.0, "FS"], ["bidir[27].pad", "bi_24t", 3188.5, 4746.0, "FS"], ["bidir[28].pad", "bi_24t", 3008.5, 4746.0, "FS"], ["bidir[29].pad", "bi_24t", 2828.5, 4746.0, "FS"], ["bidir[2].pad", "bi_24t", 1208.5, 26.0, "N"], ["bidir[30].pad", "bi_24t", 2648.5, 4746.0, "FS"], ["bidir[31].pad", "bi_24t", 2468.5, 4746.0, "FS"], ["bidir[32].pad", "bi_24t", 2288.5, 4746.0, "FS"], ["bidir[33].pad", "bi_24t", 2108.5, 4746.0, "FS"], ["bidir[34].pad", "bi_24t", 1748.5, 4746.0, "FS"], ["bidir[35].pad", "bi_24t", 1568.5, 4746.0, "FS"], ["bidir[36].pad", "bi_24t", 1388.5, 4746.0, "FS"], ["bidir[37].pad", "bi_24t", 1208.5, 4746.0, "FS"], ["bidir[38].pad", "bi_24t", 1028.5, 4746.0, "FS"], ["bidir[39].pad", "bi_24t", 848.5, 4746.0, "FS"], ["bidir[3].pad", "bi_24t", 1388.5, 26.0, "N"], ["bidir[4].pad", "bi_24t", 1568.5, 26.0, "N"], ["bidir[5].pad", "bi_24t", 1748.5, 26.0, "N"], ["bidir[6].pad", "bi_24t", 2108.5, 26.0, "N"], ["bidir[7].pad", "bi_24t", 2288.5, 26.0, "N"], ["bidir[8].pad", "bi_24t", 2468.5, 26.0, "N"], ["bidir[9].pad", "bi_24t", 2648.5, 26.0, "N"], ["clk_pad", "in_s", 488.5, 26.0, "N"], ["dvdd_pads[0].pad", "dvdd", 3556.0, 519.0, "W"], ["dvdd_pads[1].pad", "dvdd", 3556.0, 2207.0, "W"], ["dvdd_pads[2].pad", "dvdd", 3556.0, 4528.0, "W"], ["dvdd_pads[3].pad", "dvdd", 26.0, 3895.0, "FW"], ["dvdd_pads[4].pad", "dvdd", 26.0, 2629.0, "FW"], ["dvdd_pads[5].pad", "dvdd", 26.0, 519.0, "FW"], ["dvss_pads[0].pad", "dvss", 1928.5, 26.0, "N"], ["dvss_pads[1].pad", "dvss", 3556.0, 730.0, "W"], ["dvss_pads[2].pad", "dvss", 3556.0, 2418.0, "W"], ["dvss_pads[3].pad", "dvss", 3556.0, 4317.0, "W"], ["dvss_pads[4].pad", "dvss", 1928.5, 4746.0, "FS"], ["dvss_pads[5].pad", "dvss", 26.0, 4106.0, "FW"], ["dvss_pads[6].pad", "dvss", 26.0, 2840.0, "FW"], ["dvss_pads[7].pad", "dvss", 26.0, 730.0, "FW"], ["inputs[0].pad", "in_c", 26.0, 4528.0, "FW"], ["inputs[1].pad", "in_c", 26.0, 4317.0, "FW"], ["inputs[2].pad", "in_c", 26.0, 3684.0, "FW"], ["inputs[3].pad", "in_c", 26.0, 3473.0, "FW"], ["inputs[4].pad", "in_c", 26.0, 3262.0, "FW"], ["inputs[5].pad", "in_c", 26.0, 3051.0, "FW"], ["inputs[6].pad", "in_c", 26.0, 2418.0, "FW"], ["inputs[7].pad", "in_c", 26.0, 2207.0, "FW"], ["rst_n_pad", "in_c", 668.5, 26.0, "N"], ["vdd_pads[0].pad", "dvdd", 3556.0, 4106.0, "W"], ["vdd_pads[1].pad", "dvdd", 26.0, 941.0, "FW"], ["vss_pads[0].pad", "dvss", 3556.0, 3895.0, "W"], ["vss_pads[1].pad", "dvss", 26.0, 1152.0, "FW"]], "cors": [[3551.0, 4741.0], [26.0, 4741.0], [3551.0, 26.0], [26.0, 26.0]], "fill": {"E": [26.0, 4746.0], "N": [381.0, 3549.5], "S": [381.0, 3549.5], "W": [381.0, 4740.0]}, "nfill": {"S": 207, "E": 329, "N": 207, "W": 319}, "rows": [442.4, 443.0, 3489.9, 4676.6], "macros": {}}, "south": {"pads": [["analog[0].pad", "asig_5p0", 2957.5, 26.0, "N"], ["analog[1].pad", "asig_5p0", 3055.5, 26.0, "N"], ["analog[2].pad", "asig_5p0", 3153.5, 26.0, "N"], ["analog[3].pad", "asig_5p0", 3251.5, 26.0, "N"], ["analog[4].pad", "asig_5p0", 3349.5, 26.0, "N"], ["analog[5].pad", "asig_5p0", 3447.5, 26.0, "N"], ["bidir[0].pad", "bi_24t", 1193.5, 26.0, "N"], ["bidir[10].pad", "bi_24t", 2369.5, 26.0, "N"], ["bidir[11].pad", "bi_24t", 2467.5, 26.0, "N"], ["bidir[12].pad", "bi_24t", 2565.5, 26.0, "N"], ["bidir[13].pad", "bi_24t", 2663.5, 26.0, "N"], ["bidir[1].pad", "bi_24t", 1291.5, 26.0, "N"], ["bidir[2].pad", "bi_24t", 1585.5, 26.0, "N"], ["bidir[3].pad", "bi_24t", 1683.5, 26.0, "N"], ["bidir[4].pad", "bi_24t", 1781.5, 26.0, "N"], ["bidir[5].pad", "bi_24t", 1879.5, 26.0, "N"], ["bidir[6].pad", "bi_24t", 1977.5, 26.0, "N"], ["bidir[7].pad", "bi_24t", 2075.5, 26.0, "N"], ["bidir[8].pad", "bi_24t", 2173.5, 26.0, "N"], ["bidir[9].pad", "bi_24t", 2271.5, 26.0, "N"], ["clk_pad", "in_s", 605.5, 26.0, "N"], ["dvdd_pads[0].pad", "dvdd", 507.5, 26.0, "N"], ["dvdd_pads[1].pad", "dvdd", 2761.5, 26.0, "N"], ["dvss_pads[0].pad", "dvss", 409.5, 26.0, "N"], ["dvss_pads[1].pad", "dvss", 2859.5, 26.0, "N"], ["inputs[0].pad", "in_c", 801.5, 26.0, "N"], ["inputs[1].pad", "in_c", 899.5, 26.0, "N"], ["inputs[2].pad", "in_c", 997.5, 26.0, "N"], ["inputs[3].pad", "in_c", 1095.5, 26.0, "N"], ["rst_n_pad", "in_c", 703.5, 26.0, "N"], ["vdd_pads[0].pad", "dvdd", 1487.5, 26.0, "N"], ["vss_pads[0].pad", "dvss", 1389.5, 26.0, "N"]], "cors": [[3551.0, 4741.0], [26.0, 4741.0], [3551.0, 26.0], [26.0, 26.0]], "fill": {"E": [26.0, 4731.0], "N": [381.0, 3541.0], "S": [381.0, 3549.5], "W": [381.0, 4731.0]}, "nfill": {"S": 172, "E": 441, "N": 317, "W": 436}, "rows": [100.2, 443.0, 3831.5, 4817.7], "macros": {}}, "west": {"pads": [["analog[0].pad", "asig_5p0", 26.0, 4635.0, "FW"], ["analog[1].pad", "asig_5p0", 26.0, 4532.0, "FW"], ["analog[2].pad", "asig_5p0", 26.0, 4429.0, "FW"], ["analog[3].pad", "asig_5p0", 26.0, 4326.0, "FW"], ["analog[4].pad", "asig_5p0", 26.0, 4223.0, "FW"], ["analog[5].pad", "asig_5p0", 26.0, 4120.0, "FW"], ["bidir[0].pad", "bi_24t", 26.0, 1236.0, "FW"], ["bidir[10].pad", "bi_24t", 26.0, 2678.0, "FW"], ["bidir[11].pad", "bi_24t", 26.0, 2781.0, "FW"], ["bidir[12].pad", "bi_24t", 26.0, 2884.0, "FW"], ["bidir[13].pad", "bi_24t", 26.0, 2987.0, "FW"], ["bidir[14].pad", "bi_24t", 26.0, 3708.0, "FW"], ["bidir[15].pad", "bi_24t", 26.0, 3811.0, "FW"], ["bidir[16].pad", "bi_24t", 26.0, 3090.0, "FW"], ["bidir[17].pad", "bi_24t", 26.0, 3193.0, "FW"], ["bidir[18].pad", "bi_24t", 26.0, 3296.0, "FW"], ["bidir[19].pad", "bi_24t", 26.0, 3399.0, "FW"], ["bidir[1].pad", "bi_24t", 26.0, 1339.0, "FW"], ["bidir[20].pad", "bi_24t", 26.0, 3502.0, "FW"], ["bidir[21].pad", "bi_24t", 26.0, 3605.0, "FW"], ["bidir[2].pad", "bi_24t", 26.0, 1648.0, "FW"], ["bidir[3].pad", "bi_24t", 26.0, 1751.0, "FW"], ["bidir[4].pad", "bi_24t", 26.0, 1854.0, "FW"], ["bidir[5].pad", "bi_24t", 26.0, 1957.0, "FW"], ["bidir[6].pad", "bi_24t", 26.0, 2060.0, "FW"], ["bidir[7].pad", "bi_24t", 26.0, 2163.0, "FW"], ["bidir[8].pad", "bi_24t", 26.0, 2472.0, "FW"], ["bidir[9].pad", "bi_24t", 26.0, 2575.0, "FW"], ["clk_pad", "in_s", 26.0, 618.0, "FW"], ["dvdd_pads[0].pad", "dvdd", 26.0, 515.0, "FW"], ["dvdd_pads[1].pad", "dvdd", 26.0, 2369.0, "FW"], ["dvdd_pads[2].pad", "dvdd", 26.0, 3914.0, "FW"], ["dvss_pads[0].pad", "dvss", 26.0, 412.0, "FW"], ["dvss_pads[1].pad", "dvss", 26.0, 2266.0, "FW"], ["dvss_pads[2].pad", "dvss", 26.0, 4017.0, "FW"], ["inputs[0].pad", "in_c", 26.0, 824.0, "FW"], ["inputs[1].pad", "in_c", 26.0, 927.0, "FW"], ["inputs[2].pad", "in_c", 26.0, 1030.0, "FW"], ["inputs[3].pad", "in_c", 26.0, 1133.0, "FW"], ["rst_n_pad", "in_c", 26.0, 721.0, "FW"], ["vdd_pads[0].pad", "dvdd", 26.0, 1545.0, "FW"], ["vss_pads[0].pad", "dvss", 26.0, 1442.0, "FW"]], "cors": [[3551.0, 4741.0], [26.0, 4741.0], [3551.0, 26.0], [26.0, 26.0]], "fill": {"E": [381.0, 4731.0], "N": [381.0, 3541.0], "S": [381.0, 3541.0], "W": [381.0, 4740.0]}, "nfill": {"S": 317, "E": 436, "N": 317, "W": 254}, "rows": [442.4, 101.9, 3831.5, 4817.7], "macros": {}}};
+const DIE = [3932, 5122];
+const FILL = {lane:"#3987e5", ro:"#0c1311", ctl:"#c98500", ana:"#d55181", pwr:"#5a5a5a"};
+const CORE = {today:[442,442,3490,4680], south:[100,442,3832,4820], west:[442,100,3832,4820]};
+const BAND = {today:[507.92,1645.66,"N"], south:[507.92,482,"FS"], west:[678.72,1785.66,"N"]};
+const BW = 2916, BH = 2994.34;
+const IPS = [[26,4952.75,143.25,143.25,"logo"],[3651,4841,245,245,"marker"],[26,26,142.8,142.8,"QR id"],[26,175.6,59.5,195.5,""],[175.6,26,195.5,59.5,""]];
+const padBox = p => { const [s,c,x,y,e] = p; return (e==="S"||e==="N") ? [x, y, x+75, y+350] : [x, y, x+350, y+75]; };
+
+function svgFloor(kind, W, opt={}) {
+  const s = W / DIE[0], H = DIE[1]*s, X = x => x*s, Y = y => (DIE[1]-y)*s;
+  const R = (x0,y0,x1,y1,a) => `<rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*s}" height="${(y1-y0)*s}" ${a}/>`;
+  let g = `<svg viewBox="-2 -2 ${W+4} ${H+4}" role="img" aria-label="${kind} floorplan">`;
+  g += `<defs><pattern id="hatch_${kind}${opt.id||""}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#0ca30c" stroke-width="2"/></pattern></defs>`;
+  g += R(0,0,DIE[0],DIE[1],`fill="#12302b" stroke="#105649"`);
+  const c = CORE[kind], t = CORE.today;
+  if (kind !== "today" && !opt.plan) {
+    g += R(c[0],c[1],c[2],c[3],`fill="url(#hatch_${kind}${opt.id||""})" stroke="none"`);
+    g += R(t[0],t[1],t[2],t[3],`fill="#12302b" stroke="#105649" stroke-dasharray="3 3"`);
+  }
+  g += R(c[0],c[1],c[2],c[3],`fill="none" stroke="#42ae9a" stroke-width="1.2"`);
+  if (!opt.plan) {
+    const [bx,by] = BAND[kind];
+    g += R(bx,by,bx+BW,by+BH,`fill="rgba(217,58,167,.16)" stroke="#d93aa7" stroke-opacity=".7"`);
+    g += `<text x="${X(bx+BW/2)}" y="${Y(by+BH/2)}" fill="#fef0fa" font-size="${Math.max(9,W/26)}" text-anchor="middle">dut_band${BAND[kind][2]==="FS"?" (mirrored)":""}</text>`;
+  }
+  for (const [x,y,w,h,l] of IPS) g += R(x,y,x+w,y+h,`fill="#484848"`);
+  if (kind === "today") for (const [x,y] of [[26,26],[3551,26],[26,4741],[3551,4741]]) g += R(x,y,x+355,y+355,`fill="#1a1a1a" stroke="#303030"`);
+  VARS[kind].forEach((p,i) => {
+    const [x0,y0,x1,y1] = padBox(p);
+    const st = p[1]==="ro" ? `stroke="#3987e5" stroke-width="1.5"` : `stroke="#0c1311" stroke-width=".6"`;
+    g += `<g class="pad" data-k="${kind}" data-i="${i}">${R(x0,y0,x1,y1,`fill="${FILL[p[1]]}" ${st}`)}</g>`;
+  });
+  if (opt.plan) g += opt.plan(R, X, Y, s);
+  return g + `</svg>`;
+}
+
+// ---- three floorplans
+(function(){
+  const host = document.getElementById("tri"), tip = document.getElementById("tip1");
+  const cap = {
+    today:`<b>Today: 74 pads on 4 sides.</b> Core 12.92 mm²; band at the top; 18 supply pads; corner cells at all four corners.`,
+    south:`<b>South-only: 32 pads at 98 µm.</b> Core 16.34 mm² (+26 %). The band is mirrored to the bottom so its analog bus faces the pads; the logic moves above it.`,
+    west:`<b>West-only: 42 pads at 103 µm.</b> Core 16.00 mm² (+24 %). The band stays at the top; FORCE/SENSE are at the top of the west edge, beside the band's analog bus.`};
+  host.insertAdjacentHTML("beforeend", ["today","south","west"].map(k =>
+    `<figure>${svgFloor(k, 360)}<div class="cap">${cap[k]}</div></figure>`).join(""));
+  hover(host, tip);
+})();
+function hover(host, tip) {
+  host.querySelectorAll(".pad").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      const p = VARS[el.dataset.k][+el.dataset.i], b = host.getBoundingClientRect();
+      tip.innerHTML = `<b>${p[0]}</b> · ${el.dataset.k} · ${p[4]} edge<br>cell origin (${p[2].toFixed(0)}, ${p[3].toFixed(0)}) µm`;
+      tip.hidden = false;
+      let l = e.clientX - b.left + 12; if (l > b.width - 220) l -= 240;
+      tip.style.left = l + "px"; tip.style.top = (e.clientY - b.top + 12) + "px";
+    });
+    el.addEventListener("mouseleave", () => tip.hidden = true);
+  });
+}
+
+// ---- pin tables
+(function(){
+  const sw = c => c==="ro" ? `<span class="sw" style="border-color:#3987e5;background:#0c1311"></span>` : `<span class="sw" style="background:${FILL[c]}"></span>`;
+  for (const k of ["south","west"]) {
+    const ps = VARS[k].slice().sort((a,b) => k==="south" ? a[2]-b[2] : a[3]-b[3]);
+    const half = Math.ceil(ps.length/2);
+    const cell = (p,i) => p ? `<td class="n">${i+1}</td><td style="white-space:nowrap">${sw(p[1])}${p[0]}</td>` : `<td></td><td></td>`;
+    let rows = "";
+    for (let i=0;i<half;i++) rows += `<tr>${cell(ps[i],i)}${cell(ps[i+half],i+half)}</tr>`;
+    document.getElementById("pins_"+k).innerHTML = `<table><thead><tr><th class="n">#</th><th>Signal</th><th class="n">#</th><th>Signal</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+})();
+
+// ---- bonding
+(function(){
+  const LIM = 2.1;
+  const opts = [["South-only",32,3.095],["West-only",42,4.285],["West-only, trimmed (no L12–15, loopback, debug)",34,4.285]];
+  const need = (n,S,p) => Math.max(0, ((n-1)*p - S)/2);
+  const fmt = (n,S,p) => { const d = need(n,S,p), ok = d <= LIM;
+    return `<span class="st ${ok?"ok":"fail"}">${ok?"✓":"✕"}</span> ${d.toFixed(2)} mm / ${(d*Math.SQRT2).toFixed(1)} mm`; };
+  document.getElementById("bondtab").innerHTML = opts.map(([name,n,S]) => {
+    const a = need(n,S,.25) <= LIM, b = need(n,S,.2) <= LIM;
+    const v = a ? "bonds at either pitch" : b ? "needs 0.20 mm fingers" : "needs staggered fingers";
+    return `<tr><td>${name}</td><td class="n">${n}</td><td class="n">${S.toFixed(2)} mm</td><td class="n">${fmt(n,S,.25)}</td><td class="n">${fmt(n,S,.2)}</td><td>${v}</td></tr>`; }).join("") +
+    `<tr><td>Today, per side (reference, default COB)</td><td class="n">17 / 20</td><td class="n">3.10 / 4.29</td><td colspan="3">as-built ring, d ≈ 0.9 mm, 0.25–0.3 mm fingers</td></tr>`;
+  function fan(id, kind, pitch, d) {
+    const ps = VARS[kind].slice().sort((a,b) => kind==="south" ? a[2]-b[2] : a[3]-b[3]);
+    const pos = ps.map(p => (kind==="south" ? p[2] : p[3]) + 37.5);           // pad centre along the edge, µm
+    const sideLen = kind==="south" ? DIE[0] : DIE[1];
+    const n = pos.length, mid = (pos[0]+pos[n-1])/2, D = d*1000, P = pitch*1000;
+    const fx = i => mid + (i - (n-1)/2) * P;
+    const x0 = Math.min(0, fx(0)) - 100, x1 = Math.max(sideLen, fx(n-1)) + 100;
+    const W = 560, s = W/(x1-x0), padY = 58, H = (D + 900) * s;
+    const X = x => (x - x0)*s, Y = y => H - (y + 420)*s;
+    let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="bond fan">`;
+    g += `<rect x="${X(0)}" y="${Y(376)}" width="${sideLen*s}" height="${436*s}" fill="#12302b" stroke="#105649"/>`;
+    g += `<text x="${X(sideLen/2)}" y="${Y(-60)+13}" fill="#6b6b6b" font-size="11" text-anchor="middle">die edge, ${(sideLen/1000).toFixed(2)} mm (pad row ${kind==="south"?"south":"west, turned"})</text>`;
+    g += `<rect x="${X(x0+100)}" y="${Y(D+padY+120)}" width="${(x1-x0-200)*s}" height="${120*s}" fill="none" stroke="#303030" stroke-dasharray="3 3"/>`;
+    ps.forEach((p,i) => {
+      const xp = pos[i], xf = fx(i);
+      g += `<line x1="${X(xp)}" y1="${Y(padY)}" x2="${X(xf)}" y2="${Y(D+padY)}" stroke="#d4d4d4" stroke-opacity=".55" stroke-width="1"/>`;
+      g += `<rect x="${X(xp-30)}" y="${Y(padY+30)}" width="${60*s}" height="${60*s}" fill="${FILL[p[1]]}" ${p[1]==="ro"?'stroke="#3987e5"':''}/>`;
+      g += `<rect x="${X(xf-60)}" y="${Y(D+padY+110)}" width="${120*s}" height="${110*s}" fill="#c9a227" opacity=".85"/>`;
+    });
+    g += `<text x="${X(x0+110)}" y="${Y(D+padY+110)-6}" fill="#6b6b6b" font-size="11">finger row on the COB: ${pitch.toFixed(2)} mm pitch, d = ${d.toFixed(2)} mm from the pads</text>`;
+    document.getElementById(id).innerHTML = g + `</svg>`;
+  }
+  fan("bond_south","south",.20,need(32,3.095,.2));
+  fan("bond_west","west",.20,need(42,4.285,.2));
+})();
+
+// ---- as-built (from the pad-ring DEFs)
+(function(){
+  const host = document.getElementById("asbuilt");
+  host.innerHTML = `<div class="duo">` + ["south","west"].map(k => {
+    const f = FP[k], W = 520, s = W/DIE[0], H = DIE[1]*s, X = x => x*s, Y = y => (DIE[1]-y)*s;
+    const R = (x0,y0,x1,y1,a) => `<rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*s}" height="${(y1-y0)*s}" ${a}/>`;
+    let g = `<svg viewBox="-2 -2 ${W+4} ${H+4}" role="img" aria-label="${k} as built">`;
+    g += R(0,0,DIE[0],DIE[1],`fill="#12302b" stroke="#105649"`);
+    const r = f.rows; g += R(r[0],r[1],r[2],r[3],`fill="rgba(201,133,0,.18)" stroke="#c98500"`);
+    g += `<text x="${X((r[0]+r[2])/2)}" y="${Y((r[1]+r[3])/2)}" fill="#d4d4d4" font-size="13" text-anchor="middle">std-cell rows</text>`;
+    // filler bands per side (350 µm deep)
+    const band = {S:e=>[e[0],26,e[1]+10,376], N:e=>[e[0],4746,e[1]+10,5096], W:e=>[26,e[0],376,e[1]+10], E:e=>[3556,e[0],3906,e[1]+10]};
+    for (const [side,e] of Object.entries(f.fill)) {
+      const b = band[side](e);
+      const hit = !(b[2] <= r[0] || b[0] >= r[2] || b[3] <= r[1] || b[1] >= r[3]);
+      g += R(b[0],b[1],b[2],b[3],`fill="${hit?"rgba(220,118,71,.55)":"#303030"}" stroke="${hit?"#dc7647":"#484848"}"`);
+    }
+    for (const [x,y] of f.cors) {
+      const hit = !(x+355 <= r[0] || x >= r[2] || y+355 <= r[1] || y >= r[3]);
+      g += R(x,y,x+355,y+355,`fill="${hit?"rgba(220,118,71,.8)":"#1a1a1a"}" stroke="#dc7647"`);
+    }
+    for (const p of VARS[k]) { const b = padBox(p); g += R(b[0],b[1],b[2],b[3],`fill="${FILL[p[1]]}"`); }
+    const nf = f.nfill, tot = Object.entries(nf).filter(([sd]) => sd !== (k==="south"?"S":"W")).reduce((a,[,v])=>a+v,0);
+    return `<figure class="panel" style="margin:0">${g}</svg><div class="cap"><b>${k==="south"?"South":"West"}-only as built:</b> ${VARS[k].length} pads; ${tot.toLocaleString()} I/O filler cells and 4 corner cells on the padless sides (orange where they sit on the core rows).</div></figure>`;
+  }).join("") + `</div>`;
+})();
+
+// ---- fill plans
+(function(){
+  const host = document.getElementById("plans_svg"), tip = document.getElementById("tip2");
+  const Z = {
+    west: [
+      [482,1785.66,3398,4780,"dut_band, 12 lanes (today's)","rgba(217,58,167,.16)","#d93aa7"],
+      [3398,1785.66,3641,4780,"+ lane 13 · 0.73","rgba(57,135,229,.35)","#3987e5","+L13"],
+      [442,442,3490,1745,"today's logic · 3.97","rgba(201,133,0,.14)","#c98500"],
+      [482,130,3792,420,"interconnect strip: via/contact chains, combs, Kelvin bars, wire-loaded ROs · 1.16","rgba(213,81,129,.28)","#d55181"],
+      [3510,460,3812,1000,"SRAM 512×8 · 0.21","rgba(201,133,0,.35)","#c98500","SRAM"],
+      [3510,1030,3812,1450,"9-track RO macro · 0.2","rgba(201,133,0,.35)","#c98500","9T RO"],
+      [3510,1480,3812,1730,"counters · 0.05","rgba(201,133,0,.35)","#c98500","count."],
+    ],
+    south: [
+      [265,482,3667,3476,"dut_band, 14 lanes (mirrored)","rgba(217,58,167,.16)","#d93aa7"],
+      [3181,482,3667,3476,"+ lanes 13–14 · 1.45","rgba(57,135,229,.35)","#3987e5","+2 lanes"],
+      [100,3516,3200,4820,"today's logic · 4.04","rgba(201,133,0,.14)","#c98500"],
+      [3220,3516,3812,4000,"SRAM 512×8 · 0.21","rgba(201,133,0,.35)","#c98500","SRAM"],
+      [3220,4030,3812,4420,"9-track RO macro · 0.2","rgba(201,133,0,.35)","#c98500","9T RO"],
+      [3220,4450,3812,4800,"counters + spare · 0.2","rgba(201,133,0,.35)","#c98500","count."],
+    ]};
+  const TH = {west:[[460,4700],[3770,4700],[460,140],[3770,140],[2700,1600]], south:[[140,4780],[3790,4780],[140,460],[3790,460],[2700,4600]]};
+  const cap = {
+    west:`<b>West plan:</b> band shifted left to fit a 13th lane (own pin L12); a 1.16 mm² interconnect strip along the bottom; SRAM, 9-track RO macro and counters in the new east column below the band; thermometers (dots) at the corners. Uses ≈ 2.4 of the 3.08 mm² gained.`,
+    south:`<b>South plan:</b> band mirrored at the bottom and widened to 14 lanes (lanes 12–13 share pins through a mux); logic above; SRAM, 9-track RO macro and counters at the top right. Uses ≈ 1.9 of the 3.42 mm² gained; 165 µm channels each side of the band carry the digital pins up.`};
+  host.insertAdjacentHTML("beforeend", ["west","south"].map(k => {
+    const plan = (R, X, Y, s) => Z[k].map(([x0,y0,x1,y1,l,f,st,sh], i) =>
+        `<g class="zone" data-k="${k}" data-i="${i}">${R(x0,y0,x1,y1,`fill="${f}" stroke="${st}"`)}` +
+        `<text x="${X((x0+x1)/2)}" y="${Y((y0+y1)/2)+4}" fill="#fef0fa" font-size="10.5" text-anchor="middle">${(x1-x0)*s > 160 ? l : (sh || l)}</text></g>`).join("")
+      + TH[k].map(([x,y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#c98500" stroke="#0c1311"/>`).join("");
+    return `<figure>${svgFloor(k, 520, {plan, id:"p"})}<div class="cap">${cap[k]}</div></figure>`;
+  }).join(""));
+  host.querySelectorAll(".zone").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      const z = Z[el.dataset.k][+el.dataset.i], b = host.getBoundingClientRect();
+      tip.innerHTML = `<b>${z[4]}</b><br>${(z[2]-z[0]).toFixed(0)} × ${(z[3]-z[1]).toFixed(0)} µm`; tip.hidden = false;
+      let l = e.clientX - b.left + 12; if (l > b.width - 260) l -= 280;
+      tip.style.left = l + "px"; tip.style.top = (e.clientY - b.top + 12) + "px";
+    });
+    el.addEventListener("mouseleave", () => tip.hidden = true);
+  });
+  hover(host, tip);
+})();
+</script>
+
+<!-- site-nav:foot (tools/docs_nav.py) -->
+<footer class="site-foot"><div class="site-foot-in">
+<div><h4>Pages</h4><ul>
+<li><a href="index.html">Overview</a> <span class="muted">· What is in this repo, where each piece stands, where to start</span></li>
+<li><a href="fpga_die.html">FPGA die</a> <span class="muted">· Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester</span></li>
+<li><a href="status.html">Build status</a> <span class="muted">· Signoff numbers, every chip run, layout renders</span></li>
+<li><a href="tester_board.html">Tester board</a> <span class="muted">· One iCE40 board for COB bring-up and FPGA-die characterization</span></li>
+<li><a href="matrix_die.html">Matrix die</a> <span class="muted">· Die 1: switch-matrix DUT array, measured with bench SMUs</span></li>
+<li><a href="padring_study.html" aria-current=page>Pad-ring study</a> <span class="muted">· What if every pad sat on one edge of the FPGA die</span></li>
+</ul></div>
+<div><h4>Plans and notes in the repo</h4><ul>
+<li><a href="../README.md">README</a> <span class="muted">· <code>README.md</code></span></li>
+<li><a href="../dies/fpga/PLAN.md">FPGA die plan</a> <span class="muted">· <code>dies/fpga/PLAN.md</code></span></li>
+<li><a href="../dies/matrix/PLAN.md">Matrix die plan</a> <span class="muted">· <code>dies/matrix/PLAN.md</code></span></li>
+<li><a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">Tester board plan</a> <span class="muted">· <code>boards/mezz70-ice40-charz-bringup/PLAN.md</code></span></li>
+<li><a href="../boards/README.md">Boards README</a> <span class="muted">· <code>boards/README.md</code></span></li>
+</ul>
+<p class="muted" style="margin:12px 0 0">Navigation written by <code>tools/docs_nav.py</code>. Click an image to enlarge it.</p></div>
+</div></footer>
+<script>
+(function(){
+  var IMG=/\.(png|jpe?g|svg|webp|gif)$/i, d=null;
+  function open(a){
+    if(!d){
+      d=document.createElement('dialog');d.className='site-lb';
+      d.innerHTML='<img alt=""><div class="lb-bar"><span class="lb-cap"></span>'+
+        '<a target="_blank" rel="noopener">full size ↗</a><button type="button">close</button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click',function(e){if(e.target===d||e.target.tagName==='BUTTON')d.close();});
+    }
+    var img=d.querySelector('img'), fig=a.closest('figure'), cap=fig&&fig.querySelector('figcaption');
+    var inner=a.querySelector('img');
+    img.src=a.getAttribute('href');img.alt=inner?inner.alt:'';
+    img.className=/\.svg$/i.test(a.getAttribute('href'))?'paper':'';
+    d.querySelector('.lb-cap').textContent=cap?cap.textContent:(inner?inner.alt:'');
+    d.querySelector('.lb-bar a').href=a.getAttribute('href');
+    d.showModal();
+  }
+  document.addEventListener('click',function(e){
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||!a.querySelector('img')||!IMG.test(a.getAttribute('href').split('#')[0])||!window.HTMLDialogElement)return;
+    e.preventDefault();open(a);
+  });
+})();
+</script>
+<!-- /site-nav:foot -->
+</body>
+</html>

@@ -75,7 +75,9 @@ RSZ_DONT_TOUCH_RX: ".*ro_stg.*|.*ro_en.*"
 
 PL_RESIZER_HOLD_SLACK_MARGIN: 0.35
 GRT_RESIZER_HOLD_SLACK_MARGIN: 0.3
-PL_TARGET_DENSITY_PCT: 45
+# 45 with v1's 1.2 mm-tall digital strip (39.5 % std-cell utilization, ~60 % filler). F15 grew
+# the band 264.6 um into that strip: ~1.68 mm2 of cells (estimate) in ~3.3 mm2 -> ~51 %.
+PL_TARGET_DENSITY_PCT: 60
 GRT_ALLOW_CONGESTION: true
 PL_MAX_DISPLACEMENT_Y: 200
 DRT_ANTENNA_REPAIR_ITERS: 10
@@ -88,6 +90,11 @@ PDN_ENABLE_PINS: false
 # core M4 straps must run up to dut_band's edge to meet its power stripes (pdn/pdn_cfg.tcl)
 PDN_HORIZONTAL_HALO: 0
 PDN_VERTICAL_HALO: 0
+# ... but pdngen never joins a strap to a macro pin on the same layer. Trimmed, the straps
+# stopped 14.6 / 16.7 um short of the band and it hung on M5 strap stubs through its lane-0
+# OBS hole. Untrimmed they stop 0.56 um short, and pdn/analog_routes.tcl extends each one into
+# its band stripe after pdngen (F11/F13).
+PDN_SKIPTRIM: true
 PDN_VWIDTH: 3
 PDN_VSPACING: 1
 PDN_VPITCH: 243

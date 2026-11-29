@@ -9,7 +9,7 @@ OUT=/work/build/fpga_rtl
 mkdir -p "$OUT"
 cat > "$OUT/synth.ys" <<YS
 read_liberty -lib $LIB
-read_verilog -sv -Irtl rtl/fc_sync2.sv rtl/fc_rst_sync.sv rtl/fc_ripple.sv rtl/fc_lane_ilock.sv rtl/fc_lane_site.sv rtl/fc_lane_engine.sv rtl/fc_lane_pin.sv rtl/fc_ro_ring.sv rtl/fc_ro_bank.sv rtl/fc_ro_banks.sv rtl/fc_spi_regs.sv rtl/chip_core.sv rtl/dut_band_bb.v
+read_verilog -sv -Irtl rtl/fc_sync2.sv rtl/fc_rst_sync.sv rtl/fc_ripple.sv rtl/fc_lane_ilock.sv rtl/fc_lane_site.sv rtl/fc_lane_xsel.sv rtl/fc_lane_engine.sv rtl/fc_lane_pin.sv rtl/fc_ro_ring.sv rtl/fc_ro_bank.sv rtl/fc_ro_banks.sv rtl/fc_spi_regs.sv rtl/chip_core.sv rtl/dut_band_bb.v
 hierarchy -check -top chip_core
 proc
 select -assert-none t:\$dlatch t:\$adlatch t:\$dlatchsr

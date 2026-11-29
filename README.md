@@ -9,7 +9,22 @@ one library; each die keeps its own plan, generators, simulations and outputs.
 | **matrix** — switch-matrix DUT array, direct-pin structures, manual-probe field, ROs | [`dies/matrix/`](dies/matrix/) ([plan](dies/matrix/PLAN.md)) | packaged (chip-on-board) + SMUs, optional needles; 300 K / 77 K / 4 K | design started |
 | **fpga** — on-chip current-to-frequency lanes | [`dies/fpga/`](dies/fpga/) ([plan](dies/fpga/PLAN.md)) | iCE40 mezzanine tester, room temperature | analog band + RTL signed off; chip hardening |
 
-Concept pages: [`docs/index.html`](docs/index.html), [`docs/fpga_die.html`](docs/fpga_die.html). Build status (runs, signoff numbers, layout renders): [`docs/status.html`](docs/status.html); re-render its images with `tools/render_docs.py`.
+Tester board: [`boards/mezz70-ice40-charz-bringup/`](boards/mezz70-ice40-charz-bringup/PLAN.md), one board that
+brings up any wafer.space mezzanine COB and characterizes the FPGA die ([`boards/`](boards/README.md)).
+
+**Docs: open [`docs/index.html`](docs/index.html)**, the overview, which links every page through a shared nav bar.
+
+| Page | What |
+|---|---|
+| [`docs/index.html`](docs/index.html) | Overview: where each piece stands, how they fit, the repo map |
+| [`docs/fpga_die.html`](docs/fpga_die.html) | FPGA die concept |
+| [`docs/status.html`](docs/status.html) | Build status: runs, signoff numbers, layout renders (images: `tools/render_docs.py`) |
+| [`docs/tester_board.html`](docs/tester_board.html) | Tester board: 3D renders, contact modes, analog island, power, schematic (images: `boards/gen/board_docs.py`) |
+| [`docs/matrix_die.html`](docs/matrix_die.html) | Matrix die concept |
+| [`docs/padring_study.html`](docs/padring_study.html) | One-sided pad-ring study (variants in `dies/fpga/asic/padstudy/`) |
+
+After adding or renaming a page, list it in `PAGES` in `tools/docs_nav.py` and run `python3 tools/docs_nav.py`. That
+rewrites the nav bar and footer on every page and checks every relative link and `#anchor` (exit 1 on a broken one).
 
 ## Layout
 
@@ -31,8 +46,9 @@ charzlib/            shared, die-agnostic Python (import charzlib)
   tests/             signoff regressions for the shared cells
 dies/matrix/         die 1: PLAN.md (+ decision log), gen/ (layout generators), sim/ (studies)
 dies/fpga/           die 2: PLAN.md, gen/ (dut_band), rtl/ + tb/, asic/ (LibreLane chip), sim/
+boards/              tester PCBs (KiCad 10 python, on the host): the combined bring-up + charz tester
 tools/docker/        the two container images
-docs/                concept pages
+docs/                the docs site (start at docs/index.html; nav + link check: tools/docs_nav.py)
 build/               generated output (gitignored)
 ```
 

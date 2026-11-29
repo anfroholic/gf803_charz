@@ -1,16 +1,21 @@
-# chip_core v1 — pins, SPI protocol, register map
+# chip_core — pins, SPI protocol, register map
 
 The digital core of the FPGA-native charz die, tapeout v1 ([PLAN.md](../PLAN.md) §11).
 The tester gateware and the Python API are written against this page. RTL is in this folder;
 `fpga_defines.vh` sets the build parameters:
 
-| Define | v1 value | Meaning |
+| Define | Value | Meaning |
 |---|---|---|
-| `N_DUT_LANES` (N) | 14 | DUT lanes in `dut_band`; lane pins 0..N-1 carry them (12..16 supported) |
-| `ROWS_PER_LANE` (R) | 32 | Rows per column per lane; row 0 is the empty reference site (2..32 supported) |
+| `DUT_BAND_XBAR` / `DUT_BAND_V1` | XBAR (default) | dut_band version, chosen once in `fpga_defines.vh`: **v3, crossbar lanes plus switched-site lanes** (PLAN.md F14, F16), or v1 switched sites with `-DDUT_BAND_V1`. `ID` and the `PARAMS` version byte say which one is on the die (0x03 / 0x01) |
+| `XB_SITE_LANES` | `32'h0000_0840` | v3: bit l = lane l is a **switched-site lane** (v1 sites behind the crossbar pins): lanes 6 (n) and 11 (p). Read it back from `LANE_TYPE` (0x05). 0 = all crossbar (v2) |
+| `XB_SITE_ROWS` | 34 | v3: rows per site-lane column, row 0 the empty reference site |
+| `N_DUT_LANES` (N) | 12 | DUT lanes in `dut_band`; lane pins 0..N-1 carry them (12..16 supported) |
+| `ROWS_PER_LANE` (R) | 240 (v2) / 32 (v1) | v2: addressable rows (15 × 16 predecode; each lane draws ~206..224, see the band manifest). v1: rows per column, row 0 the empty reference site (2..32) |
 | `RO_PER_BANK` (M) | 16 | Ring oscillators per RO bank (32 banks, one per lane pin) |
 
-Read N, R and M back from `PARAMS` (0x01); software must not hard-code them.
+Read N, R and M back from `PARAMS` (0x01) and the lane types from `LANE_TYPE` (0x05); software
+must not hard-code them. Which (row, column) of a lane holds which DUT is in the band's
+`manifest.csv` (`lane_type` column: `xbar` or `site`).
 
 Clock: `clk` pad, 12 MHz nominal from the tester; the design is built to close at 25 MHz.
 `Tclk` below is its period. All registers reset to 0 on `rst_n` low (asynchronous assert,
@@ -94,11 +99,12 @@ def wr(a, *v):   r = xfer([0x80 | a] + bytes_be(v)); return words(r[1:])   # old
 
 | Addr | Name | Access | Reset | Content |
 |---|---|---|---|---|
-| 0x00 | `ID` | RO | `0x6F803F01` | constant: "6F"(gf) "803"(run) "F"(fpga die) "01"(v1) |
-| 0x01 | `PARAMS` | RO | — | `[7:0]` RTL version (0x01), `[15:8]` N, `[23:16]` R, `[31:24]` M |
+| 0x00 | `ID` | RO | `0x6F803F03` | constant: "6F"(gf) "803"(run) "F"(fpga die) "03"(v3 band: crossbar + switched-site lanes; `0x6F803F01` on a v1-band build) |
+| 0x01 | `PARAMS` | RO | — | `[7:0]` RTL version (0x03 v3 band, 0x01 v1), `[15:8]` N, `[23:16]` R, `[31:24]` M |
 | 0x02 | `SCRATCH` | RW | 0 | 32 bits, no function |
 | 0x03 | `CTRL` | RW | 0 | global controls, §3.1 |
 | 0x04 | `CMD` | WO (reads 0) | — | one-shot commands, §3.2 |
+| 0x05 | `LANE_TYPE` | RO | — | `[15:0]` bit l = lane l is a switched-site lane (`XB_SITE_LANES`; lanes ≥ N read 0; every lane on a v1 build), `[23:16]` rows per site column (`XB_SITE_ROWS`; R on a v1 build) |
 | 0x08 | `ST_DONE` | RO | — | `[15:0]` DONE per lane, `[31:16]` ARMED per lane |
 | 0x09 | `ST_BUSY` | RO | — | `[15:0]` BUSY per lane, `[31:16]` CMP per lane (synchronized) |
 | 0x0A | `ST_IN` | RO | — | `[7:0]` `input_in[7:0]`, `[15:8]` `bidir_in[39:32]`, `[31:16]` SYNC_COUNT |
@@ -147,11 +153,40 @@ pin of that bank can be set to source 0 meanwhile.
 
 ### 4.1 `LANE[l]` (0x20 + l) and `LANE_ALL` (0x10)
 
+v3 band (default build), **crossbar lanes** (`LANE_TYPE` bit l = 0):
+
+| Bits | Field | Meaning |
+|---|---|---|
+| 5:0 | `COL` | column c (0..47; c ≥ 48 selects nothing). Columns a lane did not draw connect nothing |
+| 6 | `SEL` | 1: turn on row r's gates (VG) and connect column c to the lane buses; 0: no site |
+| 31:24 | `ROW` | row r (0..239; r ≥ 240 selects nothing). Rows a lane did not draw drive nothing |
+
+The band decodes row r as RA[r >> 4] & RB[r & 15] and column c as CA[c >> 3] & CB[c & 7];
+the RTL drives those four one-hot groups (or all zero). **Column background:** select row 239
+(no lane draws more than 237 rows): column c is on the lane buses with every gate of the lane
+off, so the reading is the column's off-state leakage, to subtract from its DUTs (PLAN.md F14).
+
+v3 band, **switched-site lanes** (`LANE_TYPE` bit l = 1; lanes 6 and 11): the same `ROW` and
+`COL` fields, decoded as v1 sites. Row r (0..33; r ≥ 34 selects nothing), row 0 = the empty
+reference site; column c (0/1; c ≥ 2 selects nothing, no ROW either). The lane's select bus
+carries one-hot ROW[r] in bits 0..33 and COL[c] in bits 34..35 (band pins RA0..14, RB0..15,
+CA0..2 = ROW0..33; CA3/CA4 = COL0/COL1; CA5 and CB are unused). The DUT is Kelvin-connected
+through guarded switches: FORCE/SENSE reach its own drain (no column-line correction) and the
+off-switch floor is ~0.1 pA typical (PLAN.md F4, F16). There is no column background to
+subtract; the empty site (row 0) measures the switch floor.
+
+v1 band (`-DDUT_BAND_V1`):
+
 | Bits | Field | Meaning |
 |---|---|---|
 | 4:0 | `ROW` | row r of the site (0..R-1; r ≥ R selects nothing). Row 0 = empty reference site |
 | 5 | `COL` | column c (0/1) |
 | 6 | `SEL` | 1: connect site (r, c) to the lane buses (ROW/COL one-hot); 0: no site |
+
+Both versions:
+
+| Bits | Field | Meaning |
+|---|---|---|
 | 7 | `POL` | 0 n lane: precharge high, DUT discharges DF, trip = CMP falling. 1 p lane: precharge low, DUT charges DF, trip = CMP rising |
 | 9:8 | `MODE` | 0 OFF/SMU, 1 HOLD, 2 SINGLE, 3 AUTO (§4.2) |
 | 10 | `FSEL` | close the FORCE T-switch (lane DF bus ↔ FORCE pad) |
@@ -172,12 +207,13 @@ sets (high for n lanes, low for p lanes).
 - PRE and FSEL are never both on in a lane (that would short FORCE to VD). If `FSEL` = 1,
   the precharge request is ignored (FORCE wins) and the timing modes stall in PRECHARGE.
 - Break-before-make, ≥ 2 full clk cycles: PRE turns on only after FSEL has been off for
-  2 cycles, and FSEL only after PRE has been off for 2 cycles. ROW/COL go all-zero for
+  2 cycles, and FSEL only after PRE has been off for 2 cycles. The site select (v1 ROW/COL,
+  v2 RA/RB/CA/CB) goes all-zero for
   ≥ 2 cycles before any site is (re)connected, including after reset and after `SEL` 0 → 1.
-- Reset (asynchronous, no clock needed): ROW = COL = 0, FSEL = SSEL = PRE = CEN = 0
+- Reset (asynchronous, no clock needed): site select all zero, FSEL = SSEL = PRE = CEN = 0
   (FSELB = SSELB = PREB = 1).
 - FSEL/FSELB, SSEL/SSELB, PRE/PREB each come from two flops on the same clk edge with no
-  logic between flop and macro pin. ROW and COL are flop outputs too.
+  logic between flop and macro pin. The site-select lines are flop outputs too.
 
 So a site change takes 3 clk cycles before the new site is connected (1 to drop, 2 gap).
 
@@ -334,7 +370,8 @@ or 5 and time the decay at the FPGA, or read `ST_BIDIR` repeatedly.
 
 ```
 # link
-assert rd(ID) == 0x6F803F01;  N, R, M = params(rd(PARAMS))
+assert rd(ID) == 0x6F803F03;   // 0x6F803F01 on a v1-band build;  N, R, M = params(rd(PARAMS))
+site_lanes, site_rows = lane_type(rd(LANE_TYPE))     # which lanes decode (ROW, COL) as v1 sites
 
 # parallel timing measurement, every lane on site (r, c), n lanes
 wr(PIN_ALL,  SRC=1)                                   # lane pins show the DUT lanes

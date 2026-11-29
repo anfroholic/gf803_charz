@@ -20,15 +20,19 @@
 `endif
 `default_nettype none
 
+`include "fpga_defines.vh"
+
 module fc_lane_engine #(
-    parameter R   = 32,
-    parameter BBM = 2
+    parameter R   = `ROWS_PER_LANE,   // v1 only (v2 decode sizes are the XB_* defines)
+    parameter BBM = 2,
+    parameter SW  = `LANE_SEL_W,
+    parameter SITE = 0                // v2/v3 band: 1 = switched-site lane (PLAN.md F16)
 ) (
     input  wire          clk,
     input  wire          rst_n,
     // configuration (static between writes)
-    input  wire [4:0]    cfg_row,
-    input  wire          cfg_col,
+    input  wire [7:0]    cfg_row,      // v1 uses [4:0]
+    input  wire [5:0]    cfg_col,      // v1 uses [0]
     input  wire          cfg_sel,
     input  wire          cfg_pol,
     input  wire [1:0]    cfg_mode,
@@ -41,8 +45,7 @@ module fc_lane_engine #(
     input  wire          clr_done,     // 1 clk: clear the done flag
     // dut_band
     input  wire          cmp,          // raw, asynchronous
-    output wire [R-1:0]  row_oh,
-    output wire [1:0]    col_oh,
+    output wire [SW-1:0] sel_oh,       // the lane's dut_band select bus (fpga_defines.vh)
     output wire          fsel,
     output wire          fselb,
     output logic         ssel,
@@ -61,10 +64,41 @@ module fc_lane_engine #(
     localparam [1:0] S_IDLE = 2'd0, S_PRE = 2'd1, S_ARMED = 2'd2, S_REL = 2'd3;
 
     // ---------------------------------------------------------------- site select
-    wire site_ok;              // ROW/COL have reached the configured site
+    wire site_ok;              // the select bus has reached the configured site
+`ifdef DUT_BAND_XBAR
+    wire [31:0] unused_r = R;     // R is a v1 parameter
+    generate
+        if (SITE != 0) begin : g_site
+            // switched-site lane: one-hot ROW in select bits 0.., COL[2] right above them
+            // (gen/slane.py); the rest of the bus stays low
+            localparam SR = `XB_SITE_ROWS;
+            wire [SR-1:0] row_oh;
+            wire [1:0]    col_oh;
+            fc_lane_site #(.R(SR), .BBM(BBM), .RW(8), .CW(6)) u_site (
+                .clk(clk), .rst_n(rst_n), .en(cfg_sel), .row(cfg_row), .col(cfg_col),
+                .row_oh(row_oh), .col_oh(col_oh), .settled(site_ok));
+            assign sel_oh = {{(SW - SR - 2){1'b0}}, col_oh, row_oh};
+        end else begin : g_xbar
+            wire [`XB_NA-1:0]  ra_oh;
+            wire [`XB_NB-1:0]  rb_oh;
+            wire [`XB_NCA-1:0] ca_oh;
+            wire [`XB_NCB-1:0] cb_oh;
+            fc_lane_xsel #(.NA(`XB_NA), .NB(`XB_NB), .NCA(`XB_NCA), .NCB(`XB_NCB), .BBM(BBM)) u_site (
+                .clk(clk), .rst_n(rst_n), .en(cfg_sel), .row(cfg_row), .col(cfg_col),
+                .ra_oh(ra_oh), .rb_oh(rb_oh), .ca_oh(ca_oh), .cb_oh(cb_oh), .settled(site_ok));
+            assign sel_oh = {cb_oh, ca_oh, rb_oh, ra_oh};
+        end
+    endgenerate
+`else
+    wire [R-1:0] row_oh;
+    wire [1:0]   col_oh;
+    wire unused_cfg_site = ^{cfg_row[7:5], cfg_col[5:1]};
+    wire [31:0] unused_site = SITE;   // v2/v3 parameter
     fc_lane_site #(.R(R), .BBM(BBM)) u_site (
-        .clk(clk), .rst_n(rst_n), .en(cfg_sel), .row(cfg_row), .col(cfg_col),
+        .clk(clk), .rst_n(rst_n), .en(cfg_sel), .row(cfg_row[4:0]), .col(cfg_col[0]),
         .row_oh(row_oh), .col_oh(col_oh), .settled(site_ok));
+    assign sel_oh = {col_oh, row_oh};
+`endif
 
     // ---------------------------------------------------------------- sequencer
     logic [1:0] state;

@@ -1,0 +1,431 @@
+{
+ "parts": 250,
+ "nets": 301,
+ "w": 132.0,
+ "h": 70.0,
+ "layers": 4,
+ "erc": {
+  "warning:pin_to_pin": 2
+ },
+ "drc": {
+  "violations": {
+   "warning:isolated_copper": 1,
+   "warning:silk_edge_clearance": 9,
+   "warning:silk_over_copper": 7,
+   "warning:silk_overlap": 25
+  },
+  "unconnected": 499,
+  "parity": {}
+ },
+ "overlaps": [],
+ "off_board": [],
+ "under_cob": [],
+ "unsettled": [],
+ "routed": null,
+ "sheets": [
+  [
+   "dut",
+   "DUT: COB receptacle, 56 x 100 ohm",
+   26
+  ],
+  [
+   "fpga",
+   "FPGA: iCE40HX4K, flash, 16 MHz TCXO",
+   30
+  ],
+  [
+   "usb",
+   "USB: FT2232HL on USB-C",
+   32
+  ],
+  [
+   "power",
+   "Power: 3.3 V and 1.2 V",
+   8
+  ],
+  [
+   "rails",
+   "DUT rails: switch + INA226, x2; board temperature",
+   23
+  ],
+  [
+   "io",
+   "User I/O: LEDs, button, Pmod",
+   15
+  ],
+  [
+   "apower",
+   "Analog power: boost, +5V0A, +5V9B",
+   18
+  ],
+  [
+   "avdd",
+   "Die AVDD: switch + INA226 (0x43)",
+   8
+  ],
+  [
+   "bias",
+   "Bias: DAC, buffers VG VD VS + set point, VS monitor (0x42)",
+   20
+  ],
+  [
+   "smu",
+   "mini-SMU: TIA ranges, Kelvin buffer, ADS1220, reference",
+   48
+  ],
+  [
+   "amode",
+   "Contact modes: island or FPGA (contacts 12-15, 28, 29)",
+   22
+  ]
+ ],
+ "budget": [
+  [
+   "DUT signals (100 \u03a9)",
+   56
+  ],
+  [
+   "FT2232H channel B (+ SI/WU)",
+   13
+  ],
+  [
+   "Configuration SPI",
+   4
+  ],
+  [
+   "Clock (TCXO)",
+   1
+  ],
+  [
+   "Rail control (core, I/O)",
+   6
+  ],
+  [
+   "Analog island (ADC SPI, AVDD_EN, VS_CLAMP, ALERT_AN)",
+   7
+  ],
+  [
+   "LEDs and button",
+   5
+  ],
+  [
+   "Pmod",
+   8
+  ]
+ ],
+ "fpga_pins_used": 100,
+ "dut_map": [
+  [
+   1,
+   1,
+   "P7"
+  ],
+  [
+   2,
+   2,
+   "P6"
+  ],
+  [
+   3,
+   3,
+   "P5"
+  ],
+  [
+   4,
+   4,
+   "P4"
+  ],
+  [
+   7,
+   5,
+   "P3"
+  ],
+  [
+   8,
+   6,
+   "P2"
+  ],
+  [
+   9,
+   7,
+   "P1"
+  ],
+  [
+   10,
+   8,
+   "P0"
+  ],
+  [
+   11,
+   12,
+   "P69"
+  ],
+  [
+   12,
+   13,
+   "P68"
+  ],
+  [
+   15,
+   14,
+   "P67"
+  ],
+  [
+   16,
+   15,
+   "P66"
+  ],
+  [
+   17,
+   16,
+   "P65"
+  ],
+  [
+   18,
+   17,
+   "P64"
+  ],
+  [
+   19,
+   20,
+   "P61"
+  ],
+  [
+   20,
+   21,
+   "P60"
+  ],
+  [
+   21,
+   22,
+   "P59"
+  ],
+  [
+   22,
+   23,
+   "P58"
+  ],
+  [
+   23,
+   26,
+   "P55"
+  ],
+  [
+   24,
+   27,
+   "P54"
+  ],
+  [
+   25,
+   28,
+   "P53"
+  ],
+  [
+   26,
+   29,
+   "P52"
+  ],
+  [
+   28,
+   30,
+   "P51"
+  ],
+  [
+   29,
+   31,
+   "P50"
+  ],
+  [
+   31,
+   32,
+   "P49"
+  ],
+  [
+   32,
+   33,
+   "P48"
+  ],
+  [
+   33,
+   34,
+   "P47"
+  ],
+  [
+   34,
+   35,
+   "P46"
+  ],
+  [
+   37,
+   36,
+   "P44"
+  ],
+  [
+   38,
+   37,
+   "P43"
+  ],
+  [
+   39,
+   38,
+   "P42"
+  ],
+  [
+   41,
+   39,
+   "P41"
+  ],
+  [
+   42,
+   40,
+   "P40"
+  ],
+  [
+   43,
+   41,
+   "P39"
+  ],
+  [
+   44,
+   42,
+   "P38"
+  ],
+  [
+   45,
+   43,
+   "P37"
+  ],
+  [
+   47,
+   47,
+   "P32"
+  ],
+  [
+   48,
+   48,
+   "P31"
+  ],
+  [
+   49,
+   49,
+   "P30"
+  ],
+  [
+   52,
+   50,
+   "P29"
+  ],
+  [
+   55,
+   51,
+   "P28"
+  ],
+  [
+   56,
+   52,
+   "P27"
+  ],
+  [
+   125,
+   55,
+   "P24"
+  ],
+  [
+   128,
+   56,
+   "P23"
+  ],
+  [
+   129,
+   57,
+   "P22"
+  ],
+  [
+   130,
+   58,
+   "P21"
+  ],
+  [
+   134,
+   59,
+   "P20"
+  ],
+  [
+   135,
+   60,
+   "P19"
+  ],
+  [
+   136,
+   63,
+   "P16"
+  ],
+  [
+   137,
+   64,
+   "P15"
+  ],
+  [
+   138,
+   65,
+   "P14"
+  ],
+  [
+   139,
+   66,
+   "P13"
+  ],
+  [
+   141,
+   67,
+   "P12"
+  ],
+  [
+   142,
+   68,
+   "P11"
+  ],
+  [
+   143,
+   69,
+   "P10"
+  ],
+  [
+   144,
+   70,
+   "P9"
+  ]
+ ],
+ "analog": [
+  [
+   12,
+   "inputs[11]",
+   "DIE_AVDD"
+  ],
+  [
+   13,
+   "inputs[10]",
+   "DIE_VG"
+  ],
+  [
+   14,
+   "inputs[9]",
+   "DIE_VD"
+  ],
+  [
+   15,
+   "inputs[8]",
+   "DIE_VS"
+  ],
+  [
+   28,
+   "analog[1]",
+   "SENSE"
+  ],
+  [
+   29,
+   "analog[0]",
+   "FORCE"
+  ]
+ ]
+}

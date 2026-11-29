@@ -51,6 +51,7 @@ module fc_spi_regs #(
     localparam [6:0] A_SCRATCH  = 7'h02;
     localparam [6:0] A_CTRL     = 7'h03;
     localparam [6:0] A_CMD      = 7'h04;
+    localparam [6:0] A_LANE_TYPE = 7'h05;
     localparam [6:0] A_ST_DONE  = 7'h08;
     localparam [6:0] A_ST_BUSY  = 7'h09;
     localparam [6:0] A_ST_IN    = 7'h0A;
@@ -62,7 +63,11 @@ module fc_spi_regs #(
     localparam [6:0] A_PIN      = 7'h40;   // 0x40..0x5F
 
     localparam [31:0] MASK_CTRL = 32'h01FF_0F3F;
+`ifdef DUT_BAND_XBAR
+    localparam [31:0] MASK_LANE = 32'hFFFF_1FFF;   // v2: ROW in [31:24], COL in [5:0]
+`else
     localparam [31:0] MASK_LANE = 32'h00FF_1FFF;
+`endif
     localparam [31:0] MASK_PIN  = 32'h0000_1FF3;
     localparam [31:0] MASK_PAD  = 32'h7777_7777;
 
@@ -70,6 +75,17 @@ module fc_spi_regs #(
     localparam [7:0] P_R = R;
     localparam [7:0] P_M = M;
     localparam [31:0] PARAMS = {P_M, P_R, P_N, `FPGA_RTL_VERSION};
+    // LANE_TYPE: [15:0] bit l = lane l is a switched-site lane, [23:16] its rows (F16)
+`ifdef DUT_BAND_XBAR
+    localparam [31:0] P_SITE_ALL  = `XB_SITE_LANES & ((32'd1 << N) - 32'd1);
+    localparam [15:0] P_SITE_MASK = P_SITE_ALL[15:0];
+    localparam [7:0]  P_SITE_ROWS = `XB_SITE_ROWS;
+`else
+    localparam [31:0] P_SITE_ALL  = (32'd1 << N) - 32'd1;   // v1: every lane
+    localparam [15:0] P_SITE_MASK = P_SITE_ALL[15:0];
+    localparam [7:0]  P_SITE_ROWS = R;
+`endif
+    localparam [31:0] LANE_TYPE = {8'd0, P_SITE_ROWS, P_SITE_MASK};
 
     // ------------------------------------------------------------------ SPI engine
     logic        sck_d;
@@ -228,6 +244,7 @@ module fc_spi_regs #(
         case (rd_addr)
             A_ID:       rdata = `FPGA_CHIP_ID;
             A_PARAMS:   rdata = PARAMS;
+            A_LANE_TYPE: rdata = LANE_TYPE;
             A_SCRATCH:  rdata = scratch_q;
             A_CTRL:     rdata = ctrl_q;
             A_ST_DONE:  rdata = {armed16, done16};

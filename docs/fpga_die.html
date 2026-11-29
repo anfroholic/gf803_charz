@@ -115,8 +115,50 @@ svg.die{max-width:600px;margin:0 auto}
 .arrh{fill:var(--text-main)}
 footer{margin-top:48px;color:var(--n-500);font-size:12.5px;border-top:1px solid var(--shade-2);padding-top:10px}
 </style>
+
+<!-- site-nav:head (tools/docs_nav.py) -->
+<style>
+html{scroll-padding-top:56px}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,17,.93);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--shade-2,#105649);padding-top:env(safe-area-inset-top,0px)}
+.site-nav-in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px}
+.site-brand{font-weight:700;letter-spacing:.3px;color:var(--split-1,#fef0fa);text-decoration:none;white-space:nowrap;
+  font-size:14.5px;padding:11px 0}
+.site-brand span{color:var(--raw-magenta,#d93aa7)}
+.site-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.site-links::-webkit-scrollbar{display:none}
+.site-links a{color:var(--mono-2,#42ae9a);text-decoration:none;font-size:13.5px;white-space:nowrap;
+  padding:12px 10px 10px;border-bottom:2px solid transparent}
+.site-links a:hover{color:var(--mono-1,#36d9bb)}
+.site-links a[aria-current=page]{color:var(--split-1,#fef0fa);border-bottom-color:var(--raw-magenta,#d93aa7)}
+.site-foot{border-top:1px solid var(--shade-2,#105649);margin-top:40px;background:var(--shade-4,#0c1311)}
+.site-foot-in{max-width:1180px;margin:0 auto;padding:22px 20px 34px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 32px;font-size:13.5px}
+.site-foot h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mono-2,#42ae9a)}
+.site-foot ul{list-style:none;margin:0;padding:0}
+.site-foot li{margin:0 0 6px;color:#8c9a96}
+.site-foot li a{color:var(--mono-1,#36d9bb);text-decoration:none}
+.site-foot li a:hover{text-decoration:underline}
+.site-foot li a[aria-current=page]{color:var(--split-1,#fef0fa)}
+.site-foot .muted{color:#8c9a96}
+dialog.site-lb{border:1px solid var(--shade-2,#105649);border-radius:10px;padding:0;background:#0c1311;
+  max-width:96vw;max-height:96vh;color:var(--n-300,#d4d4d4)}
+dialog.site-lb::backdrop{background:rgba(0,0,0,.82)}
+dialog.site-lb img{display:block;max-width:94vw;max-height:84vh;width:auto;height:auto;margin:0 auto;background:#0c1311}
+dialog.site-lb img.paper{background:#fff}
+dialog.site-lb .lb-bar{display:flex;gap:14px;align-items:baseline;padding:9px 14px;font-size:13px}
+dialog.site-lb .lb-cap{flex:1}
+dialog.site-lb a{color:var(--mono-1,#36d9bb)}
+dialog.site-lb button{background:none;border:1px solid var(--shade-2,#105649);color:inherit;border-radius:6px;
+  padding:2px 10px;cursor:pointer;font:inherit}
+</style>
+<!-- /site-nav:head -->
 </head>
 <body>
+<!-- site-nav (tools/docs_nav.py) -->
+<nav class="site-nav" aria-label="Site"><div class="site-nav-in"><a class="site-brand" href="index.html">GF803 <span>Charz</span></a><div class="site-links"><a href="index.html" title="What is in this repo, where each piece stands, where to start">Overview</a><a href="fpga_die.html" title="Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester" aria-current=page>FPGA die</a><a href="status.html" title="Signoff numbers, every chip run, layout renders">Build status</a><a href="tester_board.html" title="One iCE40 board for COB bring-up and FPGA-die characterization">Tester board</a><a href="matrix_die.html" title="Die 1: switch-matrix DUT array, measured with bench SMUs">Matrix die</a><a href="padring_study.html" title="What if every pad sat on one edge of the FPGA die">Pad-ring study</a></div></div></nav>
+<!-- /site-nav -->
+
 <div class="wrap">
 
 <header>
@@ -129,7 +171,8 @@ footer{margin-top:48px;color:var(--n-500);font-size:12.5px;border-top:1px solid 
   <span class="chip">room temperature</span>
   <span class="chip">slot already paid for · deliverable is the design</span>
   <span class="chip">source: <code>dies/fpga/PLAN.md</code></span>
-  <span class="chip">die 1, the bench chip: <a href="index.html">index.html</a></span>
+  <span class="chip">die 1, the bench chip: <a href="matrix_die.html">matrix die</a></span>
+  <span class="chip hot">the tester as designed: <a href="tester_board.html">tester board</a></span>
   <span class="chip">build status: <a href="status.html">status.html</a></span>
 </div>
 </header>
@@ -149,6 +192,7 @@ footer{margin-top:48px;color:var(--n-500);font-size:12.5px;border-top:1px solid 
 </div>
 
 <h2 id="board">The board: standard tester vs. v2</h2>
+<div class="panel" style="border-left:4px solid var(--accent)"><b style="color:var(--text-high)">Superseded 2026-11-28.</b> The board being built is the <a href="tester_board.html">combined bring-up + charz tester</a> (<code>boards/mezz70-ice40-charz-bringup</code>). It is this v2 idea, merged with the bring-up board. Contacts 12–15 and 28–29 switch between the analog island and the FPGA, and every die-facing analog output stays within 0–3.3 V (F2), so v2's 4.5 V AVDD and bias range below are gone. The drawings below are the original concept.</div>
 <p class="note">Both drawn at the same scale (0.1 mm units). The standard board's block positions are read from <code>lga_tests/breakouts/mezz70-ice40-tester/renders/top.png</code>. v2 keeps that floor plan exactly and adds a strip on the left, the side of the COB away from the FPGA, so the analog parts sit far from digital noise.</p>
 
 <div class="panel">
@@ -857,7 +901,55 @@ footer{margin-top:48px;color:var(--n-500);font-size:12.5px;border-top:1px solid 
   <li><b>All part numbers</b> on this page are examples, not checked against datasheets.</li>
 </ol></div>
 
-<footer>Concept page for <code>dies/fpga/PLAN.md</code> · palette and style from <code>docs/index.html</code> · boards drawn to scale from the standard tester's render; the die drawn to scale with illustrative lane contents</footer>
+<footer>Concept page for <code>dies/fpga/PLAN.md</code> · palette and style from <code>docs/matrix_die.html</code> · boards drawn to scale from the standard tester's render; the die drawn to scale with illustrative lane contents</footer>
 </div>
+
+<!-- site-nav:foot (tools/docs_nav.py) -->
+<footer class="site-foot"><div class="site-foot-in">
+<div><h4>Pages</h4><ul>
+<li><a href="index.html">Overview</a> <span class="muted">· What is in this repo, where each piece stands, where to start</span></li>
+<li><a href="fpga_die.html" aria-current=page>FPGA die</a> <span class="muted">· Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester</span></li>
+<li><a href="status.html">Build status</a> <span class="muted">· Signoff numbers, every chip run, layout renders</span></li>
+<li><a href="tester_board.html">Tester board</a> <span class="muted">· One iCE40 board for COB bring-up and FPGA-die characterization</span></li>
+<li><a href="matrix_die.html">Matrix die</a> <span class="muted">· Die 1: switch-matrix DUT array, measured with bench SMUs</span></li>
+<li><a href="padring_study.html">Pad-ring study</a> <span class="muted">· What if every pad sat on one edge of the FPGA die</span></li>
+</ul></div>
+<div><h4>Plans and notes in the repo</h4><ul>
+<li><a href="../README.md">README</a> <span class="muted">· <code>README.md</code></span></li>
+<li><a href="../dies/fpga/PLAN.md">FPGA die plan</a> <span class="muted">· <code>dies/fpga/PLAN.md</code></span></li>
+<li><a href="../dies/matrix/PLAN.md">Matrix die plan</a> <span class="muted">· <code>dies/matrix/PLAN.md</code></span></li>
+<li><a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">Tester board plan</a> <span class="muted">· <code>boards/mezz70-ice40-charz-bringup/PLAN.md</code></span></li>
+<li><a href="../boards/README.md">Boards README</a> <span class="muted">· <code>boards/README.md</code></span></li>
+</ul>
+<p class="muted" style="margin:12px 0 0">Navigation written by <code>tools/docs_nav.py</code>. Click an image to enlarge it.</p></div>
+</div></footer>
+<script>
+(function(){
+  var IMG=/\.(png|jpe?g|svg|webp|gif)$/i, d=null;
+  function open(a){
+    if(!d){
+      d=document.createElement('dialog');d.className='site-lb';
+      d.innerHTML='<img alt=""><div class="lb-bar"><span class="lb-cap"></span>'+
+        '<a target="_blank" rel="noopener">full size ↗</a><button type="button">close</button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click',function(e){if(e.target===d||e.target.tagName==='BUTTON')d.close();});
+    }
+    var img=d.querySelector('img'), fig=a.closest('figure'), cap=fig&&fig.querySelector('figcaption');
+    var inner=a.querySelector('img');
+    img.src=a.getAttribute('href');img.alt=inner?inner.alt:'';
+    img.className=/\.svg$/i.test(a.getAttribute('href'))?'paper':'';
+    d.querySelector('.lb-cap').textContent=cap?cap.textContent:(inner?inner.alt:'');
+    d.querySelector('.lb-bar a').href=a.getAttribute('href');
+    d.showModal();
+  }
+  document.addEventListener('click',function(e){
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||!a.querySelector('img')||!IMG.test(a.getAttribute('href').split('#')[0])||!window.HTMLDialogElement)return;
+    e.preventDefault();open(a);
+  });
+})();
+</script>
+<!-- /site-nav:foot -->
 </body>
 </html>

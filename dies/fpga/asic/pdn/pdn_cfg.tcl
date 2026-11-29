@@ -191,21 +191,18 @@ if { $::env(PDN_CORE_RING) == 1 } {
     }
 }
 
-define_pdn_grid \
-    -macro \
-    -default \
-    -name macro \
-    -starts_with POWER \
-    -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
-
-add_pdn_connect \
-    -grid macro \
-    -layers "$::env(PDN_VERTICAL_LAYER) $::env(PDN_HORIZONTAL_LAYER)"
+# (The template's default macro grid is left out. dut_band is the only powered macro and gets
+# no grid of its own; with PDN_SKIPTRIM an empty macro grid is fatal, PDN-0233. F11/F13.)
 
 # ---------------------------------------------------------------------------------------
 # FPGA die (dies/fpga/asic): no SRAM, and no grid of dut_band's own. The band carries one VDD
 # and one VSS M4 stripe per lane, full height (band.py STRIPE, lane pitch 243 um). The core
-# grid's M4 straps use the same pitch and phase (emit.py PDN_VOFFSET) and, with a 0 macro halo
-# (config PDN_*_HALO), run straight into those stripes at the band's top and bottom edges.
+# grid's M4 straps use the same pitch and phase (emit.py PDN_VOFFSET) and, untrimmed
+# (PDN_SKIPTRIM), end 0.56 um from the band's top and bottom edges; analog_routes.tcl joins
+# each one into its stripe after pdngen (pdngen makes no same-layer joins to macro pins).
 # (A macro grid laying straps on the stripes was tried first: pdngen drops them as floating,
 # PDN-0200, because they meet the band's pins on the same layer, with no via.)
+
+# The six analog pad nets are special after OpenROAD.Padring, so the router never wires them;
+# draw them as fixed M5 routes here, before placement and routing (PLAN.md F13).
+source [file join [file dirname [info script]] analog_routes.tcl]

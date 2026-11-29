@@ -14,6 +14,13 @@ then the plan of the die you are working on (`dies/<die>/PLAN.md`).
   `PYTHONPATH=/work`.
 - The PDK is pinned in `charzlib/pdk.py` (open_pdks 792ef670, gf180mcuD). Don't bump it as a
   side effect of another task.
+- `boards/` is the exception to Docker: tester PCBs generated with KiCad 10's own python on the
+  host (`boards/README.md`). Its KiCad projects are design files (committed). Edit the generator,
+  not the generated files; each board's decisions are in its `PLAN.md`.
+- `docs/` is a static site. `index.html` is the overview, and the matrix concept page is `matrix_die.html`.
+  `tools/docs_nav.py` owns everything between the `site-nav` markers (nav bar, footer, lightbox), so
+  don't hand-edit there. After adding or renaming a page or an `id`, add the page to its `PAGES` and
+  run `python3 tools/docs_nav.py`; it fails on any broken relative link or anchor.
 
 ## Signoff law
 
@@ -78,6 +85,40 @@ then the plan of the die you are working on (`dies/<die>/PLAN.md`).
 - Don't wrap `pdngen` with `rename` in a PDN script: OpenROAD hangs silently (empty step log).
   Use LibreLane's own switches (`PDN_SKIPTRIM` etc.). A hung `docker run` survives its client;
   `docker stop` it.
+- `--last-run --from OpenROAD.GeneratePDN` after that step has already run feeds pdngen its
+  own output ODB (PDN and special wires already in it): it runs for an hour with an empty log.
+  Re-test a PDN change from a fresh run (`--to OpenROAD.GeneratePDN`).
+- pdngen never joins a strap to a macro pin on the same layer: it stops 0.56 um short
+  (`PDN_SKIPTRIM`) or trims back to the last row via; a macro grid laid on the pins is floating
+  (PDN-0200); pre-drawn same-net stubs are obstructions (PDN-0179). Close such gaps after it
+  runs with `trace add execution pdngen leave <proc>` (FPGA `asic/pdn/analog_routes.tcl`).
+  With `PDN_SKIPTRIM` an empty macro grid is fatal (PDN-0233).
+- Drawn routes over a hard macro must avoid its LEF OBS on that layer, or Magic's extraction
+  (abstract view) counts every overlapping shape as an "illegal overlap" and the flow fails at
+  the end, after a 3 h extraction. Carve OBS corridors to match the real layout (`band.py` `M5_FREE_*`).
+- **`asig_5p0` pad nets are never routed.** `OpenROAD.Padring`'s `place_io_terminals` on
+  `ASIG5V` makes the whole net special (that pin is also the core-side pin), so the router
+  skips it and LVS splits every analog pad from its load. Draw those routes yourself as
+  special wires (FPGA `asic/pdn/analog_routes.tcl`, F13).
+- Routes drawn over a black-boxed macro whose LEF OBS covers them make Magic's extraction
+  report "Illegal overlap between obsm5 and metal5" (1,979 in run 2026-11-26_07-05-23, LVS
+  still matched); the band LEF now leaves the route corridors out of OBS (`band.py`
+  `M5_FREE_*`). Either way, a real short to the macro's internal M5 would pass chip LVS *and*
+  the macro's own LVS: check the real GDS with `dies/fpga/asic/check_m5_band.py` (every
+  route/band M5 overlap must be a band pin; that run: 6/6 pins).
+- The wafer.space precheck (`ghcr.io/wafer-space/gf180mcu-precheck:1.7.1`, run locally on
+  the final GDS) takes 8–13 h on this machine. v1 chip 12.5 h (KLayout DRC 8.7 h, antenna
+  3.1 h, density 0.4 h), v3 chip 7.7 h (DRC 3.7 h, antenna 2.8 h, density 0.3 h).
+  Its gates are KLayout DRC, antenna, density, size, top cell and zero-area; Magic DRC only
+  warns (`ERROR_ON_MAGIC_DRC` off). All pass for v1 (run 2026-11-26_07-05-23) and v3
+  (run 2026-11-27_16-16-09, precheck `build/fpga/precheck_v3/`).
+- LibreLane's flow runs no hold repair after global routing. A path closed post-CTS at the
+  0.35 ns margin can end routing negative; check that it is a real path before buying buffers
+  (FPGA F17: pad -> synchronizer s1, now a false path).
+- LibreLane reads a macro's LEF/GDS at every step, hours apart. Rebuilding the band during a
+  chip run mixes two bands into one chip (FPGA run 2026-11-27_03-58-13: 59 select pins open,
+  M4.2a at a moved pin). `harden.sh` now runs on a copy (`build/fpga/asic/band_snap/<time>/`).
+  Rebuild `build/fpga/xband` whenever you need to; check a finished run against its snapshot.
 - Matrix die decisions live in `dies/matrix/PLAN.md` section 10. The user asked (2026-11-21)
   for decisions to be made and logged there, not waited on.
 

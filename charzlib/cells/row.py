@@ -38,6 +38,8 @@ class RoutedRow(Drawable):
     down: tuple = ()
     gap: float = 1.5
     pins: dict = field(default_factory=dict)
+    netpts: dict = field(default_factory=dict)   # net -> access points (x, y, layer), after draw
+    _STATE = ("pins", "netpts")
 
     def netlist(self) -> str:
         insts = []
@@ -62,6 +64,7 @@ class RoutedRow(Drawable):
             at[key] = {pin: (px + ox, py, lay) for pin, (px, py, lay) in ch.access.items()}
             x = ox + bb.right + self.gap
         nets = {n: [at[k][p] for k, p in conns] for n, conns in self.nets.items()}
+        self.netpts = nets
         bb = c.bbox()
         tr = track_route(c, nets, up(bb.top + 1.0), down=self.down, y0_down=dn(bb.bottom - 1.0))
         self.pins = {n: ("METAL3", b) for n, b in tr.items()}

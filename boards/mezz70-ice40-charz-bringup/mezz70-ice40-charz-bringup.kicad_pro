@@ -1,0 +1,311 @@
+{
+  "meta": {
+    "filename": "mezz70-ice40-charz-bringup.kicad_pro",
+    "version": 3
+  },
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.1,
+        "min_track_width": 0.08,
+        "min_via_diameter": 0.5,
+        "min_through_hole_diameter": 0.3,
+        "min_copper_edge_clearance": 0.3,
+        "min_via_annular_width": 0.1,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.3,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.76,
+        "min_text_thickness": 0.12,
+        "solder_mask_to_copper_clearance": 0.0
+      },
+      "rule_severities": {
+        "lib_footprint_mismatch": "ignore",
+        "lib_footprint_issues": "ignore",
+        "footprint_type_mismatch": "ignore",
+        "silk_over_copper": "warning",
+        "silk_overlap": "warning",
+        "unconnected_items": "warning"
+      },
+      "track_widths": [
+        0.0,
+        0.127,
+        0.2,
+        0.3,
+        0.4,
+        0.6
+      ],
+      "via_dimensions": [
+        {
+          "diameter": 0.0,
+          "drill": 0.0
+        },
+        {
+          "diameter": 0.6,
+          "drill": 0.3
+        },
+        {
+          "diameter": 0.8,
+          "drill": 0.4
+        }
+      ]
+    }
+  },
+  "net_settings": {
+    "meta": {
+      "version": 4
+    },
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.15,
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "priority": 2147483647,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0
+      },
+      {
+        "name": "DUT",
+        "clearance": 0.127,
+        "track_width": 0.127,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "priority": 0,
+        "diff_pair_width": 0.127,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0
+      },
+      {
+        "name": "USB",
+        "clearance": 0.15,
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "priority": 1,
+        "diff_pair_width": 0.25,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0
+      },
+      {
+        "name": "Power",
+        "clearance": 0.2,
+        "track_width": 0.4,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "priority": 2,
+        "diff_pair_width": 0.4,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0
+      },
+      {
+        "name": "DUT_PWR",
+        "clearance": 0.127,
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "priority": 3,
+        "diff_pair_width": 0.3,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0
+      },
+      {
+        "name": "Analog",
+        "clearance": 0.127,
+        "track_width": 0.127,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "priority": 4,
+        "diff_pair_width": 0.127,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0
+      }
+    ],
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "DUT",
+        "pattern": "DUT_P*"
+      },
+      {
+        "netclass": "DUT",
+        "pattern": "FPGA_P*"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "USB_D*"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+*"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "DUT_PWR",
+        "pattern": "DUT_CORE"
+      },
+      {
+        "netclass": "DUT_PWR",
+        "pattern": "DUT_IO"
+      },
+      {
+        "netclass": "DUT_PWR",
+        "pattern": "DUT_AUX"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/rails/sw_*"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "DIE_AVDD"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "DIE_VG"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "DIE_VD"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "DIE_VS"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "FORCE"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "SENSE"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "GUARD"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "TIA_OUT"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "M1K"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "M100K"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "SENSE_BUF"
+      },
+      {
+        "netclass": "Analog",
+        "pattern": "VS_FB"
+      }
+    ]
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [
+    [
+      "67a8f8b2-a420-501c-b638-d3a073655139",
+      "Root"
+    ],
+    [
+      "7916f07c-66d7-52b5-9010-fac9e5c3195a",
+      "dut"
+    ],
+    [
+      "86bae0ee-604b-58ab-989b-96dbd51927c5",
+      "fpga"
+    ],
+    [
+      "68303b03-c6ba-55d4-b164-7decb43b64b4",
+      "usb"
+    ],
+    [
+      "9d6b8ae5-71e5-5f8e-9665-08c6a792af49",
+      "power"
+    ],
+    [
+      "0241c0cb-d796-54a8-ace5-e04f64ddeefe",
+      "rails"
+    ],
+    [
+      "c6268bc7-a982-5808-b86f-6fab0a141b7a",
+      "io"
+    ],
+    [
+      "f9a5e9cc-d639-56a8-bb73-61a185503e7b",
+      "apower"
+    ],
+    [
+      "37d727f1-1852-50f3-ac39-ffbcf96a5dde",
+      "avdd"
+    ],
+    [
+      "adfadfb1-0988-5c3a-9429-823123fbe6df",
+      "bias"
+    ],
+    [
+      "d3548d89-f95e-5a9e-9345-60408ce2680e",
+      "smu"
+    ],
+    [
+      "9e43c406-379f-5e2c-b9f3-aa02b9bcdf21",
+      "amode"
+    ]
+  ],
+  "text_variables": {}
+}

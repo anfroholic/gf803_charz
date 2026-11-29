@@ -38,7 +38,7 @@ nav.toc{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;margin:0 0 8px
 nav.toc a{text-decoration:none}
 nav.toc a:hover{text-decoration:underline}
 
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
 .kpi{background:var(--bg-surface);border-radius:10px;padding:12px 14px;border-top:4px solid var(--shade-2)}
 .kpi .k{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px}
 .kpi .v{font-size:26px;font-weight:650;color:var(--text-high);line-height:1.2;margin:4px 0 2px;font-variant-numeric:tabular-nums}
@@ -49,7 +49,7 @@ nav.toc a:hover{text-decoration:underline}
 .st.ok{color:var(--ok);border-color:var(--ok)}
 .st.fail{color:var(--fail);border-color:var(--fail)}
 .st.run{color:var(--run);border-color:var(--run)}
-.st.todo{color:var(--n-300);border-color:var(--n-500)}
+.st.todo,.st.stop{color:var(--n-300);border-color:var(--n-500)}
 
 .tablewrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -97,37 +97,82 @@ figcaption b{color:var(--text-high)}
 ol.todo{padding-left:20px} ol.todo li{margin:6px 0}
 footer{margin-top:50px;border-top:1px solid var(--shade-2);padding-top:12px;font-size:13px;color:var(--text-muted)}
 </style>
+
+<!-- site-nav:head (tools/docs_nav.py) -->
+<style>
+html{scroll-padding-top:56px}
+.site-nav{position:sticky;top:0;z-index:50;background:rgba(12,19,17,.93);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--shade-2,#105649);padding-top:env(safe-area-inset-top,0px)}
+.site-nav-in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:18px}
+.site-brand{font-weight:700;letter-spacing:.3px;color:var(--split-1,#fef0fa);text-decoration:none;white-space:nowrap;
+  font-size:14.5px;padding:11px 0}
+.site-brand span{color:var(--raw-magenta,#d93aa7)}
+.site-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.site-links::-webkit-scrollbar{display:none}
+.site-links a{color:var(--mono-2,#42ae9a);text-decoration:none;font-size:13.5px;white-space:nowrap;
+  padding:12px 10px 10px;border-bottom:2px solid transparent}
+.site-links a:hover{color:var(--mono-1,#36d9bb)}
+.site-links a[aria-current=page]{color:var(--split-1,#fef0fa);border-bottom-color:var(--raw-magenta,#d93aa7)}
+.site-foot{border-top:1px solid var(--shade-2,#105649);margin-top:40px;background:var(--shade-4,#0c1311)}
+.site-foot-in{max-width:1180px;margin:0 auto;padding:22px 20px 34px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 32px;font-size:13.5px}
+.site-foot h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mono-2,#42ae9a)}
+.site-foot ul{list-style:none;margin:0;padding:0}
+.site-foot li{margin:0 0 6px;color:#8c9a96}
+.site-foot li a{color:var(--mono-1,#36d9bb);text-decoration:none}
+.site-foot li a:hover{text-decoration:underline}
+.site-foot li a[aria-current=page]{color:var(--split-1,#fef0fa)}
+.site-foot .muted{color:#8c9a96}
+dialog.site-lb{border:1px solid var(--shade-2,#105649);border-radius:10px;padding:0;background:#0c1311;
+  max-width:96vw;max-height:96vh;color:var(--n-300,#d4d4d4)}
+dialog.site-lb::backdrop{background:rgba(0,0,0,.82)}
+dialog.site-lb img{display:block;max-width:94vw;max-height:84vh;width:auto;height:auto;margin:0 auto;background:#0c1311}
+dialog.site-lb img.paper{background:#fff}
+dialog.site-lb .lb-bar{display:flex;gap:14px;align-items:baseline;padding:9px 14px;font-size:13px}
+dialog.site-lb .lb-cap{flex:1}
+dialog.site-lb a{color:var(--mono-1,#36d9bb)}
+dialog.site-lb button{background:none;border:1px solid var(--shade-2,#105649);color:inherit;border-radius:6px;
+  padding:2px 10px;cursor:pointer;font:inherit}
+</style>
+<!-- /site-nav:head -->
 </head>
 <body>
+<!-- site-nav (tools/docs_nav.py) -->
+<nav class="site-nav" aria-label="Site"><div class="site-nav-in"><a class="site-brand" href="index.html">GF803 <span>Charz</span></a><div class="site-links"><a href="index.html" title="What is in this repo, where each piece stands, where to start">Overview</a><a href="fpga_die.html" title="Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester">FPGA die</a><a href="status.html" title="Signoff numbers, every chip run, layout renders" aria-current=page>Build status</a><a href="tester_board.html" title="One iCE40 board for COB bring-up and FPGA-die characterization">Tester board</a><a href="matrix_die.html" title="Die 1: switch-matrix DUT array, measured with bench SMUs">Matrix die</a><a href="padring_study.html" title="What if every pad sat on one edge of the FPGA die">Pad-ring study</a></div></div></nav>
+<!-- /site-nav -->
+
 <div class="wrap">
 
 <header>
 <h1>GF803 Charz — <span>build status</span></h1>
 <p class="sub">What has been built and signed off, every full-chip run so far, and what is left. Numbers come from the run directories and signoff logs, not from the plans.</p>
 <div class="chips">
-  <span class="chip hot">as of 2026-11-25, 17:30 CST</span>
-  <span class="chip">gf803 run closes ~2026-12-09 (14 days)</span>
+  <span class="chip hot">as of 2026-11-28, 18:15 CST</span>
+  <span class="chip">gf803 run closes ~2026-12-09 (11 days)</span>
   <span class="chip">PDK open_pdks 792ef670 · gf180mcuD</span>
   <span class="chip">signoff = foundry KLayout DRC (deep) + LVS</span>
-  <span class="chip">concept pages: <a href="index.html">matrix die</a> · <a href="fpga_die.html">FPGA die</a></span>
+  <span class="chip">concept pages: <a href="matrix_die.html">matrix die</a> · <a href="fpga_die.html">FPGA die</a> · <a href="tester_board.html">tester board</a></span>
+  <span class="chip">study: <a href="padring_study.html">one-sided pad ring</a></span>
 </div>
 </header>
 
 <nav class="toc">
-  <a href="#glance">At a glance</a><a href="#board">Scoreboard</a><a href="#chip">FPGA chip</a><a href="#pads">Pad ring</a><a href="#runs">Run history</a>
+  <a href="#glance">At a glance</a><a href="#board">Scoreboard</a><a href="#chipv3">FPGA chip v3</a><a href="#precheck">Precheck</a><a href="#chipv2">FPGA chip v2</a><a href="#chip">FPGA chip v1</a><a href="#pads">Pad ring</a><a href="#runs">Run history</a>
   <a href="#band">dut_band</a><a href="#cells">Shared cells</a><a href="#matrix">Matrix die</a><a href="#sims">Simulations</a><a href="#next">Open items</a>
 </nav>
 
 <!-- ============================================================ -->
 <h2 id="glance">At a glance</h2>
-<p class="note">The FPGA die (die 2) is the one heading to the gf803 run. Its latest full LibreLane run (<code>RUN_2026-11-25_16-01-14</code>) is routed and clean on foundry DRC. Magic SPICE extraction for chip LVS is still running.</p>
+<p class="note">The FPGA die (die 2) is the one heading to the gf803 run. Its v3 chip (<code>RUN_2026-11-27_16-16-09</code>, hybrid band, 52,784 DUTs) is signed off: netgen LVS match, foundry KLayout DRC 0, timing met at all 9 corners. The wafer.space precheck on its GDS passed every gate (finished 2026-11-28, 05:54 CST, after 7 h 41 min). What is left for this die is the submission itself (<a href="#next">open items</a>).</p>
 <div class="kpis">
   <div class="kpi ok"><div class="k">Full-chip foundry DRC</div><div class="v">0</div><div class="d"><span class="st ok">✓ clean</span> deep mode · antenna 0 · density 0</div></div>
-  <div class="kpi ok"><div class="k">Timing, 9 corners</div><div class="v">+6.39 ns</div><div class="d"><span class="st ok">✓ met</span> worst setup slack, 80 ns clock · hold +0.21 ns</div></div>
-  <div class="kpi ok"><div class="k">dut_band macro</div><div class="v">768 sites</div><div class="d"><span class="st ok">✓ DRC 0 · LVS match</span> 744 DUTs + 24 empty</div></div>
-  <div class="kpi ok"><div class="k">RTL regression</div><div class="v">10 / 10</div><div class="d"><span class="st ok">✓ all pass</span> 93/93 chip checks × 3 configs</div></div>
+  <div class="kpi ok"><div class="k">Full-chip LVS</div><div class="v">match</div><div class="d"><span class="st ok">✓ 0 errors</span> netgen: circuits match uniquely; all 6 analog pads reach the band</div></div>
+  <div class="kpi ok"><div class="k">Timing, 9 corners</div><div class="v">+2.39 ns</div><div class="d"><span class="st ok">✓ met</span> worst setup slack, 80 ns clock · hold +0.35 ns</div></div>
+  <div class="kpi ok"><div class="k">wafer.space precheck</div><div class="v">6 / 6</div><div class="d"><span class="st ok">✓ all gates pass</span> KLayout DRC, antenna, density, size, top cell, zero-area</div></div>
+  <div class="kpi ok"><div class="k">dut_band v3 macro</div><div class="v">52,784 DUTs</div><div class="d"><span class="st ok">✓ DRC 0 · LVS match</span> 52,652 crossbar + 132 switched-site</div></div>
+  <div class="kpi ok"><div class="k">RTL regression</div><div class="v">17 / 17</div><div class="d"><span class="st ok">✓ all pass</span> tb_chip 104/104 at N = 12, 14 · 103/103 at N = 16</div></div>
   <div class="kpi ok"><div class="k">Shared device cells</div><div class="v">222 / 222</div><div class="d"><span class="st ok">✓ DRC 0 · LVS match</span> FET generator, full W × L grid</div></div>
-  <div class="kpi run"><div class="k">Full-chip LVS</div><div class="v">pending</div><div class="d"><span class="st run">⟳ running</span> Magic SPICE extraction, ~3 h so far</div></div>
+  <div class="kpi run"><div class="k">Submission</div><div class="v">next</div><div class="d"><span class="st run">⟳ to do</span> run closes ~2026-12-09</div></div>
 </div>
 
 <!-- ============================================================ -->
@@ -136,24 +181,166 @@ footer{margin-top:50px;border-top:1px solid var(--shade-2);padding-top:12px;font
 <div class="tablewrap"><table>
 <thead><tr><th>Die</th><th>Piece</th><th>State</th><th>Evidence</th></tr></thead>
 <tbody>
-<tr><td>shared</td><td>FET generator <code>charzlib/cells/mosfet.py</code></td><td><span class="st ok">✓ signed off</span></td><td>222/222 devices (nfet/pfet 03v3 + 06v0, full W × L grid + multi-finger) foundry DRC 0 + LVS match</td></tr>
+<tr><td>shared</td><td>FET generator <code>charzlib/cells/mosfet.py</code></td><td><span class="st ok">✓ signed off</span></td><td>222/222 devices (nfet/pfet 03v3 + 06v0, full W × L grid + multi-finger) foundry DRC 0 + LVS match (2026-11-21). F16 changed only the cell name of S/D-extended (LOD) devices, which the 222 do not include; those are signed off inside the v3 band.</td></tr>
 <tr><td>shared</td><td>6 V TG, guarded T-switch, AND select</td><td><span class="st ok">✓ signed off</span></td><td>8/8 cells DRC 0 + LVS match (<code>switch_signoff</code>)</td></tr>
 <tr><td>shared</td><td>DUT site cell <code>charzlib/cells/dutsite.py</code></td><td><span class="st ok">✓ signed off</span></td><td>4/4 sites + 3 × 2 tile patch DRC 0 + LVS match</td></tr>
-<tr><td>FPGA</td><td>Analog macro <code>dut_band</code> (12 lanes × 2 × 32)</td><td><span class="st ok">✓ signed off</span></td><td>2916 × 2994 µm; DRC 0 in 166 s, LVS match in 46 s (rebuilt 12:18 with a PR boundary)</td></tr>
-<tr><td>FPGA</td><td>Digital core RTL (SPI regs, 12 lane engines, 512 ROs)</td><td><span class="st ok">✓ regression pass</span></td><td>lint × 3, RO cells 28/28 (×2), 200k-cycle fuzz, tb_chip 93/93 at N = 12, 14, 16</td></tr>
+<tr><td>FPGA</td><td>Analog macro <code>dut_band</code> v3 (10 crossbar lanes + 2 switched-site lanes)</td><td><span class="st ok">✓ signed off</span></td><td>2916 × 3258.94 µm, 52,784 DUTs, 806 geometries; foundry DRC 0 in 3015 s, LVS match in 1527 s. The chip used a frozen copy (<code>band_snap/20261127_101532</code>).</td></tr>
+<tr><td>FPGA</td><td>Digital core RTL (SPI regs, 12 lane engines, 512 ROs)</td><td><span class="st ok">✓ regression pass</span></td><td>17/17 steps (<code>build/fpga_tb_run.log</code>, 2026-11-27): lint × 4, RO cells 28/28 (× 2), tb_lane_xsel 776/776, 200k-cycle fuzz × 3 (crossbar, site, v1), tb_chip 104/104 at N = 12, 14 and 103/103 at N = 16, v1 fallback 93/93 × 3</td></tr>
 <tr><td>FPGA</td><td>Switch Ron at 3.3 V drive</td><td><span class="st ok">✓ done</span></td><td><code>sim/ron33</code>; sets the 25/50 site switch (F8)</td></tr>
-<tr><td>FPGA</td><td>Chip: padring, PDN, place, CTS, route</td><td><span class="st ok">✓ done</span></td><td>run 16-01-14: routing DRC 0, antenna 0, timing met at 9 corners, IR drop 13 µV</td></tr>
-<tr><td>FPGA</td><td>Chip: GDS, DRC, density, XOR</td><td><span class="st ok">✓ clean</span></td><td>KLayout DRC 0, density 0, antenna 0, Magic/KLayout XOR 0</td></tr>
-<tr><td>FPGA</td><td>Chip: LVS</td><td><span class="st run">⟳ running</span></td><td>Magic SPICE extraction (step 73) since 14:14 CST; band is a black box (F7)</td></tr>
-<tr><td>FPGA</td><td>Precheck + submission</td><td><span class="st todo">○ not started</span></td><td>—</td></tr>
+<tr><td>FPGA</td><td>Chip: padring, PDN, place, CTS, route</td><td><span class="st ok">✓ done</span></td><td>v3 run 16-16-09: routing DRC 0, antenna 0 (11 diodes), timing met at 9 corners (setup +2.39 ns, hold +0.35 ns), IR drop 15 µV, 48 band power joins (F11)</td></tr>
+<tr><td>FPGA</td><td>Chip: GDS, DRC, density, XOR</td><td><span class="st ok">✓ clean</span></td><td>KLayout DRC 0, density 0, antenna 0, Magic/KLayout XOR 0, Magic illegal overlaps 0, <code>check_m5_band.py</code> 6/6 band M5 overlaps at pins</td></tr>
+<tr><td>FPGA</td><td>Chip: LVS</td><td><span class="st ok">✓ match</span></td><td>Netgen: "Circuits match uniquely", 0 unmatched nets, devices and pins. <code>analog_PAD[0..5]</code> land on FORCE, SENSE, AVDD, VG, VD and VS through the drawn M5 routes (F13). v1's 13 errors (run 16-01-14, analog nets split) were fixed in run 2026-11-26_07-05-23.</td></tr>
+<tr><td>FPGA</td><td>Precheck</td><td><span class="st ok">✓ all pass</span></td><td>wafer.space <code>gf180mcu-precheck:1.7.1</code> on the v3 GDS (<code>RUN_2026-11-28_03-45-38</code>, 7 h 41 min): KLayout DRC 0, antenna 0, density 0, 1 × 1 slot size, top cell <code>chip_top</code>, zero-area 0. Magic DRC (77,748) is a warning, not a gate (<a href="#precheck">details</a>).</td></tr>
+<tr><td>FPGA</td><td>Submission</td><td><span class="st run">⟳ next</span></td><td>Run closes ~2026-12-09</td></tr>
 <tr><td>matrix</td><td>Switch study, column at transistor level</td><td><span class="st ok">✓ done</span></td><td>0.12 % (A1) / 0.15 % (A2) error to 1 mA; ≤ 3.7 pA background at 27 °C</td></tr>
 <tr><td>matrix</td><td>Column (16 sites + column switches + S sense)</td><td><span class="st todo">○ next</span></td><td>—</td></tr>
 <tr><td>matrix</td><td>Decoder + scan chain; regions B, C, D; padframe; floorplan</td><td><span class="st todo">○ not started</span></td><td>—</td></tr>
 </tbody></table></div>
 
 <!-- ============================================================ -->
-<h2 id="chip">FPGA die — the chip</h2>
-<p class="note">Run <code>RUN_2026-11-25_16-01-14</code>, real RTL, stage 64 (sealring) GDS. Full slot 1 × 1, <code>gf180mcu_fd_sc_mcu7t5v0</code> at 3.3 V (F6, F9).</p>
+<h2 id="chipv3">FPGA die — v3 chip, hybrid band</h2>
+<p class="note">Run <code>RUN_2026-11-27_16-16-09</code> (finished 21:41 CST, 2026-11-27), with <code>dut_band</code> v3 (F16) from the frozen snapshot <code>build/fpga/asic/band_snap/20261127_101532</code>. Lanes 6 (n) and 11 (p) are v1-style switched-site lanes on the same pins: 132 precise DUTs with Kelvin force/sense at the device and a ~0.1 pA switch floor, next to 52,652 crossbar DUTs (<b>52,784 DUTs</b> in all). The same build fixes the LOD study, which v1 and v2 never actually drew (every S/D-extension device shared the plain device's cell). <b>Finished:</b> netgen LVS 0 errors, KLayout DRC 0, antenna 0, Magic illegal overlaps 0, routing DRC 0, <code>check_m5_band.py</code> 6/6 band M5 overlaps at pins. Timing met at every corner. <b>wafer.space precheck on this GDS: all six gates pass</b> (finished 05:54 CST on 2026-11-28, <a href="#precheck">below</a>).</p>
+<div class="grid2 wide-left">
+  <figure>
+    <a href="img/status/chip_full_v3.png" target="_blank"><img src="img/status/chip_full_v3.png" alt="Full-chip layout render of the FPGA die with the v3 hybrid band" loading="lazy"></a>
+    <figcaption><b>Full chip, 3932 × 5122 µm.</b> Same outline and band footprint as v2. The two site lanes show as columns of discrete sites: lane 6 in the middle of the band and lane 11 at its east edge. The other ten lanes are crossbar arrays.</figcaption>
+  </figure>
+  <div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Metric</th><th class="n">v3</th><th class="n">v2</th></tr></thead>
+      <tbody>
+      <tr><td>DUTs (precise site / crossbar)</td><td class="n">52,784 (132 / 52,652)</td><td class="n">66,711 (0 / 66,711)</td></tr>
+      <tr><td>dut_band</td><td class="n">2916 × 3259 µm</td><td class="n">2916 × 3259 µm</td></tr>
+      <tr><td>Flip-flops</td><td class="n">2,586</td><td class="n">2,604</td></tr>
+      <tr><td>Timing-repair buffers</td><td class="n">9,183</td><td class="n">9,145</td></tr>
+      <tr><td>Std-cell utilization</td><td class="n">50.2 %</td><td class="n">50.2 %</td></tr>
+      <tr><td>Routed wirelength</td><td class="n">2.38 m</td><td class="n">2.36 m</td></tr>
+      <tr><td>Detailed-routing DRC</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>Antenna violations (diodes inserted)</td><td class="n">0 (11)</td><td class="n">0 (17)</td></tr>
+      <tr><td>Power, tt 25 °C 3.3 V</td><td class="n">1.97 mW</td><td class="n">1.95 mW</td></tr>
+      <tr><td>Worst IR drop</td><td class="n">15 µV</td><td class="n">16 µV</td></tr>
+      <tr><td>Netgen LVS errors</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>KLayout DRC</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>Magic vs KLayout stream XOR</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>Magic DRC (not signoff)</td><td class="n">77,748</td><td class="n">96,484</td></tr>
+      <tr><td>Max slew / cap / fanout violations</td><td class="n">939 / 333 / 477</td><td class="n">842 / 329 / 472</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Timing (80 ns clock, 12.5 MHz)</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Corner</th><th class="n">Setup slack</th><th class="n">Hold slack</th></tr></thead>
+      <tbody>
+      <tr><td>tt 25 °C 3.3 V (nom)</td><td class="n">+42.27 ns</td><td class="n">+0.80 ns</td></tr>
+      <tr><td>ss 125 °C 3.0 V (nom)</td><td class="n">+5.11 ns</td><td class="n">+1.87 ns</td></tr>
+      <tr><td>ff −40 °C 3.6 V (nom)</td><td class="n">+56.43 ns</td><td class="n">+0.35 ns</td></tr>
+      <tr class="hl"><td>Worst of 9 (min/nom/max RC)</td><td class="n">+2.39 ns</td><td class="n">+0.35 ns</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">v2's hold violation (pad → synchronizer first stage) is now a false path (F17), so hold is met at every corner. Worst setup fell from +8.78 ns to +2.39 ns (max_ss, SPI readback <code>u_regs.phase</code> → <code>sh_out</code>), still positive.</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <figure>
+    <a href="img/status/chip_site_lane_zoom_v3.png" target="_blank"><img src="img/status/chip_site_lane_zoom_v3.png" alt="Zoom on site lane 6 of the v3 band, two site columns" loading="lazy"></a>
+    <figcaption><b>Site lane 6, mid-height (300 × 210 µm).</b> Columns 0 and 1 of the switched-site lane, about two site rows (34 rows over the band, ~92 µm pitch). Each row is one DUT and its own switches, so force/sense reach the device itself rather than a shared crossbar column. The crossbar lane 5 is at the far left.</figcaption>
+  </figure>
+  <figure>
+    <a href="img/status/chip_seam_zoom_v3.png" target="_blank"><img src="img/status/chip_seam_zoom_v3.png" alt="Zoom on the seam between the v3 band and the standard-cell core" loading="lazy"></a>
+    <figcaption><b>Band/core seam, west side (600 × 420 µm, at the band's bottom-left corner).</b> Same window as v2. Lane 0 is still a crossbar lane, so this corner looks the same.</figcaption>
+  </figure>
+</div>
+<div class="grid2">
+  <figure>
+    <a href="img/status/chip_core_zoom_v3.png" target="_blank"><img src="img/status/chip_core_zoom_v3.png" alt="Zoom on the routed standard-cell core, v3 run" loading="lazy"></a>
+    <figcaption><b>Standard-cell core (400 × 280 µm).</b> Same window as v1 and v2. Utilization is unchanged from v2 (50.2 %).</figcaption>
+  </figure>
+  <div>
+    <h3 id="precheck" style="margin-top:0">wafer.space precheck</h3>
+    <p class="note"><code>ghcr.io/wafer-space/gf180mcu-precheck:1.7.1</code>, run locally on the final GDS. v3: <code>RUN_2026-11-28_03-45-38</code> on run 16-16-09's GDS (<code>build/fpga/precheck_v3/</code>). v1: run 2026-11-26_07-05-23's GDS (<code>build/fpga/precheck_v1/</code>).</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Gate</th><th class="n">v3</th><th class="n">v1</th></tr></thead>
+      <tbody>
+      <tr><td>Top cell is <code>chip_top</code></td><td class="n"><span class="st ok">✓</span></td><td class="n"><span class="st ok">✓</span></td></tr>
+      <tr><td>Size 3932 × 5122 µm = 1 × 1 slot</td><td class="n"><span class="st ok">✓</span></td><td class="n"><span class="st ok">✓</span></td></tr>
+      <tr><td>KLayout density</td><td class="n">0 · 18 min</td><td class="n">0 · 24 min</td></tr>
+      <tr><td>Zero-area polygons</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>KLayout antenna</td><td class="n">0 · 2.8 h</td><td class="n">0 · 3.1 h</td></tr>
+      <tr><td>KLayout DRC, full deck</td><td class="n">0 · 3.7 h</td><td class="n">0 · 8.7 h</td></tr>
+      <tr><td>Magic DRC (warning only)</td><td class="n">77,748</td><td class="n">9,627</td></tr>
+      <tr class="hl"><td>Result · total time</td><td class="n">pass · 7 h 41 min</td><td class="n">pass · 12 h 27 min</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Magic DRC is not a gate in this precheck (<code>ERROR_ON_MAGIC_DRC</code> is off). All 77,748 markers are one pair of rules, PP.8a (50,826) and NP.8a (26,922), minimum implant area, at chip y 1393–4517 µm, inside <code>dut_band</code>. That is the same pair as v1's 9,627. The precheck also stamps an ID into its output copy (<code>chip_top_precheck.gds</code>); this run inserted the placeholder <code>FFFFFFFF</code>.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="chipv2">FPGA die — v2 chip, crossbar band</h2>
+<p class="note">Run <code>RUN_2026-11-26_17-34-56</code>, stage 63 (sealring) GDS, with <code>dut_band</code> v2 (F14, F15): 12 crossbar lanes, <b>66,711 DUTs</b> (v1: 744). <b>Finished:</b> netgen LVS match (0 device, net and pin differences), Magic illegal overlaps 0, KLayout DRC 0. One hold violation remains (below).</p>
+<div class="grid2 wide-left">
+  <figure>
+    <a href="img/status/chip_full_v2.png" target="_blank"><img src="img/status/chip_full_v2.png" alt="Full-chip layout render of the FPGA die with the v2 crossbar band" loading="lazy"></a>
+    <figcaption><b>Full chip, 3932 × 5122 µm.</b> The band is 264.6 µm taller than v1's (20 more rows, F15), so the standard-cell strip below it is 939 µm high (v1: 1204). Each lane's crossbar array runs nearly the full band height, under its column switch sets at the top.</figcaption>
+  </figure>
+  <div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Metric</th><th class="n">v2</th><th class="n">v1</th></tr></thead>
+      <tbody>
+      <tr><td>DUTs</td><td class="n">66,711</td><td class="n">744</td></tr>
+      <tr><td>dut_band</td><td class="n">2916 × 3259 µm</td><td class="n">2916 × 2994 µm</td></tr>
+      <tr><td>Flip-flops</td><td class="n">2,604</td><td class="n">2,376</td></tr>
+      <tr><td>Timing-repair buffers</td><td class="n">9,145</td><td class="n">8,586</td></tr>
+      <tr><td>Std-cell utilization</td><td class="n">50.2 %</td><td class="n">39.5 %</td></tr>
+      <tr><td>Routed wirelength</td><td class="n">2.36 m</td><td class="n">2.25 m</td></tr>
+      <tr><td>Detailed-routing DRC</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>Antenna violations (diodes inserted)</td><td class="n">0 (17)</td><td class="n">0 (16)</td></tr>
+      <tr><td>Power, tt 25 °C 3.3 V</td><td class="n">1.95 mW</td><td class="n">1.83 mW</td></tr>
+      <tr><td>Worst IR drop</td><td class="n">16 µV</td><td class="n">13 µV</td></tr>
+      <tr><td>KLayout DRC</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>Magic vs KLayout stream XOR</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><td>Magic DRC (not signoff)</td><td class="n">96,484</td><td class="n">9,627</td></tr>
+      <tr><td>Max slew / cap / fanout violations</td><td class="n">842 / 329 / 472</td><td class="n">732 / 304 / 436</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Timing (80 ns clock, 12.5 MHz)</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Corner</th><th class="n">Setup slack</th><th class="n">Hold slack</th></tr></thead>
+      <tbody>
+      <tr><td>tt 25 °C 3.3 V (nom)</td><td class="n">+44.93 ns</td><td class="n">−0.96 ns</td></tr>
+      <tr><td>ss 125 °C 3.0 V (nom)</td><td class="n">+10.86 ns</td><td class="n">−1.49 ns</td></tr>
+      <tr><td>ff −40 °C 3.6 V (nom)</td><td class="n">+56.92 ns</td><td class="n">−0.76 ns</td></tr>
+      <tr class="hl"><td>Worst of 9 (min/nom/max RC)</td><td class="n">+8.78 ns</td><td class="n">−1.61 ns</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note"><b>One hold violation, the same path at every corner:</b> input pad <code>bidir_PAD[19]</code> (lane pin L15) to flop <code>_20948_</code>. Flop-to-flop hold passes at every corner (worst +0.34 ns, ff). Not fixed yet: if the path is asynchronous it needs a false path, otherwise a hold buffer.</p>
+  </div>
+</div>
+
+<div class="grid2">
+  <figure>
+    <a href="img/status/chip_seam_zoom_v2.png" target="_blank"><img src="img/status/chip_seam_zoom_v2.png" alt="Zoom on the seam between the v2 crossbar band and the standard-cell core" loading="lazy"></a>
+    <figcaption><b>Band/core seam, west side (600 × 420 µm, at the band's bottom-left corner).</b> The crossbar rows end at the band's foot and the standard-cell rows begin. The M4 straps still meet the lane stripes (F11).</figcaption>
+  </figure>
+  <figure>
+    <a href="img/status/chip_core_zoom_v2.png" target="_blank"><img src="img/status/chip_core_zoom_v2.png" alt="Zoom on the routed standard-cell core, v2 run" loading="lazy"></a>
+    <figcaption><b>Standard-cell core (400 × 280 µm).</b> Same window as the v1 image below. The strip is smaller and holds slightly more logic, so it is denser: 50 % utilization against 39.5 %.</figcaption>
+  </figure>
+</div>
+<div class="grid2">
+  <figure>
+    <a href="img/status/xband_full.png" target="_blank"><img src="img/status/xband_full.png" alt="Full dut_band v2 crossbar render" loading="lazy"></a>
+    <figcaption><b>dut_band v2, 2916 × 3258.94 µm: foundry DRC 0, LVS match.</b> 12 lanes, each a gate-row × drain-column array of 207–224 rows and 15–39 columns. Column switch sets sit at the top of each lane, and the M4 power stripes are at v1's pitch and positions (F14).</figcaption>
+  </figure>
+  <figure>
+    <a href="img/status/xband_lane0_zoom.png" target="_blank"><img src="img/status/xband_lane0_zoom.png" alt="Close-up of lane 0's crossbar array and row drivers" loading="lazy"></a>
+    <figcaption><b>Lane 0 close-up (180 × 120 µm, metals).</b> DUT rows (W×L grid) cross the vertical column lines. On the right, each row's driver: AND(RA, RB) closes the TG from VG, otherwise the park TG holds the row off.</figcaption>
+  </figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="chip">FPGA die — the chip (v1)</h2>
+<p class="note">Run <code>RUN_2026-11-25_16-01-14</code>, real RTL, stage 64 (sealring) GDS. Full slot 1 × 1, <code>gf180mcu_fd_sc_mcu7t5v0</code> at 3.3 V (F6, F9). This run's chip LVS failed with 13 errors: the six analog pad nets never reached the band. The fix was to draw those routes (F13). The re-run with the same band, <code>RUN_2026-11-26_07-05-23</code>, matched in netgen and passed the wafer.space precheck. The numbers below are from 16-01-14.</p>
 <div class="grid2 wide-left">
   <figure>
     <a href="img/status/chip_full.png" target="_blank"><img src="img/status/chip_full.png" alt="Full-chip layout render of the FPGA die" loading="lazy"></a>
@@ -205,11 +392,11 @@ footer{margin-top:50px;border-top:1px solid var(--shade-2);padding-top:12px;font
     <figcaption><b>Standard-cell core (400 × 280 µm).</b> Routed logic in the middle of the core, with horizontal M1 rails and the vertical M4 power straps.</figcaption>
   </figure>
 </div>
-<p class="note"><b>About the 9,627 Magic DRC markers.</b> All of them are one pair of rules, PP.8a / NP.8a (minimum implant area), and all sit inside <code>dut_band</code>, spread evenly over its full height. The foundry KLayout deck, which is the signoff authority (<code>CLAUDE.md</code>), reports 0 on the same GDS. They still need a look before precheck, in case precheck runs Magic DRC (open items, below).</p>
+<p class="note"><b>About the 9,627 Magic DRC markers.</b> All of them are one pair of rules, PP.8a / NP.8a (minimum implant area), and all sit inside <code>dut_band</code>, spread evenly over its full height. The foundry KLayout deck, which is the signoff authority (<code>CLAUDE.md</code>), reports 0 on the same GDS. The wafer.space precheck runs Magic DRC only as a warning, and it passed both v1 and v3 (v3 has 77,748 markers of the same pair; <a href="#precheck">precheck</a>).</p>
 
 <!-- ============================================================ -->
 <h2 id="pads">FPGA die — pad ring and pinout</h2>
-<p class="note">This is the ring as placed in run 16-01-14, read from its routed DEF (pad cell positions), with each pad's function from <code>rtl/REGMAP.md</code> §1 and <code>fpga_defines.vh</code>. It is the standard wafer.space 1 × 1 ring (F1): <b>74 pads = 56 signal + 18 power</b>. The 56 signal pads are 40 bidir (<code>bi_24t</code>), 10 inputs (<code>in_c</code>/<code>in_s</code>: clk, rst_n, 8 inputs) and 6 analog (<code>asig_5p0</code>). The 18 power pads are 6 DVDD, 8 DVSS, 2 VDD and 2 VSS. Seen from above, north up. Hover a pad for details.</p>
+<p class="note">This is the ring as placed in the v3 run (16-16-09), read from its routed DEF. All 1,140 pad-ring components sit where they did in v1's run 16-01-14. The band outline is v3's: 2916 × 3258.94 µm, bottom at chip y 1381.06. Each pad's function comes from <code>rtl/REGMAP.md</code> §1 and <code>fpga_defines.vh</code>. It is the standard wafer.space 1 × 1 ring (F1): <b>74 pads = 56 signal + 18 power</b>. The 56 signal pads are 40 bidir (<code>bi_24t</code>), 10 inputs (<code>in_c</code>/<code>in_s</code>: clk, rst_n, 8 inputs) and 6 analog (<code>asig_5p0</code>). The 18 power pads are 6 DVDD, 8 DVSS, 2 VDD and 2 VSS. Seen from above, north up. Hover a pad for details.</p>
 <div class="panel">
   <div class="legend">
     <span><span class="psw" style="background:#3987e5"></span>Lane pin, DUT lane + RO bank (L0–L11)</span>
@@ -228,62 +415,75 @@ footer{margin-top:50px;border-top:1px solid var(--shade-2);padding-top:12px;font
   <div class="card" style="border-top-color:#d55181"><h3>Analog pads, and two things that differ from the plan</h3><ul>
     <li>FORCE and SENSE are the frame's two native analog pads, at the <b>west end of the north edge</b>. PLAN §3 says north-east.</li>
     <li>AVDD, VG, VD and VS (the swapped <code>inputs[8..11]</code>, F1) sit on the <b>lower half of the west edge</b>, 1.4–2.0 mm from the bottom. PLAN §3 and its floorplan sketch put them at the north-west.</li>
-    <li>The tester v2 analog routing (contacts → front end) must follow the positions shown here.</li></ul></div>
+    <li>On chip, the six routes are drawn M5 special wires (F13). FORCE and SENSE drop straight down. AVDD, VG, VD and VS cross the ring and climb four risers just inside the core. All six land on the band's top pins over lane 0.</li>
+    <li>The tester v2 analog routing (contacts → front end) must follow the positions shown here.</li>
+    <li>What if all pads sat on one edge? See the <a href="padring_study.html">one-sided pad ring study</a>.</li></ul></div>
 </div>
 <div class="padtables" id="padtables"></div>
 
 <!-- ============================================================ -->
-<h2 id="runs">Run history — 14 LibreLane chip runs, all on 2026-11-25</h2>
-<p class="note">How far each run got in the Chip flow, and what stopped it. The first ten used a stub core to get the padring and PDN right. The last four used the real RTL. The fix column shows what changed before the next run: a config diff of <code>resolved.json</code> where there is one, otherwise the RTL, script or band change. The lessons are written up as decisions (F9, F11, F12) or as <code>CLAUDE.md</code> gotchas.</p>
+<h2 id="runs">Run history — 25 LibreLane chip runs, 2026-11-25 to 11-27</h2>
+<p class="note">How far each run got in the Chip flow, and what stopped it. <b>11-25:</b> ten stub-core runs to get the padring and PDN right, then four with the real RTL (v1 band). <b>11-26 morning:</b> six more stub runs to rebuild the PDN around the drawn analog routes (F11 revised, F13), then the v1 chip again. <b>Since then:</b> the crossbar band, v2 (F14, F15), one void run (F17), and v3 (F16), the submission candidate. The fix column shows what changed before the next run: a config diff of <code>resolved.json</code> where there is one, otherwise the RTL, script or band change. The lessons are written up as decisions (F9–F17) or as <code>CLAUDE.md</code> gotchas. Times are UTC.</p>
 <div class="panel">
   <div class="legend">
-    <span><span class="sw" style="background:var(--fail)"></span>✕ stopped by an error</span>
-    <span><span class="sw" style="background:var(--ok)"></span>✓ reached its target step</span>
-    <span><span class="sw" style="background:var(--run)"></span>⟳ still running</span>
+    <span><span class="sw" style="background:var(--fail)"></span>✕ stopped by an error, or ended with signoff errors</span>
+    <span><span class="sw" style="background:var(--todo)"></span>■ stopped with no error (log ends mid-step)</span>
+    <span><span class="sw" style="background:var(--ok)"></span>✓ reached its target step clean</span>
   </div>
   <div id="runchart"><div id="tip" hidden></div></div>
 </div>
 
 <h3>Run log</h3>
 <div class="tablewrap"><table>
-<thead><tr><th>Run (UTC)</th><th>Core</th><th class="n">Steps</th><th>Stopped at</th><th>Cause</th><th>Fix</th></tr></thead>
+<thead><tr><th>Run (UTC)</th><th style="white-space:nowrap">Core / band</th><th class="n">Steps</th><th>Stopped at</th><th>Cause</th><th>Fix</th></tr></thead>
 <tbody id="runtable"></tbody>
 </table></div>
 
 <!-- ============================================================ -->
-<h2 id="band">dut_band — the analog hard macro</h2>
-<p class="note">Generated by <code>dies/fpga/gen/band.py</code> from signed-off <code>charzlib</code> cells and checked as one macro with the foundry decks before it goes into the chip (F7). 12 lanes × 2 columns × 32 rows; row 0 of each column is an empty site.</p>
+<h2 id="band">dut_band — the analog hard macro (v3)</h2>
+<p class="note">Generated by <code>dies/fpga/gen/build_xband.py</code> from signed-off <code>charzlib</code> cells, and checked as one macro with the foundry decks before it goes into the chip (F7). v3 (F16) keeps v2's crossbar lanes (F14, F15) and turns lanes 6 and 11 into v1-style switched-site lanes behind the same pins. <b>2916 × 3258.94 µm, 52,784 DUTs, 806 distinct geometries.</b> Full results: <code>dies/fpga/gen/xband_results.md</code>.</p>
+<div class="grid2 wide-left">
+  <figure>
+    <a href="img/status/xband_v3_full.png" target="_blank"><img src="img/status/xband_v3_full.png" alt="Full dut_band v3 render: ten crossbar lanes and two switched-site lanes" loading="lazy"></a>
+    <figcaption><b>dut_band v3, 2916 × 3258.94 µm: foundry DRC 0, LVS match.</b> The copy the v3 chip used (<code>band_snap/20261127_101532</code>). The ten crossbar lanes are gate-row × drain-column arrays under their column switch sets. Lane 6 (just right of centre) and lane 11 (east edge) are columns of discrete sites, 34 rows each.</figcaption>
+  </figure>
+  <div>
+    <div class="tablewrap"><table>
+    <thead><tr><th class="n">Lane</th><th>Kind</th><th>Contents</th><th class="n">Rows × cols</th><th class="n">DUTs</th></tr></thead>
+    <tbody>
+    <tr><td class="n">0</td><td style="white-space:nowrap">n xbar</td><td><code>nfet_03v3</code> W × L grid</td><td class="n">215 × 28</td><td class="n">5,805</td></tr>
+    <tr><td class="n">1</td><td style="white-space:nowrap">n xbar</td><td><code>nfet_03v3</code> Pelgrom (6 geometries)</td><td class="n">208 × 39</td><td class="n">7,904</td></tr>
+    <tr><td class="n">2</td><td style="white-space:nowrap">n xbar</td><td><code>nfet_03v3</code> LOD (S/D +0.5…4 µm) + part of a second grid</td><td class="n">224 × 16</td><td class="n">3,584</td></tr>
+    <tr><td class="n">3</td><td style="white-space:nowrap">n xbar</td><td><code>nfet_06v0</code> W × L grid</td><td class="n">221 × 20</td><td class="n">4,199</td></tr>
+    <tr><td class="n">4</td><td style="white-space:nowrap">n xbar</td><td><code>nfet_06v0</code> Pelgrom + LOD</td><td class="n">218 × 26</td><td class="n">5,450</td></tr>
+    <tr><td class="n">5</td><td style="white-space:nowrap">n xbar</td><td><code>nfet_03v3</code> dense min geometry + Pelgrom</td><td class="n">207 × 35</td><td class="n">7,038</td></tr>
+    <tr class="hl"><td class="n">6</td><td style="white-space:nowrap">n sites</td><td>33 geometries × 2: 03v3 W/L sweeps, Pelgrom geometries, 2/5 fingers, LOD 4 µm; 06v0 W/L</td><td class="n">34 × 2</td><td class="n">66</td></tr>
+    <tr><td class="n">7</td><td style="white-space:nowrap">p xbar</td><td><code>pfet_03v3</code> W × L grid</td><td class="n">220 × 23</td><td class="n">4,840</td></tr>
+    <tr><td class="n">8</td><td style="white-space:nowrap">p xbar</td><td><code>pfet_03v3</code> Pelgrom + LOD</td><td class="n">215 × 30</td><td class="n">6,235</td></tr>
+    <tr><td class="n">9</td><td style="white-space:nowrap">p xbar</td><td><code>pfet_06v0</code> W × L grid</td><td class="n">224 × 15</td><td class="n">3,360</td></tr>
+    <tr><td class="n">10</td><td style="white-space:nowrap">p xbar</td><td><code>pfet_06v0</code> Pelgrom + LOD</td><td class="n">223 × 20</td><td class="n">4,237</td></tr>
+    <tr class="hl"><td class="n">11</td><td style="white-space:nowrap">p sites</td><td>as lane 6, p devices</td><td class="n">34 × 2</td><td class="n">66</td></tr>
+    </tbody></table></div>
+    <p class="note">Every crossbar lane has one empty column (switches and line only) as its leakage standard. Row 0 of every site column is an empty site (the switch floor). A crossbar column holds up to 223 off DUTs. Its background is measured with every row off and subtracted. Site lanes have no such background: they give Kelvin sense at the DUT and a ~0.1 pA switch floor.</p>
+  </div>
+</div>
+<div class="cards">
+  <div class="card"><h3>Signoff</h3><div class="big">DRC 0 · LVS match</div><ul><li>DRC: variant D, deep, all decks but density, 3015 s</li><li>LVS: 1527 s</li><li>636 bottom pins + 8 top globals, the same as v2</li><li>Per-DUT manifest (52,784 rows, with x/y) next to the GDS</li></ul></div>
+  <div class="card" style="border-top-color:var(--fail)"><h3>Fixed on the way</h3><ul><li><b>LOD devices were never drawn</b> in v1 or v2: <code>Mosfet</code>'s default name had no <code>sd_extra</code>, so every S/D-extended device reused the plain device's cell. LVS can't see this (W and L are equal). Fixed in v3, where the real LOD columns cost 3,795 DUTs (F16).</li><li><b>1,723 × ANT.16_i</b> on 2.6 mm predecode lines: 0.6 × 7.0 µm antenna ties (F14).</li><li><b>1,979 Magic illegal overlaps</b>: M5 OBS corridors for the analog routes (F13).</li></ul></div>
+  <div class="card" style="border-top-color:var(--n-500)"><h3>Band history</h3><ul><li><b>v1</b> (<code>band.py</code>): 768 sites, 744 DUTs, 2916 × 2994 µm. Kept as the fallback (<code>DUT_BAND_V1</code>).</li><li><b>v2</b>: all crossbar, 66,711 DUTs (F14, F15). Views kept in <code>build/fpga/xband_v2/</code>.</li><li><b>v3</b>: hybrid, 52,784 DUTs (132 precise), 806 geometries (v2: 801).</li></ul></div>
+</div>
+
+<h3>v1 band (fallback)</h3>
+<p class="note">12 lanes × 2 columns × 32 site rows, with row 0 of each column an empty site. Foundry DRC 0 in 166 s, LVS match in 46 s. On the way it fixed 2,736 × ANT.16_ii (2.9 mm M4 lines on 6 V gates) with unmarked N+ ties and a P+ tap strip (F10). It also added the missing PR boundary that stopped Magic.StreamOut in run 16-01-14. v3's lanes 6 and 11 reuse its site cell.</p>
 <div class="grid2">
   <figure>
-    <a href="img/status/band_full.png" target="_blank"><img src="img/status/band_full.png" alt="Full dut_band render" loading="lazy"></a>
-    <figcaption><b>dut_band, 2916 × 2994 µm.</b> Analog buses (FORCE, SENSE, VG, VD, VS, AVDD) along the top, then 12 lanes. Per lane: one VDD and one VSS M4 stripe at full height (F11), lane cells, and 64 sites.</figcaption>
+    <a href="img/status/band_full.png" target="_blank"><img src="img/status/band_full.png" alt="Full dut_band v1 render" loading="lazy"></a>
+    <figcaption><b>dut_band v1, 2916 × 2994 µm.</b> Analog buses (FORCE, SENSE, VG, VD, VS, AVDD) along the top, then 12 lanes. Per lane: one VDD and one VSS M4 stripe at full height (F11), lane cells, and 64 sites.</figcaption>
   </figure>
   <figure>
     <a href="img/status/band_r4_l2.png" target="_blank"><img src="img/status/band_r4_l2.png" alt="Quick-check band: 2 lanes by 4 rows, full layer set" loading="lazy"></a>
     <figcaption><b>Quick-check build, 2 lanes × 4 rows (487 × 475 µm).</b> Lane cells at the head: force and sense T-switches, the precharge TG and the comparator. Below them, two columns of sites with the select logic and park TGs. One n lane, one p lane.</figcaption>
   </figure>
-</div>
-<div class="grid2">
-<div class="tablewrap"><table>
-<thead><tr><th class="n">Lane</th><th>Type</th><th>Contents (62 DUTs + 2 empty each)</th></tr></thead>
-<tbody>
-<tr><td class="n">0</td><td>n</td><td><code>nfet_03v3</code> W × L grid, copy 1</td></tr>
-<tr><td class="n">1</td><td>n</td><td><code>nfet_03v3</code> W × L grid, copy 2 (L order reversed)</td></tr>
-<tr><td class="n">2</td><td>n</td><td><code>nfet_03v3</code> Pelgrom pairs: 1/0.28 vs 4/1, 31 + 31</td></tr>
-<tr><td class="n">3</td><td>n</td><td><code>nfet_06v0</code> W × L grid</td></tr>
-<tr><td class="n">4</td><td>n</td><td><code>nfet_06v0</code> Pelgrom pairs: 1/0.7 vs 4/2</td></tr>
-<tr><td class="n">5</td><td>n</td><td><code>nfet_03v3</code> Pelgrom pairs: 0.5/0.5 vs 10/10</td></tr>
-<tr><td class="n">6</td><td>n</td><td><code>nfet_03v3</code> LOD / finger study (S/D extension 0–4 µm, nf 1/2/5)</td></tr>
-<tr><td class="n">7</td><td>p</td><td><code>pfet_03v3</code> W × L grid, copy 1</td></tr>
-<tr><td class="n">8</td><td>p</td><td><code>pfet_03v3</code> W × L grid, copy 2</td></tr>
-<tr><td class="n">9</td><td>p</td><td><code>pfet_03v3</code> Pelgrom pairs: 1/0.28 vs 4/1</td></tr>
-<tr><td class="n">10</td><td>p</td><td><code>pfet_06v0</code> W × L grid</td></tr>
-<tr><td class="n">11</td><td>p</td><td><code>pfet_06v0</code> Pelgrom pairs: 1/0.55 vs 4/2</td></tr>
-</tbody></table></div>
-<div class="cards">
-  <div class="card"><h3>Signoff</h3><div class="big">DRC 0 · LVS match</div><ul><li>DRC: deep mode, all decks but density, 166 s</li><li>LVS: 46 s</li><li>Per-site manifest (768 rows) written next to the GDS</li></ul></div>
-  <div class="card" style="border-top-color:var(--fail)"><h3>Fixed on the way</h3><ul><li><b>2,736 × ANT.16_ii</b> on the first full band: 2.9 mm M4 lines on 6 V gates. Fixed with unmarked N+ ties and a P+ tap strip (F10).</li><li><b>No PR boundary</b> in the GDS stopped Magic.StreamOut in run 16-01-14. Added <code>PR_bndry</code>; re-signed off at 12:22.</li></ul></div>
-</div>
 </div>
 
 <!-- ============================================================ -->
@@ -341,73 +541,99 @@ footer{margin-top:50px;border-top:1px solid var(--shade-2);padding-top:12px;font
 <!-- ============================================================ -->
 <h2 id="next">Open items</h2>
 <ol class="todo">
-  <li><span class="st run">FPGA</span> Let Magic SPICE extraction finish (run 16-01-14, step 73), then run chip LVS with <code>dut_band</code> as a black box (F7). Final views go to <code>build/fpga/asic/final</code>. The copy there now is from an earlier stub run.</li>
-  <li><span class="st run">FPGA</span> Max slew / cap / fanout: 732 / 304 / 436 violations. Most slew violations are at ss 125 °C. Find out which nets they are (the async pad wires are false paths, F12), then either repair them or log why they are waived.</li>
-  <li><span class="st run">FPGA</span> 9,627 Magic implant-area markers (PP.8a / NP.8a) inside <code>dut_band</code>, with foundry KLayout = 0. Confirm they are a Magic artefact, and check whether the wafer.space precheck runs Magic DRC.</li>
-  <li><span class="st run">FPGA</span> Update the docs to match the built pad ring. PLAN §3 puts FORCE/SENSE at the north-east and AVDD/VG/VD/VS at the north-west; the chip has them at the north-west end and on the lower west edge (see <a href="#pads">Pad ring</a>). <code>rtl/REGMAP.md</code> lists <code>N_DUT_LANES</code> = 14, while <code>fpga_defines.vh</code> and the band use 12.</li>
-  <li><span class="st run">FPGA</span> Run precheck and assemble the submission. The run closes about 2026-12-09.</li>
+  <li><span class="st run">FPGA</span> <b>Submit the v3 chip.</b> The GDS that passed precheck is run 16-16-09's final GDS (copied to <code>build/fpga/precheck_v3/chip_top.gds</code>). Assemble the wafer.space submission from it; the run closes about 2026-12-09. The precheck put the placeholder ID <code>FFFFFFFF</code> into its output copy, so check how the real ID gets set.</li>
+  <li><span class="st run">FPGA</span> Max slew / cap / fanout: the v3 metrics list 939 / 333 / 477 (v1: 732 / 304 / 436), yet the flow's own signoff checkers report none. Work out which one is right. Find out which nets they are (the async pad wires are false paths, F12), then either repair them or log why they are waived.</li>
+  <li><span class="st todo">FPGA</span> 77,748 Magic implant-area markers (PP.8a / NP.8a), all inside <code>dut_band</code>, with foundry KLayout = 0. They do not block submission (the precheck only warns on Magic DRC). Confirming that they are a Magic artefact is optional.</li>
+  <li><span class="st run">FPGA</span> Update PLAN §3 to the built pad ring. It still puts FORCE/SENSE at the north-east and AVDD/VG/VD/VS at the north-west, with AVDD at 4.5 V. The chip has them at the north-west end and on the lower west edge, with AVDD ≤ 3.3 V (F2; see <a href="#pads">Pad ring</a>). <code>rtl/REGMAP.md</code> now matches (<code>N_DUT_LANES</code> = 12).</li>
   <li><span class="st todo">matrix</span> Column (16 sites + column T-switches + switched S sense), then the row/column decoder and scan chain (Verilog → LibreLane). Then regions B, C, D, the padframe and the floorplan.</li>
   <li><span class="st todo">system</span> Tester v2, gateware, and the twin/API/agent software (FPGA plan §6–8) are all outside this repo's build so far.</li>
 </ol>
 
 <footer>
-Renders: <code>tools/render_docs.py --run dies/fpga/asic/runs/RUN_…</code> in the <code>charz-eda</code> container (see the docstring for the mounts) writes <code>docs/img/status/*.png</code>. Run data comes from <code>dies/fpga/asic/runs/*/</code> (step dirs, <code>error.log</code>, <code>state_out.json</code> metrics). Signoff counts come from <code>build/reg_*.log</code>, <code>build/fpga/band/signoff.json</code> and <code>build/fpga_tb/run_all.log</code>. Decisions D1–D21 are in <code>dies/matrix/PLAN.md</code> §10, and F1–F12 in <code>dies/fpga/PLAN.md</code> §11.
+Renders: <code>tools/render_docs.py --run dies/fpga/asic/runs/RUN_…</code> in the <code>charz-eda</code> container (see the docstring for the mounts) writes <code>docs/img/status/*.png</code>. Run data comes from <code>dies/fpga/asic/runs/*/</code> (step dirs, <code>error.log</code>, <code>final/metrics.json</code>). Signoff counts come from <code>build/reg_*.log</code>, <code>build/fpga/asic/band_snap/20261127_101532/signoff.json</code> (the v3 band the chip used), <code>build/fpga_tb_run.log</code> and <code>build/fpga/precheck_v3/precheck.log</code>. Decisions D1–D21 are in <code>dies/matrix/PLAN.md</code> §10, and F1–F17 in <code>dies/fpga/PLAN.md</code> §11.
 </footer>
 </div>
 
 <script>
 // One row per LibreLane run. steps = numbered step dirs written; status: fail | ok | run
 const RUNS = [
-  {id:"08-40-14", core:"stub", steps:16, status:"fail", at:"Odb.SetPowerConnections", min:1,
+  {d:"11-25", id:"08-40-14", core:"stub", steps:16, status:"fail", at:"Odb.SetPowerConnections", min:1,
    cause:"add_global_connections: no connection for rst_n_pad/DVDD. The stub left rst_n unused, so synthesis removed its pad's core signal.",
    fix:"None; retried unchanged."},
-  {id:"08-41-58", core:"stub", steps:16, status:"fail", at:"Odb.SetPowerConnections", min:1,
+  {d:"11-25", id:"08-41-58", core:"stub", steps:16, status:"fail", at:"Odb.SetPowerConnections", min:1,
    cause:"Same as the run before.", fix:"Changed outside the run config (stub core). The next run got past this step. Lesson recorded in CLAUDE.md."},
-  {id:"08-49-37", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:2,
+  {d:"11-25", id:"08-49-37", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:2,
    cause:"PDN-0006: VDD on Metal4 blocked by obstructions on Metal5 over u_band.", fix:"Changed outside the run config (band views / PDN script). The next run reached step 24."},
-  {id:"08-52-01", core:"stub", steps:24, status:"fail", at:"OpenROAD.GeneratePDN", min:4,
+  {d:"11-25", id:"08-52-01", core:"stub", steps:24, status:"fail", at:"OpenROAD.GeneratePDN", min:4,
    cause:"PDN-0233 / PDN-0179: failed to generate the full grid; unable to repair channels.", fix:"Band moved down 25 µm (y 1670.66 → 1645.66)."},
-  {id:"08-57-21", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
+  {d:"11-25", id:"08-57-21", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
    cause:"PSM-0069: VDD and VSS connectivity check failed.", fix:"PDN_VOFFSET 66.92 → 68.02 µm."},
-  {id:"09-01-56", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
+  {d:"11-25", id:"09-01-56", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
    cause:"PSM-0069: VDD/VSS connectivity.", fix:"Changed outside the run config (PDN script / band)."},
-  {id:"09-05-58", core:"stub", steps:24, status:"fail", at:"OpenROAD.GeneratePDN", min:23,
+  {d:"11-25", id:"09-05-58", core:"stub", steps:24, status:"fail", at:"OpenROAD.GeneratePDN", min:23,
    cause:"PSM-0069: VDD/VSS connectivity. Macro-grid straps that land on the band's same-layer pins are dropped as floating (PDN-0200, F11).", fix:"PDN_SKIPTRIM → true."},
-  {id:"09-39-22", core:"stub", steps:25, status:"fail", at:"OpenROAD.GeneratePDN", min:25,
+  {d:"11-25", id:"09-39-22", core:"stub", steps:25, status:"fail", at:"OpenROAD.GeneratePDN", min:25,
    cause:"PSM-0069: VDD/VSS connectivity.", fix:"Changed outside the run config."},
-  {id:"10-14-02", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
+  {d:"11-25", id:"10-14-02", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:1,
    cause:"PSM-0069: VDD/VSS connectivity.", fix:"Macro PDN halo 10 → 0 and PDN_SKIPTRIM → false: the core straps now run into the band's stripes (F11)."},
-  {id:"10-17-21", core:"stub", steps:22, status:"ok", at:"OpenROAD.GeneratePDN (target)", min:1,
+  {d:"11-25", id:"10-17-21", core:"stub", steps:22, status:"ok", at:"OpenROAD.GeneratePDN (target)", min:1,
    cause:"PDN connectivity check passes. Core M4 straps at the lane pitch and phase, halo 0, no macro grid (F11).", fix:"Switched from the stub to the real RTL."},
-  {id:"10-20-23", core:"real", steps:31, status:"fail", at:"OpenROAD.RepairDesignPostGPL", min:65,
+  {d:"11-25", id:"10-20-23", core:"v1 band", steps:31, status:"fail", at:"OpenROAD.RepairDesignPostGPL", min:65,
    cause:"RSZ-3006: a ring oscillator's ro_en reached only dont_touch stage pins.", fix:"RSZ_DONT_TOUCH_RX += ro_en; each ring buffers its own enable in a kept buf_4 (F12)."},
-  {id:"11-36-39", core:"real", steps:36, status:"fail", at:"OpenROAD.ResizerTimingPostCTS", min:103,
+  {d:"11-25", id:"11-36-39", core:"v1 band", steps:36, status:"fail", at:"OpenROAD.ResizerTimingPostCTS", min:103,
    cause:"Raw clk through the lane-pin mux made the 3 mm wires to the north pads into clock network: 14–17 ns slew, then ODB-0445 undoing the CTS NDR.", fix:"F12: flop-made clk/2, false paths to the async pads, CTS NDR half → none. F9: 3.3 V liberty corners, clock 40 → 80 ns."},
-  {id:"13-33-59", core:"real", steps:49, status:"fail", at:"Checker.DisconnectedPins", min:135,
+  {d:"11-25", id:"13-33-59", core:"v1 band", steps:49, status:"fail", at:"Checker.DisconnectedPins", min:135,
    cause:"576 critical disconnected pins: RO load inverters with no connected output.", fix:"fc_ro_ring.sv: each load inverter now drives a named (* keep *) output net. Run config unchanged."},
-  {id:"16-01-14", core:"real", steps:73, status:"run", at:"Magic.SpiceExtraction (running)", min:null,
-   cause:"First pass stopped at Magic.StreamOut (step 57): dut_band's GDS had no PR boundary. Resumed from that step at 18:22 UTC. Since then: KLayout DRC 0, density 0, antenna 0, XOR 0.", fix:"PR_bndry added to band.py; band re-signed off. Extraction running."},
+  {d:"11-25", id:"16-01-14", core:"v1 band", steps:81, status:"fail", at:"Netgen LVS: 13 errors (flow end)", min:461,
+   cause:"First pass stopped at Magic.StreamOut (step 57): dut_band's GDS had no PR boundary (PR_bndry added, band re-signed off); resumed from that step at 18:22 UTC. Then KLayout DRC 0, density 0, antenna 0, XOR 0, but LVS 13 errors: the six analog pad nets never reached the band. asig_5p0 pad nets are special, so the router skips them. The time includes the pause.",
+   fix:"F13: draw the six analog routes as M5 special wires (asic/pdn/analog_routes.tcl). The PDN had to be rebuilt around them (next seven runs, stub core)."},
+  {d:"11-26", id:"05-42-48", core:"stub", steps:25, status:"fail", at:"OpenROAD.GeneratePDN", min:53,
+   cause:"PSM-0069: VDD connectivity check failed. First run with the drawn analog routes.", fix:"Changed outside the run config (PDN script / analog routes)."},
+  {d:"11-26", id:"06-47-48", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:2,
+   cause:"PDN-0179: unable to repair the Metal4 VDD channel between the band's top edge (y 4640.56) and the core ring.", fix:"PDN_SKIPTRIM → true."},
+  {d:"11-26", id:"06-50-39", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:2,
+   cause:"PDN-0232/0233: the macro grid on u_band has no shapes; with PDN_SKIPTRIM an empty macro grid is fatal.", fix:"Changed outside the run config (PDN script)."},
+  {d:"11-26", id:"06-54-08", core:"stub", steps:22, status:"fail", at:"OpenROAD.GeneratePDN", min:3,
+   cause:"PSM-0069: VDD and VSS connectivity.", fix:"Changed outside the run config (PDN script)."},
+  {d:"11-26", id:"06-58-51", core:"stub", steps:22, status:"stop", at:"OpenROAD.GeneratePDN (stopped)", min:2,
+   cause:"No error: pdngen removed strap stubs as floating (PDN-0200) and the log ends there, inside the step.", fix:"Changed outside the run config (PDN script)."},
+  {d:"11-26", id:"07-01-03", core:"stub", steps:22, status:"ok", at:"OpenROAD.GeneratePDN (target)", min:4,
+   cause:"PDN passes. Core M4 straps run untrimmed to 0.56 µm from the band, and analog_routes.tcl extends each one into its lane stripe after pdngen: 48 joins (F11 revised). No macro grid.", fix:"Back to the real RTL."},
+  {d:"11-26", id:"07-05-23", core:"v1 band", steps:80, status:"fail", at:"Magic illegal overlap: 1,979 (flow end)", min:533,
+   cause:"Netgen LVS: circuits match uniquely, and all six analog pads include their band pin. KLayout DRC 0, antenna 0, routing DRC 0. 1,979 Magic illegal overlaps: the band LEF's M5 OBS covered the routes landing on it. Its GDS later passed the wafer.space precheck (12 h 27 min).",
+   fix:"band.py M5_FREE_*: the LEF leaves two M5 corridors out of OBS (F13), GDS unchanged. The band then became the v2 crossbar (F14)."},
+  {d:"11-26", id:"16-21-41", core:"v2 band", steps:25, status:"stop", at:"OpenROAD.GlobalPlacementSkipIO (stopped)", min:74,
+   cause:"No error: the log ends in global placement. First run with the crossbar band (F14, 61,960 DUTs).", fix:"F15: the band grows 20 rows into the digital strip (66,711 DUTs), PL_TARGET_DENSITY_PCT 45 → 60."},
+  {d:"11-26", id:"17-34-56", core:"v2 band", steps:80, status:"fail", at:"Checker.HoldViolations (step 77)", min:612,
+   cause:"Geometry signed off: netgen LVS match, KLayout DRC 0, antenna 0, Magic illegal overlaps 0, check_m5_band.py 6/6, setup +8.78 ns. Hold failed on one path per corner, bidir_PAD[19] → u_bidir_sync.s1[19] (−1.61 ns worst). No hold repair runs after global routing.",
+   fix:"F17: every pad input is a false path in the SDC (each one reaches the core only through an fc_sync2 synchronizer)."},
+  {d:"11-27", id:"03-58-13", core:"v2 band", steps:80, status:"fail", at:"Void: KLayout DRC 3, LVS 60 (flow end)", min:735,
+   cause:"Void. F16 rebuilt build/fpga/xband in place 1 h 50 min into the run, so it routed on v2's LEF and streamed out v3's GDS: 59 band select pins open, M4.2a at a moved pin. Timing was clean (hold +0.36 ns, setup +8.75 ns).",
+   fix:"harden.sh now runs the flow on a frozen copy of the band (band_snap/<time>/). Band → v3 (F16)."},
+  {d:"11-27", id:"16-16-09", core:"v3 band", steps:80, status:"ok", at:"Flow complete, signoff clean", min:686, hl:true,
+   cause:"Netgen LVS match, KLayout DRC 0, antenna 0, Magic illegal overlaps 0, routing DRC 0, check_m5_band.py 6/6. Setup +2.39 ns, hold +0.35 ns. wafer.space precheck on its GDS: all pass (2026-11-28, 7 h 41 min).",
+   fix:"None: this is the submission candidate."},
 ];
-const MILESTONES = [[16,"power conn."],[22,"PDN"],[27,"global place"],[34,"CTS"],[44,"detailed route"],[57,"stream out"],[70,"KLayout DRC"]];
-const COL = {fail:"var(--fail)", ok:"var(--ok)", run:"var(--run)"};
-const ICON = {fail:"✕", ok:"✓", run:"⟳"};
+const MILESTONES = [[16,"power conn."],[22,"PDN"],[27,"global place"],[34,"CTS"],[44,"detailed route"],[57,"stream out"],[69,"KLayout DRC"],[74,"LVS"]];
+const COL = {fail:"var(--fail)", ok:"var(--ok)", run:"var(--run)", stop:"var(--todo)"};
+const ICON = {fail:"✕", ok:"✓", run:"⟳", stop:"■"};
 
 (function chart(){
   const host = document.getElementById("runchart"), tip = document.getElementById("tip");
-  const W = 1000, L = 120, R = 250, top = 48, rowH = 26, barH = 14, maxS = 80;
+  const W = 1000, L = 175, R = 250, top = 64, rowH = 26, barH = 14, maxS = 82;
   const H = top + RUNS.length*rowH + 8;
   const x = s => L + (W-L-R) * s / maxS;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Steps reached per LibreLane run">`;
   MILESTONES.forEach(([st, name], k) => {
-    const ty = k % 2 ? top-12 : top-28;
+    const ty = top - 12 - 16 * (k % 3);   // three label tiers: milestones sit 5-13 steps apart
     s += `<line x1="${x(st)}" x2="${x(st)}" y1="${ty+4}" y2="${H-4}" stroke="#303030" stroke-dasharray="2 3"/>`;
     s += `<text x="${x(st)}" y="${ty}" fill="#6b6b6b" font-size="11" text-anchor="middle">${st} · ${name}</text>`;
   });
   s += `<line x1="${L}" x2="${L}" y1="${top-6}" y2="${H-4}" stroke="#484848"/>`;
   RUNS.forEach((r, i) => {
     const y = top + i*rowH;
-    s += `<text x="${L-10}" y="${y+barH/2+4}" fill="#d4d4d4" font-size="12" text-anchor="end" font-family="Consolas,monospace">${r.id}</text>`;
-    s += `<text x="${L-78}" y="${y+barH/2+4}" fill="${r.core==="stub"?"#6b6b6b":"#42ae9a"}" font-size="10.5" text-anchor="end">${r.core}</text>`;
+    s += `<text x="${L-10}" y="${y+barH/2+4}" fill="#d4d4d4" font-size="12" text-anchor="end" font-family="Consolas,monospace">${r.d} ${r.id}</text>`;
+    s += `<text x="${L-118}" y="${y+barH/2+4}" fill="${r.core==="stub"?"#6b6b6b":"#42ae9a"}" font-size="10.5" text-anchor="end">${r.core}</text>`;
     s += `<rect x="${L}" y="${y}" width="${x(r.steps)-L}" height="${barH}" rx="3" fill="${COL[r.status]}"/>`;
     s += `<text x="${x(r.steps)+6}" y="${y+barH/2+4}" fill="#d4d4d4" font-size="11.5">${ICON[r.status]} ${r.at}</text>`;
     s += `<rect class="hit" data-i="${i}" x="0" y="${y-5}" width="${W}" height="${rowH}" fill="transparent"/>`;
@@ -417,7 +643,7 @@ const ICON = {fail:"✕", ok:"✓", run:"⟳"};
   host.querySelectorAll(".hit").forEach(el => {
     el.addEventListener("mousemove", e => {
       const r = RUNS[+el.dataset.i], b = host.getBoundingClientRect();
-      tip.innerHTML = `<b>RUN_2026-11-25_${r.id}</b> · ${r.core} core<br>${r.steps} steps · ${r.min==null?"running":r.min+" min"}<br><b>${ICON[r.status]} ${r.at}</b><br>${r.cause}`;
+      tip.innerHTML = `<b>RUN_2026-${r.d}_${r.id}</b> · ${r.core==="stub"?"stub core":"real core, "+r.core}<br>${r.steps} steps · ${r.min==null?"running":r.min+" min"}<br><b>${ICON[r.status]} ${r.at}</b><br>${r.cause}`;
       tip.hidden = false;
       let left = e.clientX - b.left + 14; if (left > b.width - 350) left = e.clientX - b.left - 354;
       tip.style.left = Math.max(0,left) + "px"; tip.style.top = (e.clientY - b.top + 12) + "px";
@@ -426,11 +652,11 @@ const ICON = {fail:"✕", ok:"✓", run:"⟳"};
     el.addEventListener("mouseleave", () => { tip.hidden = true; el.setAttribute("fill","transparent"); });
   });
   const tb = document.getElementById("runtable");
-  tb.innerHTML = RUNS.map(r => `<tr${r.status==="run"?' class="hl"':""}><td class="mono">${r.id}</td><td>${r.core}</td><td class="n">${r.steps}</td>` +
+  tb.innerHTML = RUNS.map(r => `<tr${r.hl||r.status==="run"?' class="hl"':""}><td class="mono">${r.d} ${r.id}</td><td>${r.core}</td><td class="n">${r.steps}</td>` +
     `<td><span class="st ${r.status}">${ICON[r.status]}</span> ${r.at}</td><td>${r.cause}</td><td>${r.fix}</td></tr>`).join("");
 })();
 
-// ---- pad ring (data from run 16-01-14 routed DEF; centres in die µm) ----
+// ---- pad ring (data from run 16-01-14 routed DEF, identical in v3 run 16-16-09; centres in die µm) ----
 const PADS = [
   {"e": "S", "pad": "clk_pad", "cell": "in_s", "sig": "clk", "cat": "ctl", "desc": "Reference clock from the tester (12 MHz nominal); times SPI, lane engines, prescalers", "x": 526.0, "y": 201.0, "i": 1},
   {"e": "S", "pad": "rst_n_pad", "cell": "in_c", "sig": "rst_n", "cat": "ctl", "desc": "Reset, active low (async assert, synchronous release)", "x": 706.0, "y": 201.0, "i": 2},
@@ -525,13 +751,15 @@ const PADS = [
     g += `<rect x="${X(x0)}" y="${Y(y0+350)}" width="${350*s}" height="${350*s}" fill="#1a1a1a" stroke="#303030"/>`;
   // core, band, std-cell area
   g += `<rect x="${X(442)}" y="${Y(4680)}" width="${3048*s}" height="${4238*s}" fill="none" stroke="#42ae9a" stroke-dasharray="4 4"/>`;
-  g += `<rect x="${X(507.92)}" y="${Y(1645.66+2994.34)}" width="${2916*s}" height="${2994.34*s}" fill="rgba(217,58,167,.10)" stroke="#d93aa7" stroke-opacity=".6"/>`;
-  for (let k=0;k<12;k++){ const lx = 507.92 + 2916*(k+0.5)/12;
-    g += `<line x1="${X(lx)}" x2="${X(lx)}" y1="${Y(4560)}" y2="${Y(1700)}" stroke="#d93aa7" stroke-opacity=".25" stroke-width="10"/>`; }
-  g += `<text x="${X(1966)}" y="${Y(3200)}" fill="#fef0fa" font-size="15" font-weight="600" text-anchor="middle">dut_band</text>`;
-  g += `<text x="${X(1966)}" y="${Y(3200)+18}" fill="#d4d4d4" font-size="12" text-anchor="middle">12 DUT lanes · 768 sites · 2916 × 2994 µm</text>`;
-  g += `<text x="${X(1966)}" y="${Y(1050)}" fill="#d4d4d4" font-size="13" text-anchor="middle">standard-cell core</text>`;
-  g += `<text x="${X(1966)}" y="${Y(1050)+17}" fill="#42ae9a" font-size="11.5" text-anchor="middle">SPI regs · 12 lane engines · 32 RO banks · lane-pin muxes</text>`;
+  // v3 band (F15/F16): 2916 x 3258.94 um, bottom at y 1381.06, top at 4640; lanes 6 and 11 are site lanes
+  g += `<rect x="${X(507.92)}" y="${Y(1381.06+3258.94)}" width="${2916*s}" height="${3258.94*s}" fill="rgba(217,58,167,.10)" stroke="#d93aa7" stroke-opacity=".6"/>`;
+  for (let k=0;k<12;k++){ const lx = 507.92 + 2916*(k+0.5)/12, site = k===6 || k===11;
+    g += `<line x1="${X(lx)}" x2="${X(lx)}" y1="${Y(4560)}" y2="${Y(1440)}" stroke="#d93aa7" stroke-opacity="${site?".6":".25"}" stroke-width="10"${site?' stroke-dasharray="3 3"':""}/>`; }
+  g += `<text x="${X(1966)}" y="${Y(3200)}" fill="#fef0fa" font-size="15" font-weight="600" text-anchor="middle">dut_band v3</text>`;
+  g += `<text x="${X(1966)}" y="${Y(3200)+18}" fill="#d4d4d4" font-size="12" text-anchor="middle">10 crossbar + 2 site lanes (dashed) · 52,784 DUTs</text>`;
+  g += `<text x="${X(1966)}" y="${Y(3200)+34}" fill="#d4d4d4" font-size="12" text-anchor="middle">2916 × 3259 µm</text>`;
+  g += `<text x="${X(1966)}" y="${Y(960)}" fill="#d4d4d4" font-size="13" text-anchor="middle">standard-cell core</text>`;
+  g += `<text x="${X(1966)}" y="${Y(960)+17}" fill="#42ae9a" font-size="11.5" text-anchor="middle">SPI regs · 12 lane engines · 32 RO banks · lane-pin muxes</text>`;
   g += `<text x="${X(1966)}" y="${Y(4680)+16}" fill="#42ae9a" font-size="11" text-anchor="middle">core 3048 × 4238 µm</text>`;
   // edge names
   g += `<text x="${W/2}" y="${m-10}" fill="#6b6b6b" font-size="12" text-anchor="middle" letter-spacing="2">NORTH</text>`;
@@ -570,5 +798,53 @@ const PADS = [
   }).join("");
 })();
 </script>
+
+<!-- site-nav:foot (tools/docs_nav.py) -->
+<footer class="site-foot"><div class="site-foot-in">
+<div><h4>Pages</h4><ul>
+<li><a href="index.html">Overview</a> <span class="muted">· What is in this repo, where each piece stands, where to start</span></li>
+<li><a href="fpga_die.html">FPGA die</a> <span class="muted">· Die 2: on-chip current-to-frequency lanes, read out by an iCE40 tester</span></li>
+<li><a href="status.html" aria-current=page>Build status</a> <span class="muted">· Signoff numbers, every chip run, layout renders</span></li>
+<li><a href="tester_board.html">Tester board</a> <span class="muted">· One iCE40 board for COB bring-up and FPGA-die characterization</span></li>
+<li><a href="matrix_die.html">Matrix die</a> <span class="muted">· Die 1: switch-matrix DUT array, measured with bench SMUs</span></li>
+<li><a href="padring_study.html">Pad-ring study</a> <span class="muted">· What if every pad sat on one edge of the FPGA die</span></li>
+</ul></div>
+<div><h4>Plans and notes in the repo</h4><ul>
+<li><a href="../README.md">README</a> <span class="muted">· <code>README.md</code></span></li>
+<li><a href="../dies/fpga/PLAN.md">FPGA die plan</a> <span class="muted">· <code>dies/fpga/PLAN.md</code></span></li>
+<li><a href="../dies/matrix/PLAN.md">Matrix die plan</a> <span class="muted">· <code>dies/matrix/PLAN.md</code></span></li>
+<li><a href="../boards/mezz70-ice40-charz-bringup/PLAN.md">Tester board plan</a> <span class="muted">· <code>boards/mezz70-ice40-charz-bringup/PLAN.md</code></span></li>
+<li><a href="../boards/README.md">Boards README</a> <span class="muted">· <code>boards/README.md</code></span></li>
+</ul>
+<p class="muted" style="margin:12px 0 0">Navigation written by <code>tools/docs_nav.py</code>. Click an image to enlarge it.</p></div>
+</div></footer>
+<script>
+(function(){
+  var IMG=/\.(png|jpe?g|svg|webp|gif)$/i, d=null;
+  function open(a){
+    if(!d){
+      d=document.createElement('dialog');d.className='site-lb';
+      d.innerHTML='<img alt=""><div class="lb-bar"><span class="lb-cap"></span>'+
+        '<a target="_blank" rel="noopener">full size ↗</a><button type="button">close</button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click',function(e){if(e.target===d||e.target.tagName==='BUTTON')d.close();});
+    }
+    var img=d.querySelector('img'), fig=a.closest('figure'), cap=fig&&fig.querySelector('figcaption');
+    var inner=a.querySelector('img');
+    img.src=a.getAttribute('href');img.alt=inner?inner.alt:'';
+    img.className=/\.svg$/i.test(a.getAttribute('href'))?'paper':'';
+    d.querySelector('.lb-cap').textContent=cap?cap.textContent:(inner?inner.alt:'');
+    d.querySelector('.lb-bar a').href=a.getAttribute('href');
+    d.showModal();
+  }
+  document.addEventListener('click',function(e){
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||!a.querySelector('img')||!IMG.test(a.getAttribute('href').split('#')[0])||!window.HTMLDialogElement)return;
+    e.preventDefault();open(a);
+  });
+})();
+</script>
+<!-- /site-nav:foot -->
 </body>
 </html>

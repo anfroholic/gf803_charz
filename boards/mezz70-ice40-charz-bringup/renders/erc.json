@@ -1,0 +1,139 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-28T21:31:15",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139",
+            "violations": []
+        },
+        {
+            "path": "/dut/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/7916f07c-66d7-52b5-9010-fac9e5c3195a",
+            "violations": []
+        },
+        {
+            "path": "/fpga/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/86bae0ee-604b-58ab-989b-96dbd51927c5",
+            "violations": [
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U3 Pin 3 [~{WP}/IO_{2}, Bidirectional, Line]",
+                            "pos": {
+                                "x": 0.6477,
+                                "y": 1.8034
+                            },
+                            "uuid": "fce4937b-3d96-5224-8f83-c1b0d396e24b"
+                        },
+                        {
+                            "description": "Symbol U6 Pin 2 [VO, Power output, Line]",
+                            "pos": {
+                                "x": 0.4191,
+                                "y": 0.3302
+                            },
+                            "uuid": "83a910b1-0bce-5bd3-b488-587e2b8ae3e6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Bidirectional and Power output are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U3 Pin 7 [~{HOLD}/~{RESET}/IO_{3}, Bidirectional, Line]",
+                            "pos": {
+                                "x": 0.6477,
+                                "y": 1.8288
+                            },
+                            "uuid": "9b1120bb-ffc3-5cb0-b5bb-3693974fe6b3"
+                        },
+                        {
+                            "description": "Symbol U6 Pin 2 [VO, Power output, Line]",
+                            "pos": {
+                                "x": 0.4191,
+                                "y": 0.3302
+                            },
+                            "uuid": "83a910b1-0bce-5bd3-b488-587e2b8ae3e6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                }
+            ]
+        },
+        {
+            "path": "/usb/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/68303b03-c6ba-55d4-b164-7decb43b64b4",
+            "violations": []
+        },
+        {
+            "path": "/power/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/9d6b8ae5-71e5-5f8e-9665-08c6a792af49",
+            "violations": []
+        },
+        {
+            "path": "/rails/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/0241c0cb-d796-54a8-ace5-e04f64ddeefe",
+            "violations": []
+        },
+        {
+            "path": "/io/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/c6268bc7-a982-5808-b86f-6fab0a141b7a",
+            "violations": []
+        },
+        {
+            "path": "/apower/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/f9a5e9cc-d639-56a8-bb73-61a185503e7b",
+            "violations": []
+        },
+        {
+            "path": "/avdd/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/37d727f1-1852-50f3-ac39-ffbcf96a5dde",
+            "violations": []
+        },
+        {
+            "path": "/bias/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/adfadfb1-0988-5c3a-9429-823123fbe6df",
+            "violations": []
+        },
+        {
+            "path": "/smu/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/d3548d89-f95e-5a9e-9345-60408ce2680e",
+            "violations": []
+        },
+        {
+            "path": "/amode/",
+            "uuid_path": "/67a8f8b2-a420-501c-b638-d3a073655139/9e43c406-379f-5e2c-b9f3-aa02b9bcdf21",
+            "violations": []
+        }
+    ],
+    "source": "mezz70-ice40-charz-bringup.kicad_sch"
+}

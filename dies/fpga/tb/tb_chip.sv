@@ -67,10 +67,71 @@ module tb_chip;
         else             lane_pad = 39 - (k - 20);
     endfunction
 
-    function [31:0] lane_word(input [4:0] row, input col, input sel, input pol,
+    function [31:0] lane_word(input [7:0] row, input [5:0] col, input sel, input pol,
                               input [1:0] mode, input fsel, input ssel, input cen,
                               input [7:0] tpre);
-        lane_word = {8'd0, tpre, 3'd0, cen, ssel, fsel, mode, pol, sel, col, row};
+`ifdef DUT_BAND_XBAR
+        lane_word = {row, tpre, 3'd0, cen, ssel, fsel, mode, pol, sel, col};
+`else
+        lane_word = {8'd0, tpre, 3'd0, cen, ssel, fsel, mode, pol, sel, col[0], row[4:0]};
+`endif
+    endfunction
+
+    // One lane's site from chip_core's select bus (fpga_defines.vh layout), as row * 64 + col;
+    // -1: nothing selected; -2: malformed (a group not one-hot, or groups not driven together).
+    localparam LSW = `LANE_SEL_W;
+`ifdef DUT_BAND_XBAR
+    localparam [31:0] LANE_MASK = 32'hFFFF_1FFF;
+    localparam [7:0]  EMPTY_ROW = `XB_EMPTY_ROW;   // no lane draws it: column background
+`else
+    localparam [31:0] LANE_MASK = 32'h00FF_1FFF;
+    localparam [7:0]  EMPTY_ROW = 8'd0;      // the empty reference site
+`endif
+    // switched-site lane (v3, F16): its select bus is one-hot ROW[SR] then COL[2]
+`ifdef DUT_BAND_XBAR
+    localparam SR = `XB_SITE_ROWS;
+    function integer is_site(input integer l);
+        is_site = (`XB_SITE_LANES >> l) & 1;
+    endfunction
+`else
+    localparam SR = R;
+    function integer is_site(input integer l);
+        is_site = 1;
+    endfunction
+`endif
+
+    function integer site_of(input integer l);
+        integer q, n0, n1, n2, n3, a, b, c2, d;
+        reg [LSW-1:0] v;
+        begin
+            v = u_core.b_sel[l*LSW +: LSW];
+            n0 = 0; n1 = 0; n2 = 0; n3 = 0; a = 0; b = 0; c2 = 0; d = 0;
+`ifdef DUT_BAND_XBAR
+            if (is_site(l)) begin
+                for (q = 0; q < SR; q = q + 1) if (v[q]) begin n0 = n0 + 1; a = q; end
+                for (q = 0; q < 2; q = q + 1)  if (v[SR + q]) begin n1 = n1 + 1; b = q; end
+                for (q = SR + 2; q < LSW; q = q + 1) if (v[q]) n2 = n2 + 1;   // must stay low
+                if (n0 + n1 + n2 == 0) site_of = -1;
+                else if (n0 == 1 && n1 == 1 && n2 == 0) site_of = a * 64 + b;
+                else site_of = -2;
+            end else begin
+                for (q = 0; q < `XB_NA; q = q + 1)  if (v[q]) begin n0 = n0 + 1; a = q; end
+                for (q = 0; q < `XB_NB; q = q + 1)  if (v[`XB_NA + q]) begin n1 = n1 + 1; b = q; end
+                for (q = 0; q < `XB_NCA; q = q + 1) if (v[`XB_NA + `XB_NB + q]) begin n2 = n2 + 1; c2 = q; end
+                for (q = 0; q < `XB_NCB; q = q + 1) if (v[`XB_NA + `XB_NB + `XB_NCA + q]) begin n3 = n3 + 1; d = q; end
+                if (n0 + n1 + n2 + n3 == 0) site_of = -1;
+                else if (n0 == 1 && n1 == 1 && n2 == 1 && n3 == 1)
+                    site_of = (a * `XB_NB + b) * 64 + c2 * `XB_NCB + d;
+                else site_of = -2;
+            end
+`else
+            for (q = 0; q < R; q = q + 1) if (v[q]) begin n0 = n0 + 1; a = q; end
+            for (q = 0; q < 2; q = q + 1) if (v[R + q]) begin n1 = n1 + 1; b = q; end
+            if (n0 + n1 == 0) site_of = -1;
+            else if (n0 == 1 && n1 == 1) site_of = a * 64 + b;
+            else site_of = -2;
+`endif
+        end
     endfunction
 
     function [31:0] pin_word(input [1:0] src, input [3:0] psc, input [3:0] rosel,
@@ -157,7 +218,7 @@ module tb_chip;
     integer mon_samples = 0;
     reg     mon_en = 1'b0;
     integer site_zero [0:N-1];
-    reg [R+1:0] site_prev [0:N-1];
+    integer site_prev [0:N-1];
     integer pre_zero [0:N-1];
     integer fsel_zero [0:N-1];
     reg     pre_prev [0:N-1];
@@ -170,21 +231,17 @@ module tb_chip;
         end
     endtask
 
-    integer ml, mr, ones_r, ones_c;
-    reg [R-1:0] row_s;
-    reg [1:0]   col_s;
+    integer ml, st;
     reg         pre_s, preb_s, fsel_s, fselb_s, ssel_s, sselb_s;
     initial begin
         for (ml = 0; ml < N; ml = ml + 1) begin
-            site_zero[ml] = 0; site_prev[ml] = '0; pre_zero[ml] = 0; fsel_zero[ml] = 0;
+            site_zero[ml] = 0; site_prev[ml] = -1; pre_zero[ml] = 0; fsel_zero[ml] = 0;
             pre_prev[ml] = 1'b0; fsel_prev[ml] = 1'b0;
         end
     end
     always @(negedge clk) if (mon_en) begin
         mon_samples = mon_samples + 1;
         for (ml = 0; ml < N; ml = ml + 1) begin
-            row_s   = u_core.b_row[ml*R +: R];
-            col_s   = u_core.b_col[ml*2 +: 2];
             pre_s   = u_core.b_pre[ml];   preb_s  = u_core.b_preb[ml];
             fsel_s  = u_core.b_fsel[ml];  fselb_s = u_core.b_fselb[ml];
             ssel_s  = u_core.b_ssel[ml];  sselb_s = u_core.b_sselb[ml];
@@ -192,22 +249,19 @@ module tb_chip;
             if (fsel_s !== ~fselb_s) mon_err($sformatf("lane %0d FSEL/FSELB not complementary", ml));
             if (ssel_s !== ~sselb_s) mon_err($sformatf("lane %0d SSEL/SSELB not complementary", ml));
             if (pre_s & fsel_s)      mon_err($sformatf("lane %0d PRE and FSEL both on", ml));
-            ones_r = 0;
-            for (mr = 0; mr < R; mr = mr + 1) ones_r = ones_r + row_s[mr];
-            ones_c = col_s[0] + col_s[1];
-            if (ones_r > 1 || ones_c > 1) mon_err($sformatf("lane %0d ROW/COL not one-hot", ml));
-            if (ones_r != ones_c)         mon_err($sformatf("lane %0d ROW/COL only one driven", ml));
-            if ({row_s, col_s} != '0) begin
-                if (site_prev[ml] == '0) begin
+            st = site_of(ml);
+            if (st == -2) mon_err($sformatf("lane %0d select groups not one-hot / not driven together", ml));
+            if (st != -1) begin
+                if (site_prev[ml] == -1) begin
                     if (site_zero[ml] < 2) mon_err($sformatf("lane %0d site on after %0d zero cycles", ml, site_zero[ml]));
-                end else if (site_prev[ml] != {row_s, col_s}) begin
+                end else if (site_prev[ml] != st) begin
                     mon_err($sformatf("lane %0d site changed without break", ml));
                 end
                 site_zero[ml] = 0;
             end else begin
                 site_zero[ml] = site_zero[ml] + 1;
             end
-            site_prev[ml] = {row_s, col_s};
+            site_prev[ml] = st;
             if (pre_s && !pre_prev[ml] && fsel_zero[ml] < 2)
                 mon_err($sformatf("lane %0d PRE on %0d cycles after FSEL off", ml, fsel_zero[ml]));
             if (fsel_s && !fsel_prev[ml] && pre_zero[ml] < 2)
@@ -239,7 +293,7 @@ module tb_chip;
     endtask
 
     function real model_tt(input integer lane, input integer row, input integer col);
-        if (row == 0) model_tt = u_core.u_band.t_empty;
+        if (is_site(lane) ? (row == 0) : (row == EMPTY_ROW)) model_tt = u_core.u_band.t_empty;
         else model_tt = u_core.u_band.t_base[lane] + row * u_core.u_band.t_row
                         + col * u_core.u_band.t_col;
     endfunction
@@ -249,7 +303,7 @@ module tb_chip;
     endfunction
 
     function integer row_of(input integer lane);   // a distinct non-empty row per lane
-        row_of = 1 + ((lane * 3) % (R - 1));
+        row_of = 1 + ((lane * 3) % ((is_site(lane) ? SR : R) - 1));
     endfunction
 
     // =================================================================== tests
@@ -269,10 +323,10 @@ module tb_chip;
         // ---------------------------------------------------------------- 1 SPI + registers
         $display("== 1. SPI and register file");
         reg_rd(7'h00, rd);
-        check(rd == 32'h6F80_3F01, $sformatf("ID = %08h", rd));
+        check(rd == `FPGA_CHIP_ID, $sformatf("ID = %08h", rd));
         check(hdr == 8'hA5, $sformatf("command-phase MISO = %02h (0xA5)", hdr));
         reg_rd(7'h01, rd);
-        check(rd == {8'(M), 8'(R), 8'(N), 8'h01}, $sformatf("PARAMS = %08h", rd));
+        check(rd == {8'(M), 8'(R), 8'(N), `FPGA_RTL_VERSION}, $sformatf("PARAMS = %08h", rd));
         reg_wr(7'h02, 32'hDEAD_BEEF);
         reg_rd(7'h02, rd);
         check(rd == 32'hDEAD_BEEF, "SCRATCH write/readback");
@@ -289,7 +343,7 @@ module tb_chip;
         exp32 = 1;
         for (l = 0; l < N; l = l + 1) begin
             reg_rd(7'h20 + l, rd);
-            if (rd != ((32'hFFFF_FFFF ^ (l << 3)) & 32'h00FF_1FFF)) exp32 = 0;
+            if (rd != ((32'hFFFF_FFFF ^ (l << 3)) & LANE_MASK)) exp32 = 0;
         end
         check(exp32[0], "LANE[0..N-1] write/readback, reserved bits 0");
         if (N < 16) begin
@@ -337,10 +391,10 @@ module tb_chip;
         // slower SCK
         sck_half = 4 * TCLK;
         reg_rd(7'h00, rd);
-        check(rd == 32'h6F80_3F01, "ID at SCK = clk/8");
+        check(rd == `FPGA_CHIP_ID, "ID at SCK = clk/8");
         sck_half = 2 * TCLK + 3.0;
         reg_rd(7'h00, rd);
-        check(rd == 32'h6F80_3F01, "ID at SCK ~ clk/4 (unaligned)");
+        check(rd == `FPGA_CHIP_ID, "ID at SCK ~ clk/4 (unaligned)");
         sck_half = 2 * TCLK;
 
         // ---------------------------------------------------------------- 2 lane decode
@@ -351,27 +405,68 @@ module tb_chip;
         wait_clk(5);
         exp32 = 1;
         for (l = 0; l < N; l = l + 1) begin
-            if (u_core.b_row[l*R +: R] != ({{(R-1){1'b0}}, 1'b1} << row_of(l))) exp32 = 0;
-            if (u_core.b_col[l*2 +: 2] != (l[0] ? 2'b10 : 2'b01)) exp32 = 0;
+            if (site_of(l) != row_of(l) * 64 + l[0]) exp32 = 0;
         end
-        check(exp32[0], "every lane: ROW one-hot at its row, COL one-hot at its column");
+        check(exp32[0], "every lane: select bus decodes to its row and column");
         check(u_core.b_pre == 0 && u_core.b_fsel == 0 && u_core.b_ssel == 0 && u_core.b_cen == 0,
               "mode OFF: PRE/FSEL/SSEL/CEN all off");
         // change the site of lane 0 (break-before-make checked by the monitor)
         reg_wr(7'h20, lane_word(5'd2, 1'b1, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
         wait_clk(5);
-        check(u_core.b_row[0 +: R] == 4 && u_core.b_col[1:0] == 2'b10, "lane 0 moved to row 2 col 1");
+        check(site_of(0) == 2 * 64 + 1, "lane 0 moved to row 2 col 1");
         reg_wr(7'h10, lane_word(5'd3, 1'b0, 1'b0, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
         wait_clk(5);
-        check(u_core.b_row == 0 && u_core.b_col == 0, "sel = 0: ROW and COL all zero in every lane");
+        check(u_core.b_sel == 0, "sel = 0: select bus all zero in every lane");
+`ifdef DUT_BAND_XBAR
+        reg_wr(7'h20, lane_word(8'd255, 6'd0, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+        wait_clk(5);
+        check(u_core.b_sel == 0, "row >= RA x RB selects nothing");
+        reg_wr(7'h20, lane_word(8'd3, 6'd63, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+        wait_clk(5);
+        check(u_core.b_sel == 0, "column >= CA x CB selects nothing");
+        reg_wr(7'h20, lane_word(8'(`XB_NA * `XB_NB - 1), 6'd47, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+        wait_clk(5);
+        check(site_of(0) == (`XB_NA * `XB_NB - 1) * 64 + 47,
+              $sformatf("last addressable site (row %0d, column 47)", `XB_NA * `XB_NB - 1));
+        reg_wr(7'h20, lane_word(8'(`XB_NA * `XB_NB), 6'd0, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+        wait_clk(5);
+        check(u_core.b_sel == 0, "first row past RA x RB selects nothing");
+        // v3 switched-site lanes (F16): LANE_TYPE, and lane 6's one-hot ROW / COL decode
+        reg_rd(7'h05, rd);
+        check(rd == {8'd0, 8'(`XB_SITE_ROWS), 16'(`XB_SITE_LANES & ((1 << N) - 1))},
+              $sformatf("LANE_TYPE = %08h", rd));
+        if (is_site(6)) begin
+            reg_wr(7'h20, lane_word(8'd0, 6'd0, 1'b0, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+            reg_wr(7'h26, lane_word(8'(SR - 1), 6'd1, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+            wait_clk(5);
+            check(site_of(6) == (SR - 1) * 64 + 1,
+                  $sformatf("site lane 6: last site (row %0d, column 1), ROW/COL one-hot", SR - 1));
+            check(u_core.b_sel[6*LSW +: LSW] == ({{(LSW-1){1'b0}}, 1'b1} << (SR - 1)
+                                                 | {{(LSW-1){1'b0}}, 1'b1} << (SR + 1)),
+                  "site lane 6: ROW[SR-1] at bit SR-1, COL1 at bit SR+1, nothing else");
+            reg_wr(7'h26, lane_word(8'(SR), 6'd0, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+            wait_clk(5);
+            check(u_core.b_sel == 0, "site lane 6: row >= XB_SITE_ROWS selects nothing");
+            reg_wr(7'h26, lane_word(8'd1, 6'd2, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+            wait_clk(5);
+            check(u_core.b_sel == 0, "site lane 6: column >= 2 selects nothing (no ROW either)");
+            reg_wr(7'h26, lane_word(8'd0, 6'd0, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+            wait_clk(5);
+            check(site_of(6) == 0, "site lane 6: row 0 (empty reference site) selectable");
+            reg_wr(7'h26, lane_word(8'd0, 6'd0, 1'b0, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
+            wait_clk(5);
+            check(u_core.b_sel == 0, "site lane 6 deselected");
+        end
+`else
         if (R < 32) begin
             reg_wr(7'h20, lane_word(R[4:0], 1'b0, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
             wait_clk(5);
-            check(u_core.b_row == 0 && u_core.b_col == 0, "row >= ROWS_PER_LANE selects nothing");
+            check(u_core.b_sel == 0, "row >= ROWS_PER_LANE selects nothing");
         end
+`endif
         reg_wr(7'h20, lane_word(5'd0, 1'b1, 1'b1, 1'b0, 2'd0, 1'b0, 1'b0, 1'b0, 8'd0));
         wait_clk(5);
-        check(u_core.b_row[0 +: R] == 1 && u_core.b_col[1:0] == 2'b10, "row 0 (empty site) selectable");
+        check(site_of(0) == 0 * 64 + 1, "row 0 selectable");
         reg_wr(7'h20, 32'h0);
 
         // ---------------------------------------------------------------- 3 interlocks
@@ -420,7 +515,7 @@ module tb_chip;
         wait_clk(40);
         #13 rst_n = 1'b0;
         #1;
-        check(u_core.b_row == 0 && u_core.b_col == 0 && u_core.b_pre == 0 && u_core.b_fsel == 0
+        check(u_core.b_sel == 0 && u_core.b_pre == 0 && u_core.b_fsel == 0
               && u_core.b_ssel == 0 && u_core.b_cen == 0 && u_core.b_preb == '1 && u_core.b_fselb == '1
               && u_core.b_sselb == '1, "async reset: every dut_band control off within 1 ns, no clock edge");
         check(bidir_out[13:2] == 0, "async reset: lane pins low");
@@ -429,7 +524,7 @@ module tb_chip;
         reg_rd(7'h20, rd);
         check(rd == 0, "after reset: lane registers cleared");
         reg_rd(7'h00, rd);
-        check(rd == 32'h6F80_3F01, "after reset: ID still reads");
+        check(rd == `FPGA_CHIP_ID, "after reset: ID still reads");
 
         // ---------------------------------------------------------------- 4 SINGLE
         $display("== 4. SINGLE mode (SYNC-released trip pulses)");
@@ -504,7 +599,7 @@ module tb_chip;
         check(rd[0 +: N] == 0, "CMD.CLR_DONE clears DONE");
         // a lane on the empty site is the last to finish; ALERT waits for it
         u_core.u_band.t_empty = 20000.0;
-        reg_wr(7'h20, lane_word(5'd0, 1'b0, 1'b1, 1'b0, 2'd2, 1'b0, 1'b0, 1'b0, 8'd4));
+        reg_wr(7'h20, lane_word(EMPTY_ROW, 1'b0, 1'b1, 1'b0, 2'd2, 1'b0, 1'b0, 1'b0, 8'd4));
         wait_clk(20);
         clear_edges();
         reg_wr(7'h04, 32'h1);

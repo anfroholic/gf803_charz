@@ -65,8 +65,12 @@ class Mosfet:
         if self.nf > 1 and not self.strap:
             raise ValueError("an unstrapped multi-finger device has no single S/D/G pins")
         if not self.name:
+            # every drawn-geometry parameter belongs in the name: Drawable caches cells by name,
+            # so two devices that differ only in sd_extra would share the first one's cell (it
+            # did: every LOD device in dut_band v1 and v2 was drawn with no extension, PLAN F16)
             self.name = (f"{self.flavor}_w{self.w:g}_l{self.l:g}".replace(".", "p")
                          + (f"_nf{self.nf}" if self.nf > 1 else "")
+                         + (f"_sd{self.sd_extra:g}".replace(".", "p") if self.sd_extra else "")
                          + ("" if self.tap else "_notap"))
 
     def spice(self, inst="M0", d="D", g="G", s="S", b="B") -> str:

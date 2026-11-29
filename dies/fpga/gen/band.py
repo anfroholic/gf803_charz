@@ -10,18 +10,21 @@ and above the columns, bottom to top:
     join bars (M3)  -- column spines joined per net: DF, DS, VG(G+GG), VD(GD), SRC(S+B), AVDD, VSS
     lane head       -- CMP (AndSelect on DF), PRE (TG VD|VSS <-> DF), T(SENSE<->DS), T(FORCE<->DF)
                        each head row's M3 tracks run left to a channel line (the site cell's scheme)
-and over every lane, the global bars (M3): FORCE SENSE VG VD VS AVDD, pinned at the top edge.
+and over every lane, the global bars (M3): FORCE SENSE VG VD VS AVDD. Their pins are M5 pads
+sat on the bars above lane 0 (TOP_PIN_X), where the chip's M5 pad routes land (PLAN.md F13).
 
 Lane nets: n lanes source/bulk = VSS, precharge from VD (DUT discharges DF);
            p lanes source/bulk = VS, precharge from VSS (DUT charges DF); guards GD = VD.
 Digital pins are M4 stubs on the bottom edge: ROW[l*R+r], COL[l*2+c], FSEL[l] ... CMP[l].
-VDD (core, comparators only) and VSS are full-height M4 stripes per lane: the chip PDN lays
-its own macro-grid stripes on them (bldc_driver's analog-island method).
+VDD (core, comparators only) and VSS are full-height M4 stripes per lane; the chip's core M4
+straps run into them at the band's top and bottom edges (PLAN.md F11).
 """
 import csv
 import os
 import sys
 from dataclasses import dataclass, field
+
+import klayout.db as kdb
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
 
@@ -31,8 +34,8 @@ from charzlib.cells.mosfet import Mosfet                    # noqa: E402
 from charzlib.cells.row import RoutedRow, unique_subckts    # noqa: E402
 from charzlib.cells.switch import TG, TSwitch               # noqa: E402
 from charzlib import tech as T                              # noqa: E402
-from charzlib.geom import Cell, Drawable, dn, up            # noqa: E402
-from charzlib.route import via_stack, wire                  # noqa: E402
+from charzlib.geom import DBU, Cell, Drawable, dn, up       # noqa: E402
+from charzlib.route import via_array, via_stack, wire       # noqa: E402
 
 H_SITE = 90.0
 CTRL = ["FSEL", "FSELB", "SSEL", "SSELB", "PRE", "PREB", "CEN", "CMP"]
@@ -50,6 +53,25 @@ HEAD_GAP = 2.5
 GBAR_W = 2.0
 EDGE_Y = up(LINE_W / 2)  # bottom-pin lines start here so no metal crosses the footprint edge
 GBAR_PITCH = 4.0
+
+# Top pins (band x; all over lane 0, PLAN.md F13). Each is an M5 pad on its own global bar, so
+# the chip draws the six pad routes on M5 without crossings: SENSE and FORCE drop straight down
+# from their north pads (asig_5p0 fingers at chip x 503.8-548.2 and 683.8-728.2 with the band at
+# x 507.92); VS VD VG AVDD come up four M5 risers left of lane 0's column spines (band x < 57)
+# and turn in above the spines' tops (y 2893.4), so their pins are ordered left to right.
+# Lane 0's M5 is only those spines (x 58-67.6, 150.6-160.2, y <= 2893.4); its M4 in the bar
+# strip is the stripes (x 1-8) and the head risers (x 18.8-24.8), hence SENSE's narrower landing.
+TOP_PIN_X = {"SENSE": (14.0, 34.0), "VS": (72.0, 87.0), "VD": (92.0, 107.0),
+             "VG": (112.0, 127.0), "AVDD": (132.0, 147.0), "FORCE": (188.0, 208.0)}
+TOP_PIN_M4 = {"SENSE": (26.0, 34.0)}
+# Metal5 corridors left out of the LEF's M5 OBS for those routes (the rest of the band stays
+# obstructed so the router keeps off the DUTs): lane 0's left strip, full height, and the bar
+# strip from just above the spines' tops (computed) to the band top, up to FORCE's pin. _draw
+# asserts no M5 but the pins lies in them. Without them Magic's extraction counts every route
+# shape on the abstract as an illegal obsm5/metal5 overlap (1979 on the first full run).
+M5_FREE_X = 34.0                      # strip x 0..34
+M5_FREE_TOP_X = TOP_PIN_X["FORCE"][1]  # bar strip x 0..208
+M5_FREE_CLEAR = 1.0                   # above the highest non-pin M5 under the bar strip
 
 T_LANE_F = dict(wn=50, wp=100, wf=10)
 T_LANE_S = dict(wn=2, wp=4, wf=1)
@@ -275,7 +297,7 @@ class Band(Drawable):
     lanes: list
     name: str = "dut_band"
     pins: dict = field(default_factory=dict)
-    _STATE = ("pins", "size", "pin_rects")
+    _STATE = ("pins", "size", "pin_rects", "m5_free")
 
     def pin_names(self):
         R = self.lanes[0].R
@@ -346,19 +368,43 @@ class Band(Drawable):
                 x0 = dn(ox + x - LINE_W / 2)
                 rects[name] = [("METAL4", (x0, 0, x0 + LINE_W, 1.2))]
                 c.label("METAL4_LABEL", name, ox + x, 0.5)
-        # top pins: one M4 stub per global bar, spread along the left part of the top edge
-        for i, n in enumerate(GLOBAL):
-            x = up(COL_X0 + 40.0 + i * 6.0)      # above lane 0's columns: no channel lines there
-            wire(c, "METAL4", x, gy[n], x, height - 0.5, 1.0)
-            via_stack(c, x, gy[n], "METAL3", "METAL4", n=2)
-            rects[n] = [("METAL4", (x - 0.5, height - 1.0, x + 0.5, height))]
-            c.label("METAL4_LABEL", n, x, height - 0.5)
+        # top pins: one M5 pad on each global bar (M4 landing + via arrays), where the chip's
+        # pad routes land (asic/pdn/analog_routes.tcl, PLAN.md F13)
+        for n in GLOBAL:
+            x0, x1 = TOP_PIN_X[n]
+            m0, m1 = TOP_PIN_M4.get(n, (x0, x1))
+            y0, y1 = gy[n] - GBAR_W / 2, gy[n] + GBAR_W / 2
+            c.box("METAL4", m0, y0, m1, y1)
+            via_array(c, "VIA3", m0, y0, m1, y1)
+            via_array(c, "VIA4", m0, y0, m1, y1)
+            c.box("METAL5", x0, y0, x1, y1)
+            rects[n] = [("METAL5", (x0, y0, x1, y1))]
+            c.label("METAL5_LABEL", n, (m0 + m1) / 2, gy[n])
         # PR boundary (PR_bndry 0/0): LibreLane's Magic.StreamOut reads a macro's footprint from
         # it and fails without it
         c.box("PR_BNDRY", 0, 0, width, height)
         self.size = (width, height)
         self.pin_rects = rects
+        self.m5_free = self._m5_corridors(c, width, height)
         return c
+
+    @staticmethod
+    def _dbox(x0, y0, x1, y1):
+        return kdb.Box(round(x0 / DBU), round(y0 / DBU), round(x1 / DBU), round(y1 / DBU))
+
+    def _m5_corridors(self, c, width, height):
+        """M5_FREE_* corridors (band coordinates), checked against the drawn M5."""
+        m5 = kdb.Region(c.cell.begin_shapes_rec(c.li("METAL5")))
+        for n in GLOBAL:
+            for _, r in self.pin_rects[n]:
+                m5 -= kdb.Region(self._dbox(*r))
+        top = m5 & kdb.Region(self._dbox(0, 0, M5_FREE_TOP_X, height))
+        y0 = up((top.bbox().top * DBU if not top.is_empty() else 0.0) + M5_FREE_CLEAR)
+        free = [(0.0, 0.0, M5_FREE_X, height), (0.0, y0, M5_FREE_TOP_X, height)]
+        for r in free:
+            hit = m5 & kdb.Region(self._dbox(*r))
+            assert hit.is_empty(), f"M5 corridor {r} holds drawn M5 at {hit.bbox()}"
+        return free
 
     # -------------------------------------------------------------- views for LibreLane
     def lef(self) -> str:
@@ -389,12 +435,22 @@ class Band(Drawable):
             holes.append((k * LANE_PITCH + STRIPE["VDD"][0] - 1.0, k * LANE_PITCH + STRIPE["VSS"][1] + 1.0))
         for m, edge in (("Metal4", 1.2), ("Metal5", 0.0)):
             L += [f"    LAYER {m} ;"]
+            obs = kdb.Region()
             x = 0.0
             for (a, b) in holes:
                 if a > x:
-                    L.append(f"      RECT {x:.3f} {edge:.3f} {a:.3f} {h - edge:.3f} ;")
+                    obs.insert(self._dbox(x, edge, a, h - edge))
                 x = b
-            L.append(f"      RECT {x:.3f} {edge:.3f} {w:.3f} {h - edge:.3f} ;")
+            obs.insert(self._dbox(x, edge, w, h - edge))
+            if m == "Metal5":
+                for r in self.m5_free:
+                    obs -= kdb.Region(self._dbox(*r))
+            for poly in obs.each_merged():
+                for t in poly.decompose_trapezoids(kdb.Polygon.TD_htrapezoids):
+                    b = t.bbox()
+                    assert t.is_box(), f"non-rectangular OBS piece {t}"
+                    L.append(f"      RECT {b.left * DBU:.3f} {b.bottom * DBU:.3f} "
+                             f"{b.right * DBU:.3f} {b.top * DBU:.3f} ;")
         L += ["  END", f"END {self.name}", "END LIBRARY", ""]
         return "\n".join(L)
 

@@ -1,0 +1,18 @@
+(version 1)
+# NextPCB standard process (www.nextpcb.com/pcb-capabilities); written by boards/gen/charz_bringup_board.py
+
+(rule "NextPCB via to track"
+	(constraint clearance (min 0.18mm))
+	(condition "A.Type == 'Via' && B.Type == 'Track'"))
+
+(rule "NextPCB PTH to track"
+	(constraint clearance (min 0.23mm))
+	(condition "A.Pad_Type == 'Through-hole' && B.Type == 'Track'"))
+
+(rule "NextPCB SMD pad to SMD pad"
+	(constraint clearance (min 0.15mm))
+	(condition "A.Pad_Type == 'SMD' && B.Pad_Type == 'SMD'"))
+
+(rule "NextPCB pad with hole to pad"
+	(constraint clearance (min 0.4mm))
+	(condition "A.Pad_Type == 'Through-hole' && B.Type == 'Pad'"))

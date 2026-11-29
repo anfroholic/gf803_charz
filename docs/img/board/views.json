@@ -1,0 +1,75 @@
+{
+ "views": {
+  "top": {
+   "window": [
+    -3.0,
+    -10.0,
+    136.0,
+    73.0
+   ],
+   "px_per_mm": 34.529
+  },
+  "island": {
+   "window": [
+    -1.0,
+    -1.0,
+    46.0,
+    71.0
+   ],
+   "what": "analog island"
+  },
+  "cob": {
+   "window": [
+    34.0,
+    8.0,
+    78.0,
+    66.0
+   ],
+   "what": "COB receptacle, 100 ohm column, DUT rails"
+  },
+  "digital": {
+   "window": [
+    74.0,
+    -10.0,
+    136.0,
+    71.0
+   ],
+   "what": "iCE40, FT2232H, USB-C, power"
+  },
+  "bottom": {
+   "window": [
+    -3.0,
+    -10.0,
+    135.0,
+    73.0
+   ],
+   "px_per_mm": 34.529,
+   "mirrored": true
+  },
+  "modes": {
+   "window": [
+    52.0,
+    14.0,
+    76.0,
+    58.0
+   ],
+   "what": "contact-mode switches (back side)",
+   "mirrored": true
+  }
+ },
+ "sheets": [
+  "root",
+  "dut",
+  "fpga",
+  "usb",
+  "power",
+  "rails",
+  "io",
+  "apower",
+  "avdd",
+  "bias",
+  "smu",
+  "amode"
+ ],
+ "source": "boards/mezz70-ice40-charz-bringup (boards/gen/board_docs.py)"
+}

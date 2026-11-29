@@ -39,6 +39,23 @@ def via_stack(c: Cell, x: float, y: float, lo: str, hi: str, n: int = 1):
     return pads
 
 
+def via_array(c: Cell, via: str, x0: float, y0: float, x1: float, y1: float) -> int:
+    """Fill the rectangle (x0, y0)-(x1, y1) with `via` cuts (one of T.VIAS), centred, at the
+    array pitch (V*.2b), VIA_ENC clear of every edge. Both metals must already cover the
+    rectangle. Returns the number of cuts."""
+    pitch = T.VIA + T.VIA_S_ARRAY
+    nx = int((x1 - x0 - 2 * T.VIA_ENC - T.VIA) // pitch) + 1
+    ny = int((y1 - y0 - 2 * T.VIA_ENC - T.VIA) // pitch) + 1
+    assert nx >= 1 and ny >= 1, f"no room for a {via} cut in {x1 - x0:.3f} x {y1 - y0:.3f}"
+    sx, sy = nx * T.VIA + (nx - 1) * T.VIA_S_ARRAY, ny * T.VIA + (ny - 1) * T.VIA_S_ARRAY
+    vx0, vy0 = dn((x0 + x1 - sx) / 2), dn((y0 + y1 - sy) / 2)
+    for a in range(nx):
+        for b in range(ny):
+            vx, vy = vx0 + a * pitch, vy0 + b * pitch
+            c.box(via, vx, vy, vx + T.VIA, vy + T.VIA)
+    return nx * ny
+
+
 def wire(c: Cell, metal: str, x0, y0, x1, y1, w=None):
     """A straight horizontal or vertical wire of width w (default: layer minimum, rounded up
     to cover min area for short stubs) between two centre points."""

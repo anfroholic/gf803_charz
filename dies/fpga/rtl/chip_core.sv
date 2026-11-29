@@ -63,9 +63,11 @@ module chip_core #(
         if (N < 1 || N > 16) begin : g_bad_n
             fc_param_error_n_dut_lanes_must_be_1_to_16 u_err ();
         end
+`ifndef DUT_BAND_XBAR
         if (R < 2 || R > 32) begin : g_bad_r
             fc_param_error_rows_per_lane_must_be_2_to_32 u_err ();
         end
+`endif
     endgenerate
 
     // ---------------------------------------------------------------- reset, inputs
@@ -135,8 +137,9 @@ module chip_core #(
     end
 
     // ---------------------------------------------------------------- DUT lanes
-    wire [N*R-1:0] b_row;
-    wire [N*2-1:0] b_col;
+    // per-lane dut_band select bus (fpga_defines.vh): v2 {CB, CA, RB, RA}, v1 {COL, ROW}
+    localparam LSW = `LANE_SEL_W;
+    wire [N*LSW-1:0] b_sel;
     wire [N-1:0]   b_fsel, b_fselb, b_ssel, b_sselb, b_pre, b_preb, b_cen, b_cmp;
     wire [N-1:0]   lane_sig, lane_single;
 
@@ -144,15 +147,30 @@ module chip_core #(
     generate
         for (l = 0; l < N; l = l + 1) begin : g_dut
             wire [31:0] c = lane_cfg[l*32 +: 32];
+`ifdef DUT_BAND_XBAR
+            // v2/v3: column c[5:0], row c[31:24] (REGMAP.md LANE), for both lane types
+            wire [7:0] s_row = c[31:24];
+            wire [5:0] s_col = c[5:0];
+            wire unused_c = ^{c[15:13]};             // reserved bits
+`else
+            // v1: row c[4:0], column c[5]
+            wire [7:0] s_row = {3'b000, c[4:0]};
+            wire [5:0] s_col = {5'b00000, c[5]};
             wire unused_c = ^{c[31:24], c[15:13]};   // reserved bits
-            fc_lane_engine #(.R(R), .BBM(BBM)) u_eng (
+`endif
+`ifdef DUT_BAND_XBAR
+            localparam SITE = (`XB_SITE_LANES >> l) & 1;   // switched-site lane (F16)
+`else
+            localparam SITE = 0;
+`endif
+            fc_lane_engine #(.R(R), .BBM(BBM), .SW(LSW), .SITE(SITE)) u_eng (
                 .clk(clk), .rst_n(rst_sn),
-                .cfg_row(c[4:0]), .cfg_col(c[5]), .cfg_sel(c[6]), .cfg_pol(c[7]),
+                .cfg_row(s_row), .cfg_col(s_col), .cfg_sel(c[6]), .cfg_pol(c[7]),
                 .cfg_mode(c[9:8]), .cfg_fsel(c[10]), .cfg_ssel(c[11]), .cfg_cen(c[12]),
                 .cfg_tpre(c[23:16]),
                 .restart(lane_restart[l]), .sync_pulse(sync_pulse), .clr_done(cmd_clr_done),
                 .cmp(b_cmp[l]),
-                .row_oh(b_row[l*R +: R]), .col_oh(b_col[l*2 +: 2]),
+                .sel_oh(b_sel[l*LSW +: LSW]),
                 .fsel(b_fsel[l]), .fselb(b_fselb[l]), .ssel(b_ssel[l]), .sselb(b_sselb[l]),
                 .pre(b_pre[l]), .preb(b_preb[l]), .cen(b_cen[l]),
                 .sig(lane_sig[l]), .single(lane_single[l]),
@@ -162,6 +180,32 @@ module chip_core #(
 
     fc_sync2 #(.W(N)) u_cmp_sync (.clk(clk), .rst_n(rst_sn), .d(b_cmp), .q(cmp_s));
 
+    // split the per-lane select buses into the dut_band port buses
+`ifdef DUT_BAND_XBAR
+    localparam NA = `XB_NA, NB = `XB_NB, NCA = `XB_NCA, NCB = `XB_NCB;
+    wire [N*NA-1:0]  b_ra;
+    wire [N*NB-1:0]  b_rb;
+    wire [N*NCA-1:0] b_ca;
+    wire [N*NCB-1:0] b_cb;
+    generate
+        for (l = 0; l < N; l = l + 1) begin : g_sel
+            assign b_ra[l*NA +: NA]   = b_sel[l*LSW +: NA];
+            assign b_rb[l*NB +: NB]   = b_sel[l*LSW + NA +: NB];
+            assign b_ca[l*NCA +: NCA] = b_sel[l*LSW + NA + NB +: NCA];
+            assign b_cb[l*NCB +: NCB] = b_sel[l*LSW + NA + NB + NCA +: NCB];
+        end
+    endgenerate
+`else
+    wire [N*R-1:0] b_row;
+    wire [N*2-1:0] b_col;
+    generate
+        for (l = 0; l < N; l = l + 1) begin : g_sel
+            assign b_row[l*R +: R] = b_sel[l*LSW +: R];
+            assign b_col[l*2 +: 2] = b_sel[l*LSW + R +: 2];
+        end
+    endgenerate
+`endif
+
     // The analog macro. analog[] pass straight through: no logic on these nets.
     dut_band u_band (
 `ifdef USE_POWER_PINS
@@ -169,7 +213,11 @@ module chip_core #(
 `endif
         .FORCE(analog[0]), .SENSE(analog[1]), .AVDD(analog[2]),
         .VG(analog[3]), .VD(analog[4]), .VS(analog[5]),
+`ifdef DUT_BAND_XBAR
+        .RA(b_ra), .RB(b_rb), .CA(b_ca), .CB(b_cb),
+`else
         .ROW(b_row), .COL(b_col),
+`endif
         .FSEL(b_fsel), .FSELB(b_fselb), .SSEL(b_ssel), .SSELB(b_sselb),
         .PRE(b_pre), .PREB(b_preb), .CEN(b_cen), .CMP(b_cmp));
 
