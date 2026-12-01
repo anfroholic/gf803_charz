@@ -1,0 +1,169 @@
+kicad-cli 10.0.3
+pcbnew 10.0.3 with Specctra export/import
+freerouting: C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin\java.EXE -jar C:\Users\anfro\Documents\KiCad\10.0\3rdparty\plugins\app_freerouting_kicad-plugin\jar\freerouting-2.5.0.jar
+from scratch: removed 0 tracks/vias, kept and locked 0 ground vias
+pour needs a 0.55 mm gap; Freerouting neck-down floor 134 um (min track 80 um / 0.75)
+-- ground-pad vias
+mezz70-ice40-charz-bringup.kicad_pcb: 209 SMD ground pads checked, 4 already had a via, 205 served by 193 new vias, 0 with no legal spot
+wrote 193 locked vias to C:\Users\anfro\Documents\GitHub\gf803_charz\boards\mezz70-ice40-charz-bringup\mezz70-ice40-charz-bringup.kicad_pcb
+-- Freerouting: 4 variant(s) in parallel
+  variant inner3                   unrouted 166, DRC 177 (clearance x91, silk_edge_clearance x9, silk_over_copper x7, silk_overlap x25, starved_thermal x26, track_width x19), lost pieces 15, pour reach 95.3%, 97.4%, fixable dams 7 (138 mm2), vias 349, B.Cu track 708 mm
+  variant inner5                   unrouted 192, DRC 142 (clearance x71, silk_edge_clearance x9, silk_over_copper x7, silk_overlap x25, starved_thermal x20, track_width x10), lost pieces 9, pour reach 95.8%, 98.0%, fixable dams 2 (9 mm2), vias 302, B.Cu track 557 mm
+  variant inner3+fewer-vias        unrouted 193, DRC 127 (clearance x59, silk_edge_clearance x9, silk_over_copper x7, silk_overlap x25, starved_thermal x19, track_width x8), lost pieces 8, pour reach 96.2%, 98.3%, fixable dams 4 (89 mm2), vias 289, B.Cu track 496 mm
+  variant inner2-B1                unrouted 184, DRC 139 (clearance x72, silk_edge_clearance x9, silk_over_copper x7, silk_overlap x25, starved_thermal x20, track_width x6), lost pieces 8, pour reach 95.9%, 98.2%, fixable dams 4 (19 mm2), vias 326, B.Cu track 713 mm
+kept variant: inner3
+  NO SPOT  GND: cut-off cluster near (91.4, 57.9) has no overlap with the main ground on the other layer - flag for a human
+  GND: stitched a 30.7 mm2 island with a via at (79.93, 35.04)
+  GND: stitched a 29.0 mm2 island with a via at (113.13, 32.23)
+  GND: stitched a 26.2 mm2 island with a via at (136.95, 30.28)
+  GND: stitched a 21.9 mm2 island with a via at (103.53, 66.14)
+  GND: stitched a 19.7 mm2 island with a via at (79.21, 69.15)
+  GND: stitched a 18.3 mm2 island with a via at (67.67, 83.64)
+  no room  GND: 16.4 mm2 island near (86.6, 48.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  NO SPOT  GND: cut-off cluster near (67.8, 61.2) has no overlap with the main ground on the other layer - flag for a human
+  no room  GND: 10.3 mm2 island near (92.9, 38.5) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 10.2 mm2 island with a via at (52.30, 64.00)
+  GND: stitched a 10.1 mm2 island with a via at (96.45, 66.76)
+  GND: stitched a 7.9 mm2 island with a via at (79.87, 59.12)
+  GND: stitched a 7.7 mm2 island with a via at (87.85, 41.22)
+  GND: stitched a 6.6 mm2 island with a via at (117.11, 65.54)
+  GND: stitched a 6.2 mm2 island with a via at (46.76, 74.75)
+  GND: stitched a 6.1 mm2 island with a via at (143.98, 39.69)
+  no room  GND: 6.0 mm2 island near (90.8, 46.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 5.6 mm2 island with a via at (51.77, 67.34)
+  no room  GND: 5.3 mm2 island near (92.2, 55.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 5.1 mm2 island with a via at (99.85, 59.59)
+  GND: stitched a 4.7 mm2 island with a via at (137.45, 50.86)
+  no room  GND: 4.5 mm2 island near (78.3, 67.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 4.2 mm2 island with a via at (80.53, 73.33)
+  GND: stitched a 4.1 mm2 island with a via at (48.83, 67.54)
+  GND: stitched a 4.0 mm2 island with a via at (76.08, 64.75)
+  GND: stitched a 3.9 mm2 island with a via at (70.14, 57.19)
+  GND: stitched a 3.8 mm2 island with a via at (54.30, 67.35)
+  GND: stitched a 3.4 mm2 island with a via at (74.02, 59.39)
+  GND: stitched a 3.4 mm2 island with a via at (98.37, 62.82)
+  GND: stitched a 3.3 mm2 island with a via at (121.65, 47.01)
+  GND: stitched a 3.1 mm2 island with a via at (95.79, 60.89)
+  GND: stitched a 3.0 mm2 island with a via at (113.92, 64.75)
+  GND: stitched a 2.9 mm2 island with a via at (46.96, 21.85)
+  no room  GND: 2.6 mm2 island near (80.1, 67.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 2.5 mm2 island with a via at (75.93, 45.76)
+  no room  GND: 2.4 mm2 island near (92.5, 50.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 2.4 mm2 island with a via at (47.76, 25.82)
+  GND: stitched a 2.3 mm2 island with a via at (145.75, 32.22)
+  no room  GND: 2.3 mm2 island near (78.7, 45.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 2.2 mm2 island with a via at (131.51, 30.50)
+  GND: stitched a 2.0 mm2 island with a via at (45.78, 46.94)
+  no room  GND: 2.0 mm2 island near (79.4, 54.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.9 mm2 island near (74.3, 41.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.8 mm2 island near (142.5, 36.0) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.8 mm2 island near (83.5, 66.0) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 1.8 mm2 island with a via at (93.69, 60.55)
+  GND: stitched a 1.6 mm2 island with a via at (111.67, 64.17)
+  GND: stitched a 1.5 mm2 island with a via at (132.29, 43.98)
+  no room  GND: 1.5 mm2 island near (70.0, 47.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (27.3, 70.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (77.7, 55.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (30.4, 69.3) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.4 mm2 island near (76.3, 69.3) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.4 mm2 island near (65.1, 66.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.3 mm2 island near (47.6, 28.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 1.2 mm2 island with a via at (142.69, 31.65)
+  no room  GND: 1.1 mm2 island near (125.3, 40.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.1 mm2 island near (85.9, 51.9) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 1.1 mm2 island with a via at (29.64, 25.32)
+  GND: stitched a 1.1 mm2 island with a via at (117.34, 21.64)
+  no room  GND: 1.0 mm2 island near (75.6, 40.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.0 mm2 island near (88.4, 51.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.0 mm2 island near (82.9, 64.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  NO SPOT  GND: cut-off cluster near (72.9, 54.8) has no overlap with the main ground on the other layer - flag for a human
+  mezz70-ice40-charz-bringup.kicad_pcb: stitch placed 38 vias, 3 cut-off clusters with no spot, 24 islands with no room
+  NO SPOT  GND: cut-off cluster near (91.4, 57.9) has no overlap with the main ground on the other layer - flag for a human
+  no room  GND: 16.4 mm2 island near (86.6, 48.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  NO SPOT  GND: cut-off cluster near (67.8, 61.2) has no overlap with the main ground on the other layer - flag for a human
+  no room  GND: 10.3 mm2 island near (92.9, 38.5) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 6.0 mm2 island near (90.8, 46.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 5.3 mm2 island near (92.2, 55.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 4.5 mm2 island near (78.3, 67.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  GND: stitched a 2.6 mm2 island with a via at (80.15, 67.14)
+  no room  GND: 2.4 mm2 island near (92.5, 50.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 2.3 mm2 island near (78.7, 45.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 2.0 mm2 island near (79.4, 54.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.9 mm2 island near (74.3, 41.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.8 mm2 island near (142.5, 36.0) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.8 mm2 island near (83.5, 66.0) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (70.0, 47.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (27.3, 70.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (77.7, 55.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (30.4, 69.3) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.4 mm2 island near (76.3, 69.3) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.4 mm2 island near (65.1, 66.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.3 mm2 island near (47.6, 28.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.1 mm2 island near (125.3, 40.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.1 mm2 island near (85.9, 51.9) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.0 mm2 island near (75.6, 40.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.0 mm2 island near (88.4, 51.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.0 mm2 island near (82.9, 64.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  NO SPOT  GND: cut-off cluster near (72.9, 54.8) has no overlap with the main ground on the other layer - flag for a human
+  mezz70-ice40-charz-bringup.kicad_pcb: stitch placed 1 vias, 3 cut-off clusters with no spot, 23 islands with no room
+  NO SPOT  GND: cut-off cluster near (91.4, 57.9) has no overlap with the main ground on the other layer - flag for a human
+  no room  GND: 16.4 mm2 island near (86.6, 48.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  NO SPOT  GND: cut-off cluster near (67.8, 61.2) has no overlap with the main ground on the other layer - flag for a human
+  no room  GND: 10.3 mm2 island near (92.9, 38.5) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 6.0 mm2 island near (90.8, 46.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 5.3 mm2 island near (92.2, 55.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 4.5 mm2 island near (78.3, 67.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 2.4 mm2 island near (92.5, 50.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 2.3 mm2 island near (78.7, 45.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 2.0 mm2 island near (79.4, 54.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.9 mm2 island near (74.3, 41.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.8 mm2 island near (142.5, 36.0) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.8 mm2 island near (83.5, 66.0) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (70.0, 47.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (27.3, 70.6) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (77.7, 55.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.5 mm2 island near (30.4, 69.3) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.4 mm2 island near (76.3, 69.3) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.4 mm2 island near (65.1, 66.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.3 mm2 island near (47.6, 28.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.1 mm2 island near (125.3, 40.8) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.1 mm2 island near (85.9, 51.9) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.0 mm2 island near (75.6, 40.1) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.0 mm2 island near (88.4, 51.2) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  no room  GND: 1.0 mm2 island near (82.9, 64.4) - no legal via spot (KiCad deletes it; see tools/pour_check.py for the dams around it)
+  NO SPOT  GND: cut-off cluster near (72.9, 54.8) has no overlap with the main ground on the other layer - flag for a human
+  mezz70-ice40-charz-bringup.kicad_pcb: stitch placed 0 vias, 3 cut-off clusters with no spot, 23 islands with no room
+-- final checks
+
+DRC violations : 177  (clearance x91, silk_edge_clearance x9, silk_over_copper x7, silk_overlap x25, starved_thermal x26, track_width x19)
+Unconnected    : 166
+Parity issues  : 0  (none)
+Excluded (DRC) : 0
+ERC            : 2  (pin_to_pin x2)
+Ground vias    : mezz70-ice40-charz-bringup.kicad_pcb: 210 SMD ground pads, 209 pass, 0 missing a via, 1 ignored (203 use thermal spokes)
+Pour           : mezz70-ice40-charz-bringup.kicad_pcb: GND pour reach F.Cu 95.3%, B.Cu 97.4%; 15 lost pieces >= 2 mm2; 3 blocking dams, 4 via-joined dams, 7 of them fixable by re-routing (pour needs a 0.55 mm gap)
+   F.Cu: zone 9119 mm2, could hold pour 6532 mm2, main ground 6224 mm2 (reach 95.3%, coverage of zone 68.3%), islands 75.8 mm2, cut off 23.1 mm2
+   B.Cu: zone 9119 mm2, could hold pour 8411 mm2, main ground 8193 mm2 (reach 97.4%, coverage of zone 89.8%), islands 24.9 mm2, cut off 45.8 mm2
+   LOST  B.Cu cut-off   42.25 mm2 at (85.70, 50.52) - no room for a via; fenced by DIE_VG, MODE_VD, MODE_VG
+   LOST  B.Cu island    16.43 mm2 at (88.08, 46.61) - no room for a via; fenced by +3V3, MODE_AVDD, MODE_VG
+   LOST  F.Cu island    10.30 mm2 at (92.89, 38.49) - no room for a via; fenced by DUT_P13, FPGA_P14, FPGA_P15
+   LOST  F.Cu cut-off    9.11 mm2 at (67.55, 61.21) - a via fits (run gnd_via_place.py --stitch); fenced by +3V3, DUT_P30, DUT_P32
+   LOST  F.Cu island     6.02 mm2 at (90.81, 46.17) - no room for a via; fenced by FPGA_P2, FPGA_P3
+   LOST  F.Cu cut-off    5.63 mm2 at (78.65, 43.27) - no room for a via; fenced by DUT_P6, DUT_P7
+   LOST  F.Cu island     5.30 mm2 at (92.20, 55.07) - no room for a via; fenced by FPGA_P52, FPGA_P53, FPGA_P54
+   LOST  F.Cu island     4.46 mm2 at (81.20, 66.28) - no room for a via; fenced by DUT_P29, DUT_P30
+   LOST  B.Cu cut-off    3.57 mm2 at (69.04, 65.21) - no room for a via; fenced by +5V0A, DUT_CORE, DUT_IO, DUT_P30
+   LOST  F.Cu cut-off    3.54 mm2 at (91.42, 57.73) - no room for a via; fenced by FPGA_P49, FPGA_P50
+   LOST  F.Cu island     2.37 mm2 at (92.48, 50.77) - no room for a via; fenced by FPGA_P65, FPGA_P66
+   LOST  F.Cu island     2.31 mm2 at (78.73, 45.61) - no room for a via; fenced by +3V3, DUT_P1, DUT_P2
+   LOST  F.Cu cut-off    2.27 mm2 at (91.49, 56.35) - no room for a via; fenced by FPGA_P51, FPGA_P52
+   LOST  F.Cu cut-off    2.09 mm2 at (82.02, 44.91) - no room for a via; fenced by DUT_P4, DUT_P5
+   LOST  F.Cu island     2.00 mm2 at (79.43, 54.31) - no room for a via; fenced by DUT_IO, DUT_P55, DUT_P58
+   DAM  B.Cu at (78.50, 47.14) gap 0.02/0.55 mm between DIE_VG via and DIE_VG track; 42.2 mm2 behind it
+   DAM  F.Cu at (69.05, 62.87) gap 0.01/0.55 mm between +3V3 track and +3V3 track; 9.1 mm2 behind it
+   DAM  F.Cu at (76.98, 46.05) gap 0.43/0.55 mm between +3V3 via and DUT_P1 track; 2.3 mm2 behind it
+   dam  F.Cu at (29.89, 20.54) gap 0.02/0.55 mm between +5V0A track and +5V0A track; 51.9 mm2 behind it (joined through the other layer)
+   dam  B.Cu at (65.10, 54.56) gap 0.01/0.55 mm between DUT_AUX track and DUT_AUX track; 25.7 mm2 behind it (joined through the other layer)
+   dam  F.Cu at (36.13, 32.55) gap 0.53/0.55 mm between R30:1 (+5V9B) and /apower/adj track; 3.7 mm2 behind it (joined through the other layer)
+   dam  F.Cu at (81.88, 67.97) gap 0.39/0.55 mm between R18:2 (DUT_IO) and DUT_P29 track; 2.6 mm2 behind it (joined through the other layer)
+RESULT: NOT CLEAN

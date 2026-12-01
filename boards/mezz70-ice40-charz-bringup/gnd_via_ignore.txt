@@ -1,0 +1,2 @@
+# written by boards/gen/charz_bringup_board.py
+U33:2  # TCA9534 0x21 A1 strap: pin 3 beside it is GND with a via; the pour joins the two pads

@@ -16,3 +16,6 @@
 (rule "NextPCB pad with hole to pad"
 	(constraint clearance (min 0.4mm))
 	(condition "A.Pad_Type == 'Through-hole' && B.Type == 'Pad'"))
+
+(rule "one pour spoke"
+	(constraint min_resolved_spokes 1))

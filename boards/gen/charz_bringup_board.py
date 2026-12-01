@@ -1,4 +1,4 @@
-"""The combined tester: boards/mezz70-ice40-charz-bringup (4 layers, 132 x 70 mm), schematic first.
+"""The combined tester: boards/mezz70-ice40-charz-bringup (4 or 6 layers: LAYERS, 132 x 70 mm), schematic first.
 
     "C:/Program Files/KiCad/10.0/bin/python.exe" boards/gen/charz_bringup_board.py [--route] [--no-render]
 
@@ -19,7 +19,7 @@ One board for both jobs that lga_tests split over two boards (design notes and d
 
 Built on lga_tests/tools/lga/bringup_board.py (commit a110e3b): the design is data (harness_design), harness_sch draws
 it as a hierarchical schematic of KiCad library symbols, the board is placed from the same expansion, so kicad-cli's
-schematic parity passes.  Routing is off by default (--route runs the boards repo pipeline, hours).  Writes the
+schematic parity passes.  Routing is off by default (--route runs the board router in router/, minutes).  Writes the
 .kicad_sch files, the .kicad_pcb / .kicad_pro / .kicad_dru, lib/, renders/ (ERC, DRC with parity, netlist, views),
 gateware/pins.pcf, facts.json and README.md in boards/<proj>/.
 """
@@ -41,7 +41,7 @@ from common import KI_3D, KICAD_CLI, REPO  # noqa: E402
 PROJ = 'mezz70-ice40-charz-bringup'
 OUT = os.path.join(REPO, PROJ)
 LIB = 'Tester'
-DATE = '2026-11-28'
+DATE = '2026-11-30'
 GEN = 'boards/gen/charz_bringup_board.py'
 
 import harness_lib as hl  # noqa: E402
@@ -62,8 +62,8 @@ FX, FY = 56.0, 32.0                      # iCE40 centre       } bring-up frame (
 TX, TY = 82.0, 22.0                      # FT2232H centre     }  instanced at (DX, 0)); board x = this + DX
 JX, JY = 18.0, 32.0                      # J1, the COB receptacle
 HOLES = [(3.5, 3.5), (W - 3.5, 3.5), (3.5, H - 3.5), (W - 3.5, H - 3.5)]      # board frame
-ISLAND_X = 42.0                          # In2 is GND west of this line (under the island), +3V3 east of it
-GUARD_BOX = (25.0, 36.6, 43.0, 47.0)     # the SMU front end, board frame: GUARD poured on F.Cu here after routing
+ISLAND_X = 38.0                          # the PWR layer is GND west of this line (under the island), +3V3 east
+GUARD_BOX = (18.4, 34.3, 35.9, 45.8)     # the SMU front end, board frame: GUARD poured on F.Cu here after routing
 PAD_CSV = os.path.join(REPO, 'reference', 'partition', 'die_pads.csv')        # /pad_N -> template pad name (1 x 1)
 
 R0603, C0603 = 'Resistor_SMD:R_0603_1608Metric', 'Capacitor_SMD:C_0603_1608Metric'
@@ -88,21 +88,74 @@ SPDT = {12: ('AVDD_MON', 'MODE_AVDD'), 13: ('VG_ISL', 'MODE_VG'), 14: ('VD_ISL',
 
 # ---------------------------------------------------------------- FPGA pins
 # the bring-up board's plan (simple_tester.py) plus SI/WU, the TCXO in place of the 12 MHz oscillator, and the
-# island's seven lines on spare bank-1 pins (bank 1 = the right side, 73 at its bottom end)
+# island's seven lines on bank-1 pins (bank 1 = the right side, 73 at its bottom end; B23 below)
 OTHER = dict(st.OTHER)
 OTHER[93] = 'CLK_REF'
+# B20: a second I2C bus on 121 / 120 for the parts north of the DUT bundle (INA226 0x43 AVDD, MCP4728; TMP117, B21), so bus 1
+# (62 / 63, the iCE40's bottom edge) stays south of it; the Pmod moves one block east onto 112-119 (spare until now)
+# to free the pair between the bundle's top pins and the Pmod's lines.  Every bank runs at 3.3 V.
+for _p in range(115, 123):
+    OTHER.pop(_p)
+OTHER.update({119: 'PMOD1', 118: 'PMOD2', 117: 'PMOD3', 116: 'PMOD4', 115: 'PMOD7', 114: 'PMOD8', 113: 'PMOD9',
+              112: 'PMOD10', 121: 'SDA2', 120: 'SCL2'})
 FPGA_EXTRA = {91: 'FIFO_SIWU'}
-ISLAND_IO = {73: 'ADC_SCLK', 74: 'ADC_DIN', 75: 'ADC_DOUT', 76: 'ADC_CS', 78: 'AVDD_EN', 79: 'VS_CLAMP',
-             80: 'ALERT_AN'}
+# B23: the six lines that run south from the right side (ALERT_IO to U11, the LEDs' resistors, the button) take its
+# bottom pins, in the order their parts lie west to east, and the island's seven move up into their place.  On
+# 82-88 they ran down past the island pins' fan-outs (73-80, two via columns at 0.5 mm pitch) and took the outer
+# column: ADC_DOUT / ADC_CS were open in all three B22 first passes and in 9 of the 12 runs before.
+for _p in (82, 83, 84, 85, 87, 88):
+    OTHER.pop(_p)
+OTHER.update({73: 'ALERT_IO', 74: 'LED1', 75: 'LED2', 76: 'LED3', 78: 'LED4', 79: 'BTN'})
+ISLAND_IO = {80: 'ADC_SCLK', 82: 'ADC_DIN', 83: 'ADC_DOUT', 84: 'ADC_CS', 85: 'AVDD_EN', 87: 'VS_CLAMP',
+             88: 'ALERT_AN'}
 BUDGET = [('DUT signals (100 Ω)', len(st.DUT_PINS)), ('FT2232H channel B (+ SI/WU)', len(st.FIFO) + 1),
           ('Configuration SPI', len(st.FPGA_SPI)), ('Clock (TCXO)', 1), ('Rail control (core, I/O)', 6),
           ('Analog island (ADC SPI, AVDD_EN, VS_CLAMP, ALERT_AN)', len(ISLAND_IO)), ('LEDs and button', 5),
-          ('Pmod', 8)]
+          ('Pmod', 8), ('I²C bus 2 (AVDD monitor, DAC)', 2)]
 
 SETTLE = {}                              # ref -> axis: slide along it until the courtyard is clear (decoupling)
 # ref -> (dx, dy) mm after settling (the bring-up board's moves for ground-via room, 2026-11-24; same refs here
 # because the dut / fpga / usb sheets are unchanged and numbered first)
 NUDGE = {'C34': (0.0, -0.4), 'C36': (-0.4, -0.4), 'C35': (0.0, 0.4), 'C12': (-0.8, 0.0)}
+# ref -> (x, y, rot), board frame, applied last (B15): the user's hand placement of 2026-11-30 (the island packed to
+# the left, the 100 ohm arrays ringed round J1, the DUT-rail and AVDD monitors moved to the middle), rounded to
+# 0.05 mm, with the J1 ring re-spaced at 2.7 mm just outside J1's courtyard (the COB outline) and RN13 / RN14
+# swapped so no fan-out crosses, and C9 back clear of the contact-mode switches.  Sides are unchanged.
+# parts added after the hand placement get their designators after every sheet is built (LATE), so no existing
+# designator moves; their board-frame spots are in LATE_AT, by the placeholder name
+LATE, LATE_AT = [], {'R_SCL2': (67.6, 9.7, 90), 'R_SDA2': (69.2, 9.7, 90)}
+HAND = {
+    'C9': (56, 32, 90), 'C53': (61.8, 54, 90), 'C54': (63.6, 54, 90), 'C55': (66.6, 61.4, 0),
+    'C56': (74.3, 54, 90), 'C57': (76.1, 54, 90), 'C58': (79.1, 61.4, 0), 'C59': (54.6, 13.6, 90),
+    'C68': (54.4, 6.7, 90), 'C69': (57.9, 9.9, 0), 'C70': (63.3, 9.7, 180), 'C71': (67.7, 5.3, 90),
+    'C72': (44.6, 10.6, 0), 'C73': (42.6, 6.6, 180), 'C74': (24, 21.7, 180), 'C75': (34.6, 16.1, 0),
+    'C76': (34.6, 17.7, 0), 'C77': (32.6, 26.7, 0), 'C78': (11.4, 53.2, 180), 'C79': (3.6, 40.5, 90),
+    'C80': (8, 35.7, 180), 'C81': (11.6, 40.5, 90), 'C82': (6, 29.7, 270), 'C83': (7.6, 29.3, 270),
+    'C84': (9.2, 29.7, 270), 'C85': (14, 37.3, 90), 'C86': (14, 34.2, 90), 'C87': (14, 31.1, 90),
+    'C88': (14, 28, 90), 'C89': (34.6, 40.2, 270), 'C90': (29.4, 39.4, 0), 'C91': (23.15, 44.7, 180),
+    'C92': (23.15, 35.4, 180), 'C93': (19.9, 37.8, 270), 'C94': (27.5, 43.2, 180), 'C95': (27.5, 35.6, 180),
+    'C96': (25, 56.4, 180), 'FB4': (45.6, 6.6, 180), 'JP2': (29.6, 50.8, 90), 'Q1': (31.75, 22.3, 0),
+    'R15': (70.1, 50.4, 90), 'R16': (61.8, 61.9, 90), 'R17': (63.6, 61.9, 90), 'R18': (82.6, 50.4, 90),
+    'R19': (74.3, 61.9, 90), 'R20': (76.1, 61.9, 90), 'R21': (83.6, 57.9, 90), 'R22': (83.6, 61.4, 90),
+    'R32': (57.9, 11.4, 0), 'R33': (63.1, 5.3, 0), 'R34': (48.6, 10.6, 270), 'R35': (31.4, 16.1, 0),
+    'R36': (31.4, 17.7, 0), 'R37': (31.6, 19.7, 0), 'R38': (31.6, 24.9, 0), 'R39': (29.4, 26.7, 0),
+    'R40': (11.4, 49, 0), 'R41': (6.2, 53.2, 90), 'R42': (12.4, 37.3, 90), 'R43': (12.4, 34.2, 90),
+    'R44': (12.4, 31.1, 90), 'R45': (12.4, 28, 90), 'R46': (34.6, 43.4, 270), 'R47': (19.9, 41.8, 270),
+    'R48': (30.6, 43.2, 180), 'R49': (30.6, 35.6, 180), 'R50': (34.6, 36.6, 270), 'R51': (33, 52, 0),
+    'R52': (33, 53.5, 0), 'R53': (33, 55, 0), 'R54': (33, 56.5, 0), 'RN1': (41.55, 30.65, 180),
+    'RN2': (41.55, 27.95, 180), 'RN3': (41.55, 25.25, 180), 'RN4': (50, 21.9, 90), 'RN5': (58.45, 25.25, 0),
+    'RN6': (58.45, 27.95, 0), 'RN7': (58.45, 30.65, 0), 'RN8': (58.45, 33.35, 0), 'RN9': (58.45, 36.05, 0),
+    'RN10': (58.45, 38.75, 0), 'RN11': (50.6, 41.45, 270), 'RN12': (41.55, 38.75, 180),
+    'RN13': (41.55, 36.05, 180), 'RN14': (41.55, 33.35, 180), 'U8': (63.6, 50.4, 0), 'U9': (66.6, 57.9, 0),
+    'U10': (76.1, 50.4, 0), 'U11': (79.1, 57.9, 0), 'U12': (52.0, 13.6, 0), 'U16': (57.9, 6.7, 0),
+    'U17': (63.3, 9.7, 0), 'U18': (44.6, 10.6, 180), 'U19': (24, 21.7, 0), 'U20': (11.4, 53.2, 0),
+    'U21': (7.6, 40.5, 90), 'U22': (7.6, 29.7, 90), 'U23': (29.4, 39.4, 180), 'U24': (23.15, 42, 180),
+    'U25': (23.15, 38, 180), 'U26': (25, 56.4, 0)
+}
+# B22: the DUT_AUX jumper (template spot JX, JY + 11, on B.Cu) stood under RN11's FPGA pads, where their fan-out
+# vias go, and DUT_CORE / DUT_IO, which meet on its pads, cut across RN11 to reach it (batch 12: RN11:7 / 8 open
+# in 5 of 6 runs).  East onto those rails' own way in from U9 / U11, clear of U32.
+HAND['JP1'] = (53.8, 45.5, 180)
 
 
 # ---------------------------------------------------------------- helpers (as bringup_board.py)
@@ -304,8 +357,10 @@ def t_fpga(d, sig):
     # 16 MHz TCXO on GBIN3 (pin 93), the time base of every count (charz die); 16 x 25 / 4 = 100 MHz in the PLL.
     # Same footprint and pinout as the bring-up board's 12 MHz oscillator (1 enable, 2 GND, 3 out, 4 VDD)
     fixed(t, REF('X'), '16MHz TCXO', 'Oscillator:ASE-xxxMHz', 'Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm',
-          {1: G('+3V3'), 2: G('GND'), 3: G('CLK_REF'), 4: G('+3V3')}, 71.5, 36.0)
-    two(t, 'C', G('+3V3'), G('GND'), '100n', 71.5, 39.5, 0)
+          {1: G('+3V3'), 2: G('GND'), 3: G('CLK_REF'), 4: G('+3V3')}, 74.5, 36.5)
+    two(t, 'C', G('+3V3'), G('GND'), '100n', 74.5, 40.0, 0)
+    # 3 mm further from the iCE40 than the bring-up board (2026-11-30): 2-3 mm off its east row they stood in front
+    # of the island's pins 73-80, whose lines then had no way in (routing v15-v18)
     return t
 
 
@@ -399,9 +454,11 @@ def t_rails(d):
     for net, x in (('DUT_CORE', 12.0), ('DUT_IO', 16.0), ('GND', 20.0)):
         t.add(REF('TP'), net, 'Connector:TestPoint', 'TestPoint:TestPoint_Pad_1.5x1.5mm', {'1': G(net)},
               x=x, y=66.2)
-    # board temperature beside the COB (charz die: every record logs it), TMP117 at I2C 0x48 (ADD0 to GND)
+    # board temperature beside the COB (charz die: every record logs it), TMP117 at I2C 0x48 (ADD0 to GND).
+    # B21: north of J1 on bus 2, pins 1 / 6 facing that bus.  South of J1 it stood in the DUT bundle's south channel
+    # with both bus-1 pins facing the bundle: SDA there was open in every route of batches 6-11, with RN12's lines.
     fixed(t, REF('U'), 'TMP117', f'{LIB}:TMP117', 'Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm',
-          {1: G('SCL'), 2: G('GND'), 3: None, 4: G('GND'), 5: G('+3V3'), 6: G('SDA'), 7: G('GND')}, 15.5, 42.8)
+          {1: G('SCL2'), 2: G('GND'), 3: None, 4: G('GND'), 5: G('+3V3'), 6: G('SDA2'), 7: G('GND')}, 15.5, 42.8)
     two(t, 'C', G('+3V3'), G('GND'), '100n', 18.1, 42.8, 90)
     return t
 
@@ -475,16 +532,20 @@ def t_avdd(d):
     t = d.tpl('avdd', 'Die AVDD: switch + INA226 (0x43)')
     ic(t, 'TPS22918DBV', 'Power_Management:TPS22917DBV', SOT236,
        {1: G('+3V3'), 2: G('GND'), 3: G('AVDD_EN'), 4: 'ct', 5: 'avdd_sw', 6: 'avdd_sw'}, 30.6, 13.4)
-    two(t, 'C', G('+3V3'), G('GND'), '1u', 27.6, 13.4, 90)
+    # x 27.1, not 27.6: at 27.6 its +3V3 pad sat on the only via spot of the switch's GND pin 2 (2026-11-29)
+    two(t, 'C', G('+3V3'), G('GND'), '1u', 27.1, 13.4, 90)
     two(t, 'C', 'ct', G('GND'), '1n', 30.6, 16.6, 0)
     two(t, 'R', G('AVDD_EN'), G('GND'), '4k7', 30.6, 18.1, 0)
     two(t, 'R', 'avdd_sw', G('AVDD_MON'), '0.5 1%', 35.8, 12.0, 0, fp=R1206)
     t.add(REF('U'), 'INA226', f'{LIB}:INA226', MSOP10,
-          {'A1': G('GND'), 'A0': G('SCL'), '~{ALERT}': G('ALERT_AN'), 'SDA': G('SDA'), 'SCL': G('SCL'),
+          {'A1': G('GND'), 'A0': G('SCL2'), '~{ALERT}': G('ALERT_AN'), 'SDA': G('SDA2'), 'SCL': G('SCL2'),
            'VS': G('+3V3'), 'GND': G('GND'), 'VBUS': G('AVDD_MON'), 'IN-': G('AVDD_MON'), 'IN+': 'avdd_sw'},
           x=36.0, y=16.4)
     two(t, 'C', G('+3V3'), G('GND'), '100n', 36.0, 16.4, 0, 'B')
     two(t, 'C', G('AVDD_MON'), G('GND'), '1u', 40.4, 12.0, 90)
+    # I2C bus 2's pull-ups (B20), beside the INA226
+    for net in ('SCL2', 'SDA2'):
+        LATE.append(fixed(t, f'R_{net}', '4k7', SYM['R'], R0603, {1: G(net), 2: G('+3V3')}, 40.4, 15.4, 90))
     return t
 
 
@@ -494,7 +555,7 @@ def t_bias(d):
     shunt read by INA226 0x42 and is clamped to 0 V by a 2N7002 until the gateware releases it."""
     t = d.tpl('bias', 'Bias: DAC, buffers VG VD VS + set point, VS monitor (0x42)')
     ic(t, 'MCP4728', 'Analog_DAC:MCP4728', MSOP10,
-       {1: G('+3V3A'), 2: G('SCL'), 3: G('SDA'), 4: G('DAC_LDAC'), 5: None, 6: 'dac_vg', 7: 'dac_vd', 8: 'dac_vs',
+       {1: G('+3V3A'), 2: G('SCL2'), 3: G('SDA2'), 4: G('DAC_LDAC'), 5: None, 6: 'dac_vg', 7: 'dac_vd', 8: 'dac_vs',
         9: 'dac_set', 10: G('GND')}, 25.6, 24.4)
     two(t, 'C', G('+3V3A'), G('GND'), '100n', 25.6, 24.4, 0, 'B')
     two(t, 'R', G('DAC_LDAC'), G('GND'), '10k', 21.6, 24.4, 90)
@@ -539,8 +600,10 @@ def t_smu(d):
        {1: G('ADC_SCLK'), 2: G('ADC_CS'), 3: G('GND'), 4: G('GND'), 5: G('GND'), 6: 'ain3', 7: 'ain2', 8: G('GND'),
         9: G('VREF'), 10: 'ain1', 11: 'ain0', 12: G('+5V0A'), 13: G('+3V3'), 14: None, 15: G('ADC_DOUT'),
         16: G('ADC_DIN')}, 16.4, 25.6)
+    # the middle cap sits 0.4 mm east: in line with the other two its GND pad had no via spot (its row-mates above and
+    # below, the ADS1220's GND pins 4-5 on the front beside it; 2026-11-29)
     for i, net in enumerate(('+5V0A', '+3V3', 'VREF')):
-        two(t, 'C', G(net), G('GND'), '100n', 16.4, 24.0 + 1.6 * i, 0, 'B')
+        two(t, 'C', G(net), G('GND'), '100n', 16.4 + (0.4 if i == 1 else 0.0), 24.0 + 1.6 * i, 0, 'B')
     for i, (src, dst) in enumerate((('TIA_OUT', 'ain0'), ('M100K', 'ain1'), ('M1K', 'ain2'), ('SENSE_BUF', 'ain3'))):
         x = 8.8 + 3.1 * i
         two(t, 'R', G(src), dst, '1k', x, 30.4, 0)
@@ -589,8 +652,12 @@ TPS = ['AVDD_MON', 'VG_ISL', 'VD_ISL', 'VS_MON', 'GUARD', 'VREF', '+5V0A', '+5V9
 TP_X0, TP_DX, TP_Y = 9.0, 2.8, 66.4
 
 
+SW_X, SW_Y = 46.0, 46.5          # contact-mode switch column (board frame), 4 mm pitch, caps 3.4 mm right
+
+
 def t_amode(d):
-    """Contact modes, on the back right of J1 between it and the resistor column.  12-15: a 74LVC1G3157 each (A = the
+    """Contact modes, on the back south-west of J1 (SW_X, SW_Y; PLAN B16: under the east arrays their vias blocked the
+    arrays' fan-out to the iCE40).  12-15: a 74LVC1G3157 each (A = the
     contact, B1 = island, B2 = the FPGA line DUT_P<pad>; S low = island, pulled low; VS's force path is a TS5A3159A
     instead, NC = island), plus a 74LVC1G3157 for VS's sense line
     (A = VS_FB, B1 = the contact, B2 = VS_MON: the VS loop closes at the contact in island mode, on the board in FPGA
@@ -601,23 +668,23 @@ def t_amode(d):
     names = {}
     nets, _, _ = st.ref_nets()
     sig = st.sig_names(nets)
-    y = 21.0
+    y = SW_Y
     for k, (isl, mode) in SPDT.items():
         names[k] = 'DUT_' + sig[k]
         if k == 15:
             # VS carries the p-lane source current (tens of mA): TS5A3159A, 0.9 ohm max, +/-200 mA, on +5V0A so a
             # fault up to 5 V stays in its signal range; IN low = NC (pin 3) to COM = island
             ic(t, 'TS5A3159A', f'{LIB}:TS5A3159A', SOT236,
-               {1: G(names[k]), 2: G('GND'), 3: G(isl), 4: G(ANALOG[k]), 5: G('+5V0A'), 6: G(mode)}, 60.0, y, 0, 'B')
-            two(t, 'C', G('+5V0A'), G('GND'), '100n', 63.4, y, 90, 'B')
+               {1: G(names[k]), 2: G('GND'), 3: G(isl), 4: G(ANALOG[k]), 5: G('+5V0A'), 6: G(mode)}, SW_X, y, 0, 'B')
+            two(t, 'C', G('+5V0A'), G('GND'), '100n', SW_X + 3.4, y, 90, 'B')
         else:
             ic(t, '74LVC1G3157', '74xGxx:74LVC1G3157', SOT236,
-               {1: G(names[k]), 2: G('GND'), 3: G(isl), 4: G(ANALOG[k]), 5: G('+3V3'), 6: G(mode)}, 60.0, y, 0, 'B')
-            two(t, 'C', G('+3V3'), G('GND'), '100n', 63.4, y, 90, 'B')
+               {1: G(names[k]), 2: G('GND'), 3: G(isl), 4: G(ANALOG[k]), 5: G('+3V3'), 6: G(mode)}, SW_X, y, 0, 'B')
+            two(t, 'C', G('+3V3'), G('GND'), '100n', SW_X + 3.4, y, 90, 'B')
         y += 4.0
     ic(t, '74LVC1G3157', '74xGxx:74LVC1G3157', SOT236,
-       {1: G('VS_MON'), 2: G('GND'), 3: G('DIE_VS'), 4: G('VS_FB'), 5: G('+3V3'), 6: G('MODE_VS')}, 60.0, y, 0, 'B')
-    two(t, 'C', G('+3V3'), G('GND'), '100n', 63.4, y, 90, 'B')
+       {1: G('VS_MON'), 2: G('GND'), 3: G('DIE_VS'), 4: G('VS_FB'), 5: G('+3V3'), 6: G('MODE_VS')}, SW_X, y, 0, 'B')
+    two(t, 'C', G('+3V3'), G('GND'), '100n', SW_X + 3.4, y, 90, 'B')
     f_fp, s_fp = 'DUT_' + sig[29], 'DUT_' + sig[28]
     # ch1 FORCE -> FPGA line (series), ch2 FPGA line -> GUARD, ch3 FPGA line -> GUARD, ch4 SENSE -> FPGA line
     ic(t, 'TMUX1112', f'{LIB}:TMUX1112', TSSOP16,
@@ -628,12 +695,18 @@ def t_amode(d):
     ic(t, 'TCA9534', 'Interface_Expansion:TCA9534', TSSOP16,
        {1: G('+3V3'), 2: G('GND'), 3: G('GND'), 4: G('MODE_AVDD'), 5: G('MODE_VG'), 6: G('MODE_VD'), 7: G('MODE_VS'),
         8: G('GND'), 9: G('F_SER'), 10: G('F_GRD'), 11: G('S_SER'), 12: G('S_GRD'), 13: None, 14: G('SCL'),
-        15: G('SDA'), 16: G('+3V3')}, 60.4, 50.6, 0, 'B')
-    two(t, 'C', G('+3V3'), G('GND'), '100n', 65.4, 50.6, 90, 'B')
+        15: G('SDA'), 16: G('+3V3')}, 60.4, 50.6, 180, 'B')     # turned (2026-11-30): pins 1-8 face the switches
+    # it drives, and GND pins 2-3 leave the side under U8 (front), whose pads covered both via spots of pin 3
+    # 6.0 mm right, not 5.0: closer, its pad sat 0.1 mm from the via spot on pin 3's outward spoke (every run until
+    # 2026-11-30 left U33:3 without a ground via)
+    two(t, 'C', G('+3V3'), G('GND'), '100n', 66.0, 50.6, 90, 'B')
     pulls = [('MODE_AVDD', 'GND'), ('MODE_VG', 'GND'), ('MODE_VD', 'GND'), ('MODE_VS', 'GND'), ('F_SER', 'GND'),
              ('F_GRD', '+3V3'), ('S_SER', 'GND'), ('S_GRD', '+3V3')]
+    # B24: two columns of four south of the TCA9534 that drives them (MODE_* west, toward the switches; the TMUX
+    # controls east).  At (69, 36-47) they were a column of 16 B.Cu pads and their plane vias across the channel the
+    # DUT bundle crosses between J1 and the iCE40's bottom-left corner, off every one of their own nets' paths.
     for i, (net, pull) in enumerate(pulls):
-        two(t, 'R', G(net), G(pull), '100k', 69.0, 36.0 + 1.6 * i, 0, 'B')
+        two(t, 'R', G(net), G(pull), '100k', 55.5 + 5.5 * (i // 4), 54.5 + 1.6 * (i % 4), 0, 'B')
     return t
 
 
@@ -650,6 +723,9 @@ def design(sig):
     for fn in island:
         t = fn()
         d.inst(t, t.name, base=0, label=t.title)
+    for p in LATE:                                  # the next free designators: none of the placed parts moves
+        HAND[REF(p.ref[0])] = LATE_AT[p.ref]
+        p.ref = list(HAND)[-1]
     d.sheet_comment = lambda tpl: f'{PROJ}: sheet {tpl.name}'
     d.root_title_block = ('Mezzanine COB tester: bring-up + gf803 charz (iCE40HX4K)', [
         'Any wafer.space mezzanine COB: 56 x 100 ohm to an iCE40HX4K, FT2232H on USB-C, monitored 3.3 V rails',
@@ -671,21 +747,35 @@ def check_pads(nets):
 NEXTPCB = dict(
     track=0.08, clearance=0.10, annular=0.10, hole_to_hole=0.30, via_to_track=0.18, pth_to_track=0.23,
     smd_to_smd=0.15, pth_to_pad=0.40, edge=0.20, mask_expansion=0.04, mask_web=0.09, silk_line=0.12, silk_text=0.76,
-    silk_to_pad=0.15, dk=4.2)            # NextPCB standard 4-layer process, as bringup_board.py (read 2026-11-24)
+    silk_to_pad=0.15, dk=4.2)            # NextPCB standard multilayer process, as bringup_board.py (read 2026-11-24)
 
-STACK = (('F.Mask', 'Top Solder Mask', 0.01), ('F.Cu', 'copper', 0.035), ('dielectric 1', 'prepreg', 0.2104),
-         ('In1.Cu', 'copper', 0.0152), ('dielectric 2', 'core', 1.065), ('In2.Cu', 'copper', 0.0152),
-         ('dielectric 3', 'prepreg', 0.2104), ('B.Cu', 'copper', 0.035), ('B.Mask', 'Bottom Solder Mask', 0.01))
+# Copper layers.  4: F.Cu / GND / PWR / B.Cu, the bring-up board's stack.  6: F.Cu / GND / SIG2 / SIG3 / PWR / B.Cu,
+# two inner signal layers between the GND plane and the PWR layer (PWR keeps the 4-layer board's In2 pours).
+LAYERS = 6
+STACK4 = (('F.Mask', 'Top Solder Mask', 0.01), ('F.Cu', 'copper', 0.035), ('dielectric 1', 'prepreg', 0.2104),
+          ('In1.Cu', 'copper', 0.0152), ('dielectric 2', 'core', 1.065), ('In2.Cu', 'copper', 0.0152),
+          ('dielectric 3', 'prepreg', 0.2104), ('B.Cu', 'copper', 0.035), ('B.Mask', 'Bottom Solder Mask', 0.01))
+# nominal 1.6 mm six-layer build (confirm NextPCB's stack when ordering; nothing here is impedance-controlled)
+STACK6 = (('F.Mask', 'Top Solder Mask', 0.01), ('F.Cu', 'copper', 0.035), ('dielectric 1', 'prepreg', 0.2104),
+          ('In1.Cu', 'copper', 0.0152), ('dielectric 2', 'core', 0.3), ('In2.Cu', 'copper', 0.0152),
+          ('dielectric 3', 'prepreg', 0.4284), ('In3.Cu', 'copper', 0.0152), ('dielectric 4', 'core', 0.3),
+          ('In4.Cu', 'copper', 0.0152), ('dielectric 5', 'prepreg', 0.2104), ('B.Cu', 'copper', 0.035),
+          ('B.Mask', 'Bottom Solder Mask', 0.01))
+STACK = STACK6 if LAYERS == 6 else STACK4
 
 
 class Board(hb.Board):
     def __init__(self):
         self.b = pcbnew.BOARD()
-        self.b.SetCopperLayerCount(4)
-        self.b.SetLayerName(pcbnew.In1_Cu, 'GND')
-        self.b.SetLayerName(pcbnew.In2_Cu, 'PWR')
-        self.b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
-        self.b.SetLayerType(pcbnew.In2_Cu, pcbnew.LT_MIXED)
+        self.b.SetCopperLayerCount(LAYERS)
+        inner = [(pcbnew.In1_Cu, 'GND', pcbnew.LT_POWER)]
+        if LAYERS == 6:
+            inner += [(pcbnew.In2_Cu, 'SIG2', pcbnew.LT_SIGNAL), (pcbnew.In3_Cu, 'SIG3', pcbnew.LT_SIGNAL)]
+        self.pwr = pcbnew.In4_Cu if LAYERS == 6 else pcbnew.In2_Cu
+        inner.append((self.pwr, 'PWR', pcbnew.LT_MIXED))
+        for lid, name, typ in inner:
+            self.b.SetLayerName(lid, name)
+            self.b.SetLayerType(lid, typ)
         self.nets, self.netlist, self.fps, self.parts, self.overflow = {}, None, {}, {}, []
 
     def outline(self):
@@ -712,7 +802,7 @@ class Board(hb.Board):
         ds.m_SolderMaskMinWidth = FromMM(NEXTPCB['mask_web'])
         ds.SetBoardThickness(FromMM(sum(t for _, _, t in STACK)))
         nc = ds.m_NetSettings.GetDefaultNetclass()
-        nc.SetTrackWidth(FromMM(0.2))
+        nc.SetTrackWidth(FromMM(DEFAULT_W))
         nc.SetClearance(FromMM(0.15))
         nc.SetViaDiameter(FromMM(0.6))
         nc.SetViaDrill(FromMM(0.3))
@@ -737,13 +827,14 @@ class Board(hb.Board):
         self.b.Add(z)
 
     def planes(self):
-        """F.Cu, In1, B.Cu: GND over the whole board.  In2: +3V3 under the bring-up part (as that board), GND under
-        the analog island, so no digital supply plane runs under the SMU and the bias buffers."""
+        """F.Cu, In1, B.Cu: GND over the whole board.  PWR (In2 of 4, In4 of 6): +3V3 under the bring-up part (as
+        that board), GND under the analog island, so no digital supply plane runs under the SMU and the bias buffers.
+        SIG2 / SIG3 (6 layers): signals only."""
         self.pour(pcbnew.F_Cu, 'GND')
         self.pour(pcbnew.In1_Cu, 'GND')
         m = 0.3
-        self.pour(pcbnew.In2_Cu, 'GND', (m, m, ISLAND_X - 0.2, H - m))
-        self.pour(pcbnew.In2_Cu, '+3V3', (ISLAND_X + 0.2, m, W - m, H - m))
+        self.pour(self.pwr, 'GND', (m, m, ISLAND_X - 0.2, H - m))
+        self.pour(self.pwr, '+3V3', (ISLAND_X + 0.2, m, W - m, H - m))
         self.pour(pcbnew.B_Cu, 'GND')
 
     def clash(self, ref, gap=0.05):
@@ -846,47 +937,152 @@ class Board(hb.Board):
 
 COB = (14.05, 16.05)                     # the 1 x 1 mezzanine COB's outline (reference board), centred on J1
 
-SILK = [   # (x1, y1, x2, y2, label), bring-up frame: the bring-up board's blocks, drawn at x + DX
-    (31.4, 11.8, 34.6, 52.4, '100 Ω'), (43.6, 19.6, 68.4, 44.4, 'iCE40HX4K'), (74.6, 14.4, 89.4, 29.0, 'FT2232H'),
-    (59.0, 46.0, 75.2, 56.2, 'flash'), (5.8, 45.4, 31.2, 64.2, 'DUT rails'), (75.4, 47.4, 81.0, 56.2, '1.2 V'),
-    (82.6, 53.0, 96.0, 62.4, '3.3 V'), (62.8, 58.0, 82.2, 66.0, 'LEDs, button'), (81.2, 30.6, 90.6, 43.2, 'EEPROM'),
-    (90.8, 25.0, 97.4, 33.6, '12 MHz'),
-]
-ISLAND_SILK = [   # board frame: (x1, y1, x2, y2, label, (label x, y, angle))
-    (26.0, 10.6, 42.0, 19.6, 'AVDD', (34.0, 9.7, 0)), (2.0, 20.2, 21.0, 33.0, 'ADC, ref', (7.5, 19.6, 0)),
-    (21.0, 21.6, 30.4, 30.0, 'DAC', (25.7, 20.7, 0)), (8.4, 34.2, 25.6, 45.6, 'bias buffers', (7.6, 40.0, 90)),
-    (6.0, 45.8, 17.0, 54.0, 'VS monitor', (11.5, 54.9, 0)),
-    (GUARD_BOX[0], GUARD_BOX[1], GUARD_BOX[2] - 0.4, GUARD_BOX[3], 'mini-SMU', (33.8, 35.7, 0)),
-    (18.0, 49.0, 31.6, 57.4, 'ranges', (24.8, 58.3, 0)),
+# silk boxes: label, members; each box is drawn 0.3 mm round its members' front courtyards with the label above it,
+# so the boxes follow the placement (B15).  The mini-SMU box is GUARD_BOX.
+GROUPS = [
+    ('iCE40HX4K', 'U1'), ('FT2232H', 'U2'), ('flash', 'C31 R3 R4 R5 U3'), ('1.2 V', 'C51 C52 U7'),
+    ('3.3 V', 'C49 C50 U6'), ('LEDs, button', 'D2 D3 D4 D5 R23 R24 R25 R26 SW1'), ('EEPROM', 'C47 R8 R9 R10 R11 U4'),
+    ('crystal', 'C45 C46 Y1'),
+    ('DUT rails', 'C53 C54 C55 C56 C57 C58 R15 R16 R17 R18 R19 R20 R21 R22 U8 U9 U10 U11'),
+    ('AVDD', 'C68 C69 C71 R32 R33 U16 U17'), ('ADC, ref', 'C79 C80 C81 C85 C86 C87 C88 R42 R43 R44 R45 U21 U22'),
+    ('DAC', 'C73 FB4 R34 U18'), ('bias buffers', 'C75 C76 C77 Q1 R35 R36 R37 R38 R39 U19'),
+    ('VS monitor', 'R40 R41 U20'), ('ranges', 'R51 R52 R53 R54 U26'),
 ]
 ISLAND_TEXT = [('boost 7.9 V', 30.0, 1.0, 0), ('5.0 V', 10.4, 1.0, 0), ('5.9 V', 2.3, 15.4, 90)]
 
 
+def _hits(bd, item, layer):
+    """Pads on layer's side (0.1 mm: the mask opening) and silk on layer (0.05 mm) that item's shape meets, as KiCad's
+    silk_over_copper / silk_overlap test them (shape against shape; the boxes only pre-filter)."""
+    cu = pcbnew.F_Cu if layer == pcbnew.F_SilkS else pcbnew.B_Cu
+    me, sh = item.m_Uuid.AsString(), item.GetEffectiveShape(layer)
+    g = item.GetBoundingBox()
+    g.Inflate(FromMM(0.2))
+    out = []
+    for fp in bd.b.GetFootprints():
+        if not g.Intersects(fp.GetBoundingBox(False, False)):
+            continue
+        out += [p for p in fp.Pads() if p.IsOnLayer(cu) and g.Intersects(p.GetBoundingBox())
+                and sh.Collide(p.GetEffectiveShape(cu), FromMM(0.1))]
+        out += [i for i in fp.GraphicalItems() if i.GetLayer() == layer and g.Intersects(i.GetBoundingBox())
+                and sh.Collide(i.GetEffectiveShape(layer), FromMM(0.05))]
+    out += [i for i in bd.b.GetDrawings() if i.GetLayer() == layer and i.m_Uuid.AsString() != me
+            and g.Intersects(i.GetBoundingBox()) and sh.Collide(i.GetEffectiveShape(layer), FromMM(0.05))]
+    return out
+
+
+SILK_STUCK = []
+
+
+def _mm(v):
+    """A board point (IU) in board mm, as bd.P takes it."""
+    return ToMM(v.x) - hb.X0, ToMM(v.y) - hb.Y0
+
+
+def _label(bd, s, spots, layer=pcbnew.F_SilkS, h=0.8, angle=0):
+    """Silk text at the first of spots (board mm) clear of pads and other silk; else at the first (listed in
+    SILK_STUCK, printed by main)."""
+    t = pcbnew.PCB_TEXT(bd.b)
+    t.SetText(s)
+    t.SetLayer(layer)
+    t.SetTextSize(VECTOR2I(FromMM(h), FromMM(h)))
+    t.SetTextThickness(FromMM(h * 0.15))
+    t.SetTextAngleDegrees(angle)
+    t.SetMirrored(layer == pcbnew.B_SilkS)
+    bd.b.Add(t)
+    for x, y in spots:
+        t.SetPosition(bd.P(x, y))
+        if not _hits(bd, t, layer):
+            return
+    t.SetPosition(bd.P(*spots[0]))
+    SILK_STUCK.append(s)
+
+
+def _near(x, y, step=1.0):
+    """Candidate spots round (x, y): itself, then up / down, then sideways, widening."""
+    return [(x, y)] + [(x + dx * step, y + dy * step) for k in (1, 2, 3)
+                       for dx, dy in ((0, -k), (0, k), (-2 * k, 0), (2 * k, 0), (-2 * k, -k), (2 * k, -k))]
+
+
+def _bounds(bd, refs):
+    """Board-mm bbox of the front parts' courtyards and front silk (a pin-1 mark can stand outside the courtyard)."""
+    out = []
+    for r in refs:
+        f = bd.fps[r]
+        if f.GetLayer() != pcbnew.F_Cu:
+            continue
+        out.append(bd.crt(f))
+        for g in f.GraphicalItems():
+            if g.GetLayer() == pcbnew.F_SilkS:
+                bb = g.GetBoundingBox()
+                (ax, ay), (bx, by) = _mm(bb.GetOrigin()), _mm(bb.GetEnd())
+                out.append((ax, ay, bx, by))
+    return (min(b[0] for b in out), min(b[1] for b in out), max(b[2] for b in out), max(b[3] for b in out))
+
+
 def silk(bd):
-    for x1, y1, x2, y2, label in SILK:
-        if label == '12 MHz':
-            label = 'crystal'
-        bd.box(x1 + DX, y1, x2 + DX, y2, label)
-    for x1, y1, x2, y2, label, (lx, ly, ang) in ISLAND_SILK:
-        for (ax, ay), (bx, by) in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))):
-            bd.silk_line(ax, ay, bx, by)
-        bd.text(label, lx, ly, h=0.9, angle=ang)
+    # group boxes first, all of them, then every label (so no label lands on a box drawn after it).  A box takes in
+    # any other front part whose courtyard its outline would cut (it would cross that part's pads or silk).
+    boxes = []
+    for label, refs in GROUPS:
+        members = set(refs.split())
+        while True:
+            x1, y1, x2, y2 = _bounds(bd, members)
+            x1, y1, x2, y2 = x1 - 0.3, y1 - 0.3, x2 + 0.3, y2 + 0.3
+            cut = []
+            for r, f in bd.fps.items():
+                if r in members or f.GetLayer() != pcbnew.F_Cu:
+                    continue
+                c = bd.crt(f)
+                meets = c[0] < x2 and x1 < c[2] and c[1] < y2 and y1 < c[3]
+                inside = x1 <= c[0] and c[2] <= x2 and y1 <= c[1] and c[3] <= y2
+                if meets and not inside:
+                    cut.append(r)
+            if not cut:
+                break
+            members |= set(cut)
+        for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))):
+            bd.silk_line(*a, *b)
+        boxes.append((label, x1, y1, x2, y2))
+    gx1, gy1, gx2, gy2 = GUARD_BOX
+    for a, b in (((gx1, gy1), (gx2, gy1)), ((gx2, gy1), (gx2, gy2)), ((gx2, gy2), (gx1, gy2)), ((gx1, gy2), (gx1, gy1))):
+        bd.silk_line(*a, *b)
+    boxes.append(('mini-SMU', gx1, gy1, gx2, gy2))
+    for label, x1, y1, x2, y2 in boxes:
+        cx, top, bot = (x1 + x2) / 2, y1 - 0.9, y2 + 0.9
+        q = (x2 - x1) / 4
+        spots = [(cx, top), (cx, bot), (cx - q, top), (cx + q, top), (cx - q, bot), (cx + q, bot)]
+        if y1 < 2.0:
+            spots = spots[1:2] + spots[0:1] + spots[2:]
+        _label(bd, label, spots, h=0.9)
     for label, x, y, ang in ISLAND_TEXT:
-        bd.text(label, x, y, h=0.8, angle=ang)
-    bd.text('mezzanine COB', JX + DX, JY - 9.4, h=0.9)
-    bd.text('pin 1', JX + DX + 4.4, JY - 7.2, h=0.8)
-    bd.text('Pmod', 50.0 + DX, 6.8, h=0.8)
-    bd.text('USB-C', 93.0 + DX, 5.0, h=0.8)
-    bd.text('16 MHz TCXO', 71.5 + DX, 33.6, h=0.8)
-    bd.text('core  I/O  GND', 16.0 + DX, 68.6, h=0.8)
-    bd.text(f'{PROJ}  rev A  {DATE}', 45.0 + DX, 66.4, h=1.0)
-    bd.text('wafer.space COB bring-up + gf803 charz tester', 45.0 + DX, 68.2, h=0.8)
-    bd.text('analog island', 20.0, 69.0, h=1.0)
+        _label(bd, label, _near(x, y), h=0.8, angle=ang)
+    _label(bd, 'mezzanine COB', _near(JX + DX, JY - 9.4), h=0.9)
+    _label(bd, 'pin 1', _near(JX + DX + 4.4, JY - 7.2, 0.5), h=0.8)
+    _label(bd, 'Pmod', _near(50.0 + DX, 6.8), h=0.8)
+    _label(bd, 'USB-C', _near(93.0 + DX, 5.0), h=0.8)
+    _label(bd, '16 MHz TCXO', _near(74.5 + DX, 34.1, 0.5), h=0.8)
+    _label(bd, 'core  I/O  GND', _near(16.0 + DX, 68.6, 0.5), h=0.8)
+    _label(bd, f'{PROJ}  rev A  {DATE}', _near(45.0 + DX, 66.4, 0.5), h=1.0)
+    _label(bd, 'wafer.space COB bring-up + gf803 charz tester', _near(45.0 + DX, 68.2, 0.5), h=0.8)
+    _label(bd, 'analog island', _near(20.0, 69.0, 0.5), h=1.0)
     for i, net in enumerate(TPS):
-        bd.text(net.lstrip('+').replace('_ISL', '').replace('_MON', ''), TP_X0 + TP_DX * i, 62.6, h=0.8, angle=90)
-    bd.text('rail decoupling, AUX jumper', JX + DX, JY + 13.6, pcbnew.B_SilkS, 0.8)
-    bd.text('contact modes', 61.5, 18.4, pcbnew.B_SilkS, 0.8)
-    bd.text('decoupling, PLL filters', FX + DX, FY + 9.0, pcbnew.B_SilkS, 0.8)
+        _label(bd, net.lstrip('+').replace('_ISL', '').replace('_MON', ''), _near(TP_X0 + TP_DX * i, 62.6, 0.5),
+               h=0.8, angle=90)
+    # JP1 left the decoupling ring (B22): its own label beside it
+    _label(bd, 'rail decoupling', _near(JX + DX, JY + 11.6, 0.5), pcbnew.B_SilkS, 0.8)
+    jp = _mm(bd.fps['JP1'].GetPosition())
+    _label(bd, 'AUX jumper', _near(jp[0], jp[1] + 2.0, 0.5) + _near(jp[0], jp[1] - 2.0, 0.5), pcbnew.B_SilkS, 0.8)
+    _label(bd, 'contact modes', _near(61.5, 18.4, 0.5), pcbnew.B_SilkS, 0.8)
+    _label(bd, 'decoupling, PLL filters', _near(FX + DX, FY + 9.0, 0.5), pcbnew.B_SilkS, 0.8)
+    # footprint silk past the board edge (the USB-C and the right-angle Pmod overhang it): 'clipped by board edge'
+    lo, hi = bd.P(0, 0), bd.P(W, H)
+    for f in bd.fps.values():
+        for g in list(f.GraphicalItems()):
+            if g.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+                bb = g.GetBoundingBox()
+                if bb.GetLeft() < lo.x or bb.GetTop() < lo.y or bb.GetRight() > hi.x or bb.GetBottom() > hi.y:
+                    f.Remove(g)
 
 
 # ---------------------------------------------------------------- files around the board
@@ -899,8 +1095,15 @@ def write_dru():
     text = '(version 1)\n# NextPCB standard process (www.nextpcb.com/pcb-capabilities); written by ' + GEN + '\n'
     for name, mm, cond in rules:
         text += f'\n(rule "NextPCB {name}"\n\t(constraint clearance (min {mm}mm))\n\t(condition "{cond}"))\n'
+    # every SMD ground pad has its own via to the GND plane (the router's plane step), so one pour spoke is enough
+    # (B15: the routed runs of 2026-11-29 had 19-28 starved_thermal errors at fine-pitch ground pins)
+    text += '\n(rule "one pour spoke"\n\t(constraint min_resolved_spokes 1))\n'
     open(os.path.join(OUT, PROJ + '.kicad_dru'), 'w', encoding='utf-8', newline='\n').write(text)
 
+
+# Default-class signal width (PLAN B18): 0.15 mm, was 0.2.  Six layers, every signal layer next to a plane; the
+# fastest Default net is the 60 MHz FIFO; the 0.2 mm tracks cost the crowded middle of the board ~15 % of its room.
+DEFAULT_W = 0.15
 
 ANALOG_NETS = ['DIE_AVDD', 'DIE_VG', 'DIE_VD', 'DIE_VS', 'FORCE', 'SENSE', 'GUARD', 'TIA_OUT', 'M1K', 'M100K',
                'SENSE_BUF', 'VS_FB']
@@ -918,16 +1121,20 @@ def project_file(d):
                       "solder_mask_to_copper_clearance": 0.0},
             "rule_severities": {"lib_footprint_mismatch": "ignore", "lib_footprint_issues": "ignore",
                                 "footprint_type_mismatch": "ignore", "silk_over_copper": "warning",
-                                "silk_overlap": "warning", "unconnected_items": "warning"},
-            "track_widths": [0.0, 0.127, 0.2, 0.3, 0.4, 0.6],
+                                "silk_overlap": "warning", "unconnected_items": "error", "hole_to_hole": "error",
+                                "track_dangling": "error", "via_dangling": "error"},   # routed board (B15)
+            "track_widths": [0.0, 0.127, 0.15, 0.2, 0.3, 0.4, 0.6],
             "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": 0.6, "drill": 0.3},
                                {"diameter": 0.8, "drill": 0.4}]}},
         "net_settings": {"meta": {"version": 4}, "classes": [
-            dict(name="Default", clearance=0.15, track_width=0.2, via_diameter=0.6, via_drill=0.3, priority=2147483647),
+            dict(name="Default", clearance=0.15, track_width=DEFAULT_W, via_diameter=0.6, via_drill=0.3,
+                 priority=2147483647),
             dict(name="DUT", clearance=0.127, track_width=0.127, via_diameter=0.6, via_drill=0.3, priority=0),
             dict(name="USB", clearance=0.15, track_width=0.25, via_diameter=0.6, via_drill=0.3, priority=1,
                  diff_pair_width=0.25, diff_pair_gap=0.15),
-            dict(name="Power", clearance=0.2, track_width=0.4, via_diameter=0.8, via_drill=0.4, priority=2),
+            # 0.3 mm / 0.6 mm vias (was 0.4 / 0.8): at most 0.75 A (the USB fuse); the wider ones could not reach the
+            # island's SOT-23 and TSSOP pins (routing, 2026-11-29)
+            dict(name="Power", clearance=0.2, track_width=0.3, via_diameter=0.6, via_drill=0.3, priority=2),
             dict(name="DUT_PWR", clearance=0.127, track_width=0.3, via_diameter=0.6, via_drill=0.3, priority=3),
             # the analog contact nets leave the 0.4 mm receptacle: narrow at the pads, wider spacing elsewhere is
             # left to the router; the guard pour (after routing) does the leakage work
@@ -1007,40 +1214,131 @@ def renders(pcb):
             st.crop_black(png)
 
 
-ROUTE_VARIANTS = 'inner3,inner3+pour-spacing,inner3+fewer-vias,inner5'
-ROUTE_PASSES = 20
+# Routing (PLAN section 7, B14/B15): the board router in router/ -- bridge.py exports the board, Router.java (one JVM,
+# 3 GB heap, minutes) routes the whole board in one job (route_plan.make_job: the DUT bundle, the other signals, power,
+# then a via per SMD +3V3 pad into the PWR layer's +3V3 pour and a via on a thermal spoke of every SMD ground pad, as
+# the kicad_ai_tools kit's gnd_via_check judges it), bridge.py imports, fills and runs DRC.  Freerouting is retired
+# for this board (B13: it left 61-205 open after hours).  route_plan refuses to start a step without the memory for it.
+# The router is deterministic: the same board, job and seed give the same route (bridge.export numbers nets and
+# orders pads canonically, so a regenerated board gives the same input).  ROUTE_FIRST is the first pass that led to
+# the best board of the seeded batches on this placement (PLAN section 7: w6, B24; the PWR layer at 1.5, not 6.0, and
+# the iCE40's +1V2 vias straight inward), ROUTE_AGAIN the second passes after it, in order, as (seed, r[, job
+# lines]): each routes the still-open nets again, and with r > 0 also every net with copper within r mm of a pin
+# left open (route_plan.resume neighbors).
+ROUTE_FIRST = dict(extra='SEED 6;LCOST PWR 1.5', j1_mode='split', fix=('j1', 'pwin'), anchors=True, rn_avoid=4.0,
+                   order='name')
+ROUTE_AGAIN = [(1, 0.0, 'LCOST PWR 1.5')]
+
+
+ROUTE_WORK = os.path.join(os.path.dirname(REPO), 'build', 'boards', PROJ, 'route')   # route_plan's work dir (REPO is boards/)
+ROUTED_JSON = os.path.join(ROUTE_WORK, 'routed.json')
+
+
+def route_fresh():
+    """route() in a fresh KiCad python.  In the process that built the board, pcbnew keeps the project it made when
+    the board was saved, before project_file() wrote the net classes: LoadBoard there gave every net the Default
+    class, so the router's export had no DUT / DUT_PWR / Analog / Power / USB nets (no J1 fan-outs, Default widths;
+    2026-12-01, the first --route rebuild).  The seeded batches each ran in a process of their own."""
+    if os.path.exists(ROUTED_JSON):
+        os.remove(ROUTED_JSON)
+    subprocess.run([sys.executable, os.path.abspath(__file__), '--route-only'], check=True)
+    return json.load(open(ROUTED_JSON, encoding='utf-8'))
 
 
 def route(pcb):
-    """The boards repo pipeline (../boards/tools/route_board.py), as bringup_board.py.  Only with --route."""
-    java = st.find_java()
-    if not os.path.isdir(st.BOARDS_TOOLS):
-        raise SystemExit(f'routing needs the boards repo tools at {st.BOARDS_TOOLS} (set BOARDS_TOOLS)')
-    if not java:
-        raise SystemExit('routing needs Java 21+ for Freerouting (none on PATH or under Program Files)')
-    n = len(ROUTE_VARIANTS.split(','))
-    cmd = [sys.executable, os.path.join(st.BOARDS_TOOLS, 'route_board.py'), pcb, '--from-scratch',
-           '--variants', ROUTE_VARIANTS, '--jobs', str(n), '--passes', str(ROUTE_PASSES), '--batches', '1',
-           f"--dsn-clearance=wire_via={NEXTPCB['via_to_track']}", '--neck-um', '127']
-    print('routing:', ' '.join(cmd[1:]), flush=True)
-    r = subprocess.run(cmd, capture_output=True, text=True, env=kicad_env())
-    with open(os.path.join(OUT, 'renders', 'route.log'), 'w', encoding='utf-8') as fh:
-        fh.write(r.stdout + r.stderr)
-    for f in glob.glob(os.path.join(OUT, PROJ + '-*.json')):
-        os.remove(f)
-    pick = ('kept variant', 'DRC violations', 'Unconnected', 'Parity', 'ERC', 'Ground vias', 'Pour', 'RESULT')
-    summary = [ln.strip() for ln in r.stdout.splitlines() if ln.strip().startswith(pick)]
-    print('\n'.join(summary))
-    if 'no variant produced a routed board' in r.stdout or r.returncode == 2:
-        raise SystemExit('routing failed (see renders/route.log)')
+    """Routes the board in place with the board router, adds the GUARD pour, then stitches every lost piece of GND
+    pour it can (route_plan.stitch; none inside the GUARD box) and routes the fences of the rest again
+    (pour_repair).  Only with --route.  The log is renders/route.log; the
+    router's own progress is build/boards/<proj>/route/router.log."""
+    sys.path.insert(0, os.path.join(HERE, 'router'))
+    import route_plan
+    lines = []
+
+    def log(s):
+        lines.append(str(s))
+        print(s, flush=True)
+
+    jx, jy = hb.X0 + JX + DX, hb.Y0 + JY          # J1 on the sheet: its ring of arrays and the switches beside it
+    # the island's lines arrive at U1's far (east) side; each pin gets its own via first (B17)
+    where = dict(plus3_x0=hb.X0 + ISLAND_X + 0.9, log=log, ring=(jx - 14, jy - 15, jx + 22, jy + 24),
+                 fan_pins=[f'U1:{p}' for p in sorted(ISLAND_IO)])
+    res = route_plan.route(pcb, **where, **ROUTE_FIRST)
+    prev = os.path.join(ROUTE_WORK, 'routed.rt')
+    for k, (seed, near, *more) in enumerate(ROUTE_AGAIN):     # second passes over the nets still open
+        if not res['failed']:
+            break
+        again = {o: ROUTE_FIRST[o] for o in ('j1_mode', 'fix', 'rn_avoid')}
+        res = route_plan.resume(pcb, prev, out_name=f'again{k + 1}', extra=';'.join([f'SEED {seed}'] + more),
+                                neighbors=near, **where, **again)
+        prev = res.get('out', prev)
     add_guard(pcb)
-    return dict(exit=r.returncode, summary=summary, variants=ROUTE_VARIANTS, passes=ROUTE_PASSES)
+    gx0, gy0, gx1, gy1 = GUARD_BOX
+    excl = [(hb.X0 + gx0 - 0.5, hb.Y0 + gy0 - 0.5, hb.X0 + gx1 + 0.5, hb.Y0 + gy1 + 0.5)]
+    pieces, stitched = route_plan.stitch(pcb, exclude=excl, log=log)
+    # the pieces no via can reach: their fence nets routed again round them (pour_repair; kept only if better)
+    import pour_repair
+    again = {o: ROUTE_FIRST[o] for o in ('j1_mode', 'fix', 'rn_avoid')}
+    before, after = pour_repair.repair(pcb, prev, where, again, stitch_exclude=excl, log=log)
+    with open(os.path.join(OUT, 'renders', 'route.log'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('\n'.join(lines) + '\n')
+    return dict(failed=res['failed'], stat=res['stat'], drc=res['drc'], stitch=[pieces, stitched],
+                pour=[before, after])
+
+
+def write_gnd_via_ignore(bd):
+    """gnd_via_ignore.txt next to the board (read by the kit's gnd_via_place.py / gnd_via_check.py): ground pads that
+    need no via of their own.  The mode expander (TCA9534 0x21: A0 = pin 1 high, A1 / A2 = pins 2-3 low): pins 2 and
+    3 are both GND at 0.65 mm pitch, too close for a via on each outward spoke (0.6 mm vias); pin 3 has the via, and
+    the B.Cu pour joins the two pads (0.25 mm apart, same net)."""
+    exp = [r for r, fp in bd.fps.items() if fp.GetValue() == 'TCA9534'
+           and {p.GetNumber(): p.GetNetname() for p in fp.Pads()}.get('1') == '+3V3']
+    assert len(exp) == 1, exp
+    nets = {p.GetNumber(): p.GetNetname() for p in bd.fps[exp[0]].Pads()}
+    assert nets['2'] == nets['3'] == 'GND', nets
+    with open(os.path.join(OUT, 'gnd_via_ignore.txt'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(f'# written by {GEN}\n{exp[0]}:2  # TCA9534 0x21 A1 strap: pin 3 beside it is GND with a via; the '
+                 f'pour joins the two pads\n')
+
+
+def route_text(routed):
+    """The README's routing section."""
+    how = ("`--route` runs the board router in [`router/`](../gen/router/) (PLAN section 7): `bridge.py` exports the "
+           "board, `Router.java` routes it in one job -- A* on a 0.05 mm grid over F.Cu, SIG2, SIG3, B.Cu and PWR (a "
+           "little dearer: its +3V3 pour must stay whole), with this board's clearances checked exactly, rip-up and "
+           "reroute with history "
+           "costs, neck-down at fine-pitch pins. Order: a via per SMD +3V3 pad into the PWR layer's +3V3 pour and a "
+           "via on a thermal spoke of every SMD ground pad (the kicad_ai_tools kit's `gnd_via_check.py` rule), the "
+           "island's +3V3 tree; then the J1 -> 100 ohm -> iCE40 bundle and the nets of the parts round J1; then the "
+           "other signals and power. The west arrays' FPGA pads, J1's DUT rail pins and the iCE40's island pins join "
+           "their nets through a via of their own (fan-out, PLAN B17); J1's rail and analog fan-outs are laid first and "
+           "locked, the iCE40's +1V2 pins each get a locked via straight in under the package, and the island's +3V3 "
+           "reaches the PWR pour through two locked anchor vias (B19). Then second "
+           "passes over the nets still open (seed, and the radius of the neighbourhood routed again with them: "
+           f"{', '.join(f'{a[0]} / {a[1]:g} mm' + ''.join(f' ({m})' for m in a[2:]) for a in ROUTE_AGAIN)}; the "
+           "router is deterministic, so this rebuilds "
+           "the same board). `bridge.py` imports each result, fills the zones and runs DRC; then the "
+           "GUARD pour (`add_guard`) and one GND via into each piece of pour the routing cut off "
+           "(`route_plan.stitch`). Log: `renders/route.log`.")
+    if not routed:
+        return how + "\n\nNot run yet."
+    fails = '\n'.join(f'    {ln}' for ln in routed['failed']) or '    (none)'
+    st = routed.get('stitch')
+    sti = f"\n\nStitching: {st[1]} of {st[0]} cut-off pieces of GND pour joined." if st else ''
+    po = routed.get('pour')
+    if po:
+        b, a = po
+
+        def say(p):
+            return (f"{len(p['pieces'])} lost pieces of 2 mm² or more, reach "
+                    + ', '.join(f"{k.replace('GND ', '')} {v:g} %" for k, v in sorted(p['reach'].items())))
+        sti += f"\n\nGND pour (In1 counted as ground): {say(b)} after stitching; {say(a)} after the fence repair."
+    return f"{how}\n\n    {routed['stat']}\n\nNot routed:\n\n{fails}{sti}"
 
 
 def add_guard(pcb):
     """After routing: the driven guard (net GUARD, the set point) poured on F.Cu over the SMU front end, above GND, so
-    FORCE, SENSE and the range nodes are surrounded by copper at their own potential (charz tester v2's method; a zone
-    Freerouting sees would make it treat the GUARD pins as joined already)."""
+    FORCE, SENSE and the range nodes are surrounded by copper at their own potential (charz tester v2's method; it is
+    added after routing so the GUARD pins are joined by tracks, not by a pour that may not reach them)."""
     b = pcbnew.LoadBoard(pcb)
     z = pcbnew.ZONE(b)
     z.SetLayer(pcbnew.F_Cu)
@@ -1099,15 +1397,23 @@ def write_readme(f, sig, pad):
         f'{SWITCH_OF[k]} |'
         for k, nets_k in sorted(f['_six'].items()))
     routed = f.get('routed')
-    status = (f"**routed** ({DATE}): " + '; '.join(routed['summary'][:3]) if routed else
+    status = (f"**routed** ({DATE}): {len(routed['failed'])} router task(s) left, DRC errors "
+              f"{sum(routed['drc']['errors'].values())}, {routed['drc']['unconnected']} unconnected" if routed else
               f"**placed, not routed** ({DATE})")
+    pwr_text = (f"+3V3 pour + signals east of x = {ISLAND_X:.0f} mm and GND under the island")
+    stack_text = (f"Stack-up and rules as the bring-up board: 4-layer 1.6 mm FR-4 for NextPCB's standard process, F.Cu "
+                  f"signals + GND pour, In1 solid GND, In2 (PWR) {pwr_text}, B.Cu signals + GND pour."
+                  if LAYERS == 4 else
+                  f"6-layer 1.6 mm FR-4 for NextPCB's standard process (the bring-up board's rules; PLAN.md B15): F.Cu "
+                  f"signals + GND pour, In1 solid GND, In2 / In3 (SIG2 / SIG3) signals, In4 (PWR) {pwr_text}, B.Cu "
+                  f"signals + GND pour.")
     text = f"""# {PROJ}
 
 One tester for both jobs that lga_tests split over two boards: **bring-up of any wafer.space die** on the mezzanine
 COB (the `mezz70-ice40-bringup` board, `lga_tests/docs/bringup.html`) and **characterization of the gf803 FPGA die**
 (`mezz70-ice40-charz-tester`, `dies/fpga/PLAN.md` §6 and F2). Design notes and decisions: [PLAN.md](PLAN.md).
 
-Status: {status}. {f['parts']} parts, {f['nets']} nets, {W:.0f} x {H:.0f} mm, 4 layers.
+Status: {status}. {f['parts']} parts, {f['nets']} nets, {W:.0f} x {H:.0f} mm, {LAYERS} layers.
 
 Generated by `{GEN}` (KiCad 10's Python; it rewrites the schematic, the board, `lib/`, `renders/`, `gateware/pins.pcf`,
 `facts.json` and this README). Edit the generator, not the files, until the board is handed over to hand editing.
@@ -1149,15 +1455,14 @@ ERC (kicad-cli, all severities, `renders/erc.json`): {erc_}.
 |---|---|
 {budget}
 
-Island pins: {', '.join(f'{p} {n}' for p, n in sorted(ISLAND_IO.items()))}. Spare: 81, 90, 110, 112, 113, 114, 124.
-I²C: INA226 0x40 core, 0x41 I/O, 0x42 VS, 0x43 AVDD; TCA9534 0x20 ranges, 0x21 modes; TMP117 0x48; MCP4728 0x60.
+Island pins: {', '.join(f'{p} {n}' for p, n in sorted(ISLAND_IO.items()))}. Spare: 81, 90, 110, 122, 124.
+I²C bus 1 (62 SCL / 63 SDA): INA226 0x40 core, 0x41 I/O, 0x42 VS; TCA9534 0x20 ranges, 0x21 modes.
+I²C bus 2 (120 SCL2 / 121 SDA2, B20): INA226 0x43 AVDD; MCP4728 0x60; TMP117 0x48 (B21).
 Full list: `gateware/pins.pcf`.
 
 ## Board
 
-Stack-up and rules as the bring-up board: 4-layer 1.6 mm FR-4 for NextPCB's standard process, F.Cu signals + GND
-pour, In1 solid GND, In2 +3V3 pour + signals east of x = {ISLAND_X:.0f} mm and GND under the island, B.Cu signals +
-GND pour. The GUARD pour over the SMU front end ({GUARD_BOX[0]:.0f}–{GUARD_BOX[2]:.0f} × {GUARD_BOX[1]:.0f}–{GUARD_BOX[3]:.0f} mm,
+{stack_text} The GUARD pour over the SMU front end ({GUARD_BOX[0]:.0f}–{GUARD_BOX[2]:.0f} × {GUARD_BOX[1]:.0f}–{GUARD_BOX[3]:.0f} mm,
 F.Cu) is added after routing (`add_guard`). Net classes: the bring-up board's, plus Analog (0.127 mm) for the
 contact and front-end nets.
 
@@ -1169,10 +1474,14 @@ unconnected{'' if routed else ' (nothing is routed yet)'}. Schematic parity: {pa
 
 Renders (`renders/`): `top.png`, `bottom.png`, `top-oblique.png`.
 
-## To check before routing and ordering
+## Routing
+
+{route_text(routed)}
+
+## To check before ordering
 
 See [PLAN.md](PLAN.md) section 6 (pin tables typed from data sheets, the receptacle land pattern, footprints chosen
-as stand-ins). Routing follows the boards repo pipeline (`--route`); not started.
+as stand-ins).
 """
     open(os.path.join(OUT, 'README.md'), 'w', encoding='utf-8', newline='\n').write(text)
 
@@ -1180,6 +1489,10 @@ as stand-ins). Routing follows the boards repo pipeline (`--route`); not started
 # ---------------------------------------------------------------- main
 
 def main(argv):
+    if '--route-only' in argv:              # route_fresh's child: route the board as saved, in a fresh pcbnew
+        routed = route(os.path.join(OUT, PROJ + '.kicad_pcb'))
+        json.dump(routed, open(ROUTED_JSON, 'w', encoding='utf-8'), indent=1)
+        return
     os.makedirs(os.path.join(OUT, 'renders'), exist_ok=True)
     nets, centre, cob_size = st.ref_nets()
     assert abs(cob_size[0] - COB[0]) < 0.01 and abs(cob_size[1] - COB[1]) < 0.01, cob_size
@@ -1219,22 +1532,28 @@ def main(argv):
     for ref, (dx, dy) in NUDGE.items():
         p = bd.fps[ref].GetPosition()
         bd.fps[ref].SetPosition(VECTOR2I(p.x + FromMM(dx), p.y + FromMM(dy)))
+    for ref, (x, y, rot) in HAND.items():
+        bd.fps[ref].SetOrientationDegrees(rot)
+        bd.fps[ref].SetPosition(bd.P(x, y))
     bd.planes()
     silk(bd)
+    if SILK_STUCK:
+        print('silk: no clear spot for', SILK_STUCK)
     pcb = bd.save()
+    write_gnd_via_ignore(bd)
     project_file(d)
     ov, off, cob = bd.overlaps(), bd.off_board(), bd.under_cob()
     print(f'board: {len(bd.fps)} footprints, {len(bd.nets)} nets; USB-C at {usb_rot}°; not settled {unsettled}; '
           f'overlaps {ov}; under the COB {cob}; off board {off}')
     routed = None
     if '--route' in argv:
-        routed = route(pcb)
+        routed = route_fresh()
         project_file(d)
     dr = drc(pcb)
     print('DRC', dr)
     pins = write_pcf(sig)
     by_tpl = Counter(p['tpl'] for p in parts if not p['ref'].startswith('#'))
-    facts = dict(parts=sum(by_tpl.values()), nets=len(bd.nets), w=W, h=H, layers=4, erc=erc_, drc=dr,
+    facts = dict(parts=sum(by_tpl.values()), nets=len(bd.nets), w=W, h=H, layers=LAYERS, erc=erc_, drc=dr,
                  overlaps=ov, off_board=off, under_cob=cob, unsettled=unsettled, routed=routed,
                  sheets=[(t.name, t.title, by_tpl[t.name]) for t in d.templates.values()],
                  budget=BUDGET, fpga_pins_used=len(pins),

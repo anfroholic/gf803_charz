@@ -1,18 +1,15 @@
 {
- "parts": 250,
+ "parts": 252,
  "nets": 301,
  "w": 132.0,
  "h": 70.0,
- "layers": 4,
+ "layers": 6,
  "erc": {
   "warning:pin_to_pin": 2
  },
  "drc": {
   "violations": {
-   "warning:isolated_copper": 1,
-   "warning:silk_edge_clearance": 9,
-   "warning:silk_over_copper": 7,
-   "warning:silk_overlap": 25
+   "warning:isolated_copper": 1
   },
   "unconnected": 499,
   "parity": {}
@@ -61,7 +58,7 @@
   [
    "avdd",
    "Die AVDD: switch + INA226 (0x43)",
-   8
+   10
   ],
   [
    "bias",
@@ -111,9 +108,13 @@
   [
    "Pmod",
    8
+  ],
+  [
+   "I\u00b2C bus 2 (AVDD monitor, DAC)",
+   2
   ]
  ],
- "fpga_pins_used": 100,
+ "fpga_pins_used": 102,
  "dut_map": [
   [
    1,
