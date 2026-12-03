@@ -7,3 +7,4 @@ __pycache__/
 dies/fpga/asic/runs/
 dies/fpga/asic/config.gen.yaml
 dies/fpga/asic/config.gen.json
+*.lck

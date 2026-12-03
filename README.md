@@ -12,6 +12,22 @@ one library; each die keeps its own plan, generators, simulations and outputs.
 Tester board: [`boards/mezz70-ice40-charz-bringup/`](boards/mezz70-ice40-charz-bringup/PLAN.md), one board that
 brings up any wafer.space mezzanine COB and characterizes the FPGA die ([`boards/`](boards/README.md)).
 
+## FPGA die, v3 layout
+
+The v3 chip (run `RUN_2026-11-27_16-16-09`): netgen LVS match, foundry KLayout DRC 0, timing met at all
+9 corners, and every wafer.space precheck gate passed. More renders and the numbers behind them are in
+[`docs/status.html`](docs/status.html#chipv3).
+
+| Full chip, 3932 × 5122 µm | `dut_band` v3, 2916 × 3258.94 µm |
+|---|---|
+| <img src="docs/img/status/chip_full_v3.png" alt="Full-chip layout render of the FPGA die with the v3 hybrid band"> | <img src="docs/img/status/xband_v3_full.png" alt="dut_band v3 render: ten crossbar lanes and two switched-site lanes"> |
+| The analog band (52,784 DUTs) on top, the standard-cell core below, the pad ring around both. | Ten crossbar lanes (gate-row × drain-column arrays under their column switches) and two switched-site lanes: lane 6 just right of centre, lane 11 at the east edge. |
+
+| Site lane 6, 300 × 210 µm | Band/core seam, 600 × 420 µm |
+|---|---|
+| <img src="docs/img/status/chip_site_lane_zoom_v3.png" alt="Zoom on site lane 6 of the v3 band, two site columns"> | <img src="docs/img/status/chip_seam_zoom_v3.png" alt="Zoom on the seam between the v3 band and the standard-cell core"> |
+| Each row is one DUT with its own switches, so force and sense reach the device itself rather than a shared crossbar column. | The band's bottom-left corner: crossbar rows end at the band's foot and the standard-cell rows begin. |
+
 **Docs: open [`docs/index.html`](docs/index.html)**, the overview, which links every page through a shared nav bar.
 
 | Page | What |
